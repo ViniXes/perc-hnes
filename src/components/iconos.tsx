@@ -379,6 +379,13 @@ export const IconCalendar = (
 );
 
 // Memorándum (sobre con hoja): menú ESDOMED.
+export const IconManual = (
+  <svg {...ICON_PROPS} aria-hidden="true">
+    <path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 21.5h13" />
+    <path d="M9 7.5h6M9 11h4" />
+  </svg>
+);
+
 export const IconMemo = (
   <svg {...ICON_PROPS} aria-hidden="true">
     <path d="M7 3.5h10a.5.5 0 0 1 .5.5v7.5M6.5 11.5V4a.5.5 0 0 1 .5-.5" />
@@ -410,6 +417,7 @@ export const SIDEBAR_ICON_BY_ID: Record<string, ReactNode> = {
   "panel-services": IconDashboard,
   "panel-tendencias": IconTrend,
   "panel-memos": IconMemo,
+  "panel-manuales": IconManual,
 };
 
 // Color del recuadro del icono de cada submenu bajo PERC (distinto por item, para
@@ -538,4 +546,5 @@ export const SIDEBAR_TILE_GRADIENT: Record<string, string> = {
   "panel-signups": "from-teal-400 to-emerald-600",
   "panel-services": "from-sky-400 to-cyan-600",
   "panel-memos": "from-teal-500 to-emerald-700",
+  "panel-manuales": "from-sky-400 to-blue-700",
 };

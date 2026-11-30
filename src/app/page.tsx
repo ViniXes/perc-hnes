@@ -15,6 +15,9 @@ import {
 } from "@/lib/memos-internos";
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
+import dynamic from "next/dynamic";
+// Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
+const ManualesUso = dynamic(() => import("@/components/manuales-uso"), { ssr: false });
 import { poaDatosBloque, poaDatosGrafico, poaGraficoPastel3D } from "@/lib/poa-chart";
 import {
   POA_COMPROBANTE_ACCEPT,
@@ -271,6 +274,7 @@ function grupoMenuLateral(id: string): string {
   if (
     [
       "panel-config",
+      "panel-manuales",
       "panel-calendar",
       "panel-users",
       "panel-signups",
@@ -4534,6 +4538,7 @@ export default function Home() {
   const [firestoreStatusReady, setFirestoreStatusReady] = useState(false);
   // Preferencias de personalizacion (menu Configuracion).
   const [showConfigModal, setShowConfigModal] = useState(false);
+  const [showManuales, setShowManuales] = useState(false);
   // Documentos (control anual de entregas a Calidad).
   const [showDocsModal, setShowDocsModal] = useState(false);
   const [docsValues, setDocsValues] = useState<DocValues>({});
@@ -14733,6 +14738,8 @@ export default function Home() {
       setShowRequestForm(true);
     } else if (itemId === "panel-config") {
       setShowConfigModal(true);
+    } else if (itemId === "panel-manuales") {
+      setShowManuales(true);
     } else if (itemId === "panel-signups") {
       setShowSignupRequestsModal(true);
     } else if (itemId === "panel-reset") {
@@ -20156,6 +20163,13 @@ export default function Home() {
         label: "Configuración",
         detail: "Personalizá tu vista",
         badge: "CF",
+      },
+      // MANUALES DE USO: PDF y video por perfil (cada cuenta ve los suyos).
+      {
+        id: "panel-manuales",
+        label: "Manuales de uso",
+        detail: "Guías paso a paso de PULSO",
+        badge: "MU",
       },
       ...(isAdmin
         ? [
@@ -30531,6 +30545,16 @@ export default function Home() {
           ) : null}
 
           {/* Modal de Configuracion: personalizacion del usuario. */}
+          {showManuales ? (
+            <ManualesUso
+              perfil={{
+                esAdmin: isAdmin,
+                memosConsultaExterna: esJefaturaCEPerfil,
+                bandejaMemos: !!bandejaMemos,
+              }}
+              onClose={() => setShowManuales(false)}
+            />
+          ) : null}
           {showConfigModal ? (
             <div
               role="dialog"

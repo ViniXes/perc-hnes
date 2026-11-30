@@ -27,6 +27,12 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1986.547",
+    para: ["todos"],
+    texto:
+      "Nuevo en el menú: «Manuales de uso». Ahí están las guías paso a paso de PULSO (PDF y video), solo las que corresponden a su cuenta.",
+  },
+  {
     version: "1986.531",
     para: ["admin", "div:consulta-externa"],
     texto:

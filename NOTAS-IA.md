@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-11-30 — Claude (menú «Manuales de uso»)
+- Cambio: nueva opción del menú lateral (grupo Gestión) que abre una ventana con los manuales de PULSO. Los archivos están en `public/manuales/` (PDF + video MP4), fuera del bundle; la ventana (`src/components/manuales-uso.tsx`) se carga con `next/dynamic` solo al abrirla y el video usa `preload="none"`. Cada perfil ve lo suyo: todos → dos pasos (PDF + video) y manual general; memos C.E. → admins y `esJefaturaCEPerfil`; bandeja → admins y quien tiene `bandejaMemos`; manuales de hospitales → solo admins.
+- Archivos: `src/components/manuales-uso.tsx`, `src/app/page.tsx`, `src/components/iconos.tsx`, `public/manuales/*`, `src/lib/changelog.ts`.
+- Notas: para sumar un manual, copiar el archivo a `public/manuales/` y agregar una entrada en `MANUALES` con su `para`.
+
 ### 2026-11-30 — Claude (verificación en dos pasos OBLIGATORIA para todas las cuentas)
 - Cambio: decisión del usuario: todas las cuentas deben tenerla. Quien entra sin tenerla activa ve una pantalla que no se puede cerrar (DosPasosModal obligatorio, z-160) con el QR; aparece después del cambio de clave obligatorio. No aplica en modo verificación (ghost). En el menú, «Desactivar» pasa a «Cambiar de celular» (pide el código actual y abre de inmediato el registro del nuevo).
 - Archivos: `src/components/verificacion-dos-pasos.tsx`, `src/app/page.tsx`.
