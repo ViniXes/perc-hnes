@@ -5939,13 +5939,13 @@ export default function Home() {
   }, []);
 
   // ---- CIERRE POR INACTIVIDAD -----------------------------------------------
-  // Tras 1 h 30 min sin tocar PULSO (pestana abierta en otra cosa, PC sola,
+  // Tras 4 horas sin tocar PULSO (pestana abierta en otra cosa, PC sola,
   // celular bloqueado) la sesion se cierra sola. ANTES de cerrar se guarda todo
   // lo que estaba en curso (PERC, SEPS, Horas, listas del Comite, POA y control
   // de documentos) y se recuerda la pantalla para volver ahi al entrar. Memos y
   // Personal desvinculado guardan su borrador en el equipo (src/lib/borradores.ts).
   // La ultima actividad vive en localStorage: varias pestanas cuentan juntas y,
-  // si el navegador estuvo cerrado mas de 1 h 30 min, al abrirlo se pide entrar.
+  // si el navegador estuvo cerrado mas de 4 horas, al abrirlo se pide entrar.
   const ultimaActividadRef = useRef(0);
   const cerrandoPorInactividadRef = useRef(false);
   const salidaPorInactividadRef = useRef<(() => Promise<void>) | null>(null);
@@ -6017,7 +6017,7 @@ export default function Home() {
     }
     await handleSignOut();
     setMessage(
-      "La sesión se cerró por 1 h 30 min sin actividad. Todo lo que estaba haciendo quedó guardado: al entrar de nuevo vuelve a donde estaba.",
+      "La sesión se cerró por 4 horas sin actividad. Todo lo que estaba haciendo quedó guardado: al entrar de nuevo vuelve a donde estaba.",
     );
   }
 
@@ -6025,7 +6025,7 @@ export default function Home() {
     if (!user) return;
     cerrandoPorInactividadRef.current = false;
     const previa = leerUltimaActividad();
-    // Sesion que el navegador recordo, pero lleva mas de 1 h 30 min sin uso.
+    // Sesion que el navegador recordo, pero lleva mas de 4 horas sin uso.
     if (previa > 0 && Date.now() - previa >= INACTIVIDAD_MS) {
       void cerrarPorInactividad();
       return;
@@ -21766,7 +21766,7 @@ export default function Home() {
               }`}>
                 <p id="aviso-inactividad-titulo" className="text-lg font-semibold">¿Sigue ahí?</p>
                 <p className={`mt-2 text-sm ${isLightPanelTheme ? "text-slate-600" : "text-slate-300"}`}>
-                  Por 1 h 30 min sin actividad, la sesión se cerrará en{" "}
+                  Por 4 horas sin actividad, la sesión se cerrará en{" "}
                   <span className="font-semibold tabular-nums">
                     {Math.floor(avisoInactividad / 60)}:{String(avisoInactividad % 60).padStart(2, "0")}
                   </span>

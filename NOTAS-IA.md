@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-11-30 — Claude (cierre por inactividad: 4 horas)
+- Cambio: a pedido del usuario, por la nueva verificación en dos pasos, el cierre automático de sesión pasa de 1 h 30 min a **4 horas sin actividad**. El aviso «¿Sigue ahí?» sigue saliendo 2 min antes y se guarda todo igual que antes.
+- Archivos: `src/lib/borradores.ts` (`INACTIVIDAD_MS`), `src/app/page.tsx` (textos del aviso y del mensaje al cerrar).
+
 ### 2026-11-30 — Claude (menú «Manuales de uso»)
 - Cambio: nueva opción del menú lateral (grupo Gestión) que abre una ventana con los manuales de PULSO. Los archivos están en `public/manuales/` (PDF + video MP4), fuera del bundle; la ventana (`src/components/manuales-uso.tsx`) se carga con `next/dynamic` solo al abrirla y el video usa `preload="none"`. Cada perfil ve lo suyo: todos → dos pasos (PDF + video) y manual general; memos C.E. → admins y `esJefaturaCEPerfil`; bandeja → admins y quien tiene `bandejaMemos`; manuales de hospitales → solo admins.
 - Archivos: `src/components/manuales-uso.tsx`, `src/app/page.tsx`, `src/components/iconos.tsx`, `public/manuales/*`, `src/lib/changelog.ts`.

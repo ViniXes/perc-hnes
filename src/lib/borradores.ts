@@ -1,6 +1,6 @@
 // Cierre por inactividad y borradores locales.
 //
-// PULSO cierra la sesion tras 1 h 30 min sin actividad (ver page.tsx,
+// PULSO cierra la sesion tras 4 horas sin actividad (ver page.tsx,
 // "CIERRE POR INACTIVIDAD"). Para que nadie pierda lo que estaba haciendo:
 // - PERC, SEPS, Horas, listas del Comite, POA y control de documentos se
 //   guardan en Firestore justo antes de cerrar.
@@ -8,7 +8,7 @@
 //   (localStorage, por usuario) mientras se escribe, y lo recuperan al volver.
 // - La pantalla en la que estaba la persona se recuerda para volver ahi.
 
-export const INACTIVIDAD_MS = 90 * 60 * 1000;
+export const INACTIVIDAD_MS = 4 * 60 * 60 * 1000;
 /** Aviso con cuenta regresiva antes del cierre. */
 export const AVISO_INACTIVIDAD_MS = 2 * 60 * 1000;
 
