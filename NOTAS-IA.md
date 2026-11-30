@@ -56,6 +56,12 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-11-30 — Claude (verificación en dos pasos, fase opcional)
+- Cambio: 2FA con app de códigos (TOTP, Google/Microsoft Authenticator), programada en PULSO porque Firebase está en plan Spark (sin Identity Platform). Menú «Verificación en dos pasos» (QR, confirmar, desactivar con código); quien la activa ve una pantalla de código tras la contraseña; en Usuarios, chip «Dos pasos ✓» con «Quitar» (admin/supervisor) para celular perdido. Por ahora es OPCIONAL: nadie está obligado.
+- Cómo funciona: `/api/dos-pasos` guarda la clave en la colección `dosPasos/{uid}` (sin regla = nadie la lee desde el cliente; solo Admin SDK). Al verificar el código, el servidor entrega un custom token con `{ mfa: true }` y el cliente vuelve a entrar con él (mismo uid): esa sesión lleva `request.auth.token.mfa == true`. 5 fallos = bloqueo 10 min; un código no sirve dos veces. Marca `serviceUsers.dosPasos`.
+- Archivos: `src/lib/dos-pasos-servidor.ts`, `src/app/api/dos-pasos/route.ts`, `src/components/verificacion-dos-pasos.tsx`, `src/app/page.tsx`, dependencia `qrcode`.
+- Notas: la pantalla del código es solo de interfaz. Para EXIGIRLA de verdad falta (fase siguiente, con autorización del usuario) que las reglas pidan `request.auth.token.mfa == true` a las cuentas obligadas. No borrar la colección `dosPasos`.
+
 ### 2026-11-27 — Claude (encabezado del memo más claro)
 - memos-esdomed.tsx: el editor del encabezado ya no usa chips de tipo en cada bloque. Cada sección muestra su título en color (PARA, DE, CC., A TRAVÉS DE, VÍA) con una línea de ayuda, columnas «Nombre / Cargo», un select «Es …» para cambiar el tipo, «↑ Subir / ↓ Bajar / Quitar», botones «Agregar sección» (A TRAVÉS DE/VÍA se insertan antes de DE) y la vista previa en vivo «Así se verá el encabezado». El modelo de datos (bloques) no cambió.
 

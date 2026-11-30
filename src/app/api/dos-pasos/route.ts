@@ -1,0 +1,165 @@
+import { NextRequest, NextResponse } from "next/server";
+import { FieldValue } from "firebase-admin/firestore";
+import { getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
+import {
+  COLECCION_DOS_PASOS,
+  generarSecreto,
+  urlOtpauth,
+  verificarCodigo,
+} from "@/lib/dos-pasos-servidor";
+
+export const runtime = "nodejs";
+
+// Verificación en dos pasos. Una sola ruta con `accion`:
+//  - estado:     ¿la cuenta la tiene activa? ¿esta sesión ya pasó el código?
+//  - iniciar:    crea una clave nueva (pendiente) y devuelve el enlace para el QR.
+//  - confirmar:  primer código correcto -> queda activa y la sesión queda verificada.
+//  - verificar:  código al iniciar sesión -> la sesión queda verificada.
+//  - desactivar: la propia persona la quita (pide un código válido).
+//  - quitar:     un admin/supervisor la quita a otra cuenta (celular perdido).
+// "Sesión verificada" = se entrega un token personalizado con { mfa: true }; el
+// cliente vuelve a entrar con él (mismo uid) y ese dato viaja en su sesión.
+
+type Body = { idToken?: string; accion?: string; codigo?: string; targetUid?: string };
+
+const MAX_FALLOS = 5;
+const BLOQUEO_MS = 10 * 60 * 1000;
+
+function json(data: Record<string, unknown>, status = 200) {
+  return NextResponse.json(data, { status });
+}
+
+export async function POST(req: NextRequest) {
+  const adminAuth = getAdminAuth();
+  const adminDb = getAdminDb();
+  if (!adminAuth || !adminDb) {
+    return json({ ok: false, error: "El servidor no está configurado (falta FIREBASE_SERVICE_ACCOUNT)." }, 503);
+  }
+
+  let body: Body = {};
+  try {
+    body = (await req.json()) as Body;
+  } catch {
+    body = {};
+  }
+
+  const idToken = typeof body.idToken === "string" ? body.idToken : "";
+  if (!idToken) return json({ ok: false, error: "Falta autenticación." }, 401);
+
+  let uid = "";
+  let email = "";
+  let sesionVerificada = false;
+  try {
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    uid = decoded.uid;
+    email = decoded.email || "";
+    sesionVerificada = decoded.mfa === true;
+  } catch {
+    return json({ ok: false, error: "Sesión inválida." }, 401);
+  }
+
+  const accion = String(body.accion || "");
+  const ref = adminDb.collection(COLECCION_DOS_PASOS).doc(uid);
+  const snap = await ref.get();
+  const datos = snap.exists ? snap.data() || {} : {};
+  const activo = datos.activo === true && typeof datos.secreto === "string";
+
+  async function marcarEnPerfil(uidPerfil: string, valor: boolean) {
+    const perfil = adminDb!.collection("serviceUsers").doc(uidPerfil);
+    const p = await perfil.get();
+    if (p.exists) await perfil.set({ dosPasos: valor, updatedAt: new Date() }, { merge: true });
+  }
+
+  async function tokenVerificado() {
+    return adminAuth!.createCustomToken(uid, { mfa: true });
+  }
+
+  if (accion === "estado") {
+    return json({ ok: true, activo, sesionVerificada });
+  }
+
+  if (accion === "iniciar") {
+    if (activo && !sesionVerificada) {
+      return json({ ok: false, error: "Primero verifique esta sesión con su código." }, 403);
+    }
+    const secreto = generarSecreto();
+    await ref.set({ pendiente: secreto, pendienteEn: FieldValue.serverTimestamp() }, { merge: true });
+    const cuenta = email.endsWith("@perc-hnes.app") ? email.split("@")[0] : email || uid;
+    return json({ ok: true, secreto, url: urlOtpauth(secreto, cuenta) });
+  }
+
+  if (accion === "confirmar") {
+    const pendiente = typeof datos.pendiente === "string" ? datos.pendiente : "";
+    if (!pendiente) return json({ ok: false, error: "Vuelva a empezar la activación." }, 400);
+    const paso = verificarCodigo(pendiente, String(body.codigo || ""));
+    if (paso === null) {
+      return json({ ok: false, error: "El código no coincide. Revise que sea el de PULSO y que la hora del celular esté bien." }, 400);
+    }
+    await ref.set({
+      activo: true,
+      secreto: pendiente,
+      ultimoPaso: paso,
+      fallos: 0,
+      activadoEn: FieldValue.serverTimestamp(),
+    });
+    await marcarEnPerfil(uid, true);
+    return json({ ok: true, token: await tokenVerificado() });
+  }
+
+  if (accion === "verificar" || accion === "desactivar") {
+    if (!activo) {
+      return accion === "verificar"
+        ? json({ ok: true, token: await tokenVerificado() })
+        : json({ ok: true });
+    }
+    const bloqueadoHasta = typeof datos.bloqueadoHasta === "number" ? datos.bloqueadoHasta : 0;
+    if (bloqueadoHasta > Date.now()) {
+      const min = Math.ceil((bloqueadoHasta - Date.now()) / 60000);
+      return json({ ok: false, error: `Demasiados intentos. Espere ${min} minuto(s) e intente de nuevo.` }, 429);
+    }
+    const ultimoPaso = typeof datos.ultimoPaso === "number" ? datos.ultimoPaso : 0;
+    const paso = verificarCodigo(datos.secreto as string, String(body.codigo || ""), ultimoPaso);
+    if (paso === null) {
+      const fallos = (typeof datos.fallos === "number" ? datos.fallos : 0) + 1;
+      const bloquear = fallos >= MAX_FALLOS;
+      await ref.set(
+        { fallos: bloquear ? 0 : fallos, bloqueadoHasta: bloquear ? Date.now() + BLOQUEO_MS : 0 },
+        { merge: true },
+      );
+      return json({
+        ok: false,
+        error: bloquear
+          ? "Demasiados intentos. Espere 10 minutos e intente de nuevo."
+          : "Código incorrecto. Use el código que muestra ahora la app (cambia cada 30 segundos).",
+      }, 400);
+    }
+    if (accion === "desactivar") {
+      await ref.delete();
+      await marcarEnPerfil(uid, false);
+      return json({ ok: true });
+    }
+    await ref.set({ ultimoPaso: paso, fallos: 0, bloqueadoHasta: 0 }, { merge: true });
+    return json({ ok: true, token: await tokenVerificado() });
+  }
+
+  if (accion === "quitar") {
+    const callerSnap = await adminDb.collection("serviceUsers").doc(uid).get();
+    const rol = callerSnap.exists ? (callerSnap.data()?.role as string) : "";
+    if (rol !== "admin" && rol !== "supervisor") {
+      return json({ ok: false, error: "Solo administradores o supervisores pueden quitarla." }, 403);
+    }
+    const targetUid = typeof body.targetUid === "string" ? body.targetUid : "";
+    if (!targetUid) return json({ ok: false, error: "Falta la cuenta." }, 400);
+    if (rol !== "admin") {
+      const t = await adminDb.collection("serviceUsers").doc(targetUid).get();
+      if (t.exists && t.data()?.role === "admin") {
+        return json({ ok: false, error: "Solo un administrador puede quitarla a otro administrador." }, 403);
+      }
+    }
+    await adminDb.collection(COLECCION_DOS_PASOS).doc(targetUid).delete();
+    await marcarEnPerfil(targetUid, false);
+    return json({ ok: true });
+  }
+
+  return json({ ok: false, error: "Acción no válida." }, 400);
+}

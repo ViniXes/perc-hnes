@@ -29,6 +29,7 @@ import {
 } from "@/lib/poa-comprobantes";
 import { ChangeEvent, CSSProperties, Fragment, FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { DosPasosCodigoGate, DosPasosModal, quitarDosPasos, useDosPasosPendiente } from "@/components/verificacion-dos-pasos";
 import {
   type Auth,
   type AuthError,
@@ -333,6 +334,8 @@ type ManagedUser = {
   cecGestor: boolean;
   mustChangePassword: boolean;
   isActive: boolean;
+  // Tiene activa la verificación en dos pasos (lo marca el servidor, /api/dos-pasos).
+  dosPasos?: boolean;
   // Correo de ACCESO real de la cuenta (usuario@perc-hnes.app). Es la identidad con
   // la que entra; el campo "username" es solo la etiqueta que se muestra.
   loginEmail: string;
@@ -2258,6 +2261,7 @@ function normalizeProfile(uid: string, email: string, data: Record<string, unkno
     cecGestor: data.cec === true && data.cecGestor === true,
     mustChangePassword: data.mustChangePassword !== false,
     isActive: data.isActive !== false,
+    dosPasos: data.dosPasos === true,
     menuGrants: Array.isArray(data.menuGrants)
       ? (data.menuGrants.filter((x): x is string => typeof x === "string"))
       : [],
@@ -5642,6 +5646,29 @@ export default function Home() {
 
     return unsubscribe;
   }, []);
+
+  // Verificación en dos pasos: si la cuenta la tiene activa y esta sesión aún no
+  // pasó el código, se muestra la pantalla del código (DosPasosCodigoGate).
+  const dosPasos = useDosPasosPendiente(user);
+  const [showDosPasosModal, setShowDosPasosModal] = useState(false);
+  const [quitandoDosPasos, setQuitandoDosPasos] = useState("");
+  async function handleQuitarDosPasos(targetUid: string, nombre: string) {
+    if (!window.confirm(`¿Quitar la verificación en dos pasos a ${nombre}? Podrá entrar solo con su contraseña hasta que la vuelva a activar.`)) return;
+    setQuitandoDosPasos(targetUid);
+    const r = await quitarDosPasos(targetUid);
+    if (r.ok) {
+      setMessage(`Se quitó la verificación en dos pasos a ${nombre}.`);
+      setError("");
+      try {
+        applyAdminUsers(await fetchManagedUsers());
+      } catch {
+        // La lista se actualizará al volver a abrirla.
+      }
+    } else {
+      setError(r.error || "No se pudo quitar la verificación en dos pasos.");
+    }
+    setQuitandoDosPasos("");
+  }
 
   useEffect(() => {
     try {
@@ -20737,6 +20764,22 @@ export default function Home() {
               </button>
               <button
                 type="button"
+                onClick={() => setShowDosPasosModal(true)}
+                className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-center text-[10px] font-medium transition desk:w-full desk:flex-row desk:justify-start desk:gap-2.5 desk:px-2.5 desk:py-1.5 desk:text-left desk:text-[13px] ${
+                  isLightPanelTheme ? "text-slate-700 hover:bg-white" : "text-slate-200 hover:bg-white/5"
+                }`}
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white shadow-md shadow-black/30 [&_svg]:h-[22px] [&_svg]:w-[22px] desk:h-7 desk:w-7 desk:rounded-lg desk:bg-none desk:bg-white/5 desk:text-slate-100 desk:shadow-none desk:ring-1 desk:ring-white/10 desk:[&_svg]:h-[18px] desk:[&_svg]:w-[18px]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                    <path d="M9.5 12l1.8 1.8L14.5 10.5" />
+                    <path d="M11 18.5h2" />
+                  </svg>
+                </span>
+                <span>Verificación en dos pasos</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   setError("");
                   setMessage("");
@@ -26027,6 +26070,15 @@ export default function Home() {
             </div>
           ) : null}
 
+          {showDosPasosModal && user ? <DosPasosModal onClose={() => setShowDosPasosModal(false)} /> : null}
+
+          {user && dosPasos.pendiente ? (
+            <DosPasosCodigoGate
+              onVerificado={() => dosPasos.setPendiente(false)}
+              onSalir={() => void handleSignOut()}
+            />
+          ) : null}
+
           {showPasswordModal ? (
             <div
               role="dialog"
@@ -27366,6 +27418,22 @@ export default function Home() {
                                   <span className={chip}>{roleLbl}</span>
                                   <span className={su.isActive ? chipOn : chip}>{su.isActive ? "Activa" : "Inactiva"}</span>
                                   {su.mustChangePassword ? <span className={chip}>Debe cambiar clave</span> : null}
+                                  {su.dosPasos ? (
+                                    <span className={chipOn}>
+                                      Dos pasos ✓
+                                      {!ghostUid ? (
+                                        <button
+                                          type="button"
+                                          disabled={quitandoDosPasos === su.uid}
+                                          onClick={() => void handleQuitarDosPasos(su.uid, su.name || su.username)}
+                                          className="ml-1.5 font-semibold text-rose-300 underline-offset-2 hover:underline disabled:opacity-50"
+                                          title="Para quien perdió el celular"
+                                        >
+                                          {quitandoDosPasos === su.uid ? "Quitando…" : "Quitar"}
+                                        </button>
+                                      ) : null}
+                                    </span>
+                                  ) : null}
                                 </div>
                               </div>
                               <div className="mt-3 space-y-2">
