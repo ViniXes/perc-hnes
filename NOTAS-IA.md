@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-11-30 — Claude (verificación en dos pasos OBLIGATORIA para todas las cuentas)
+- Cambio: decisión del usuario: todas las cuentas deben tenerla. Quien entra sin tenerla activa ve una pantalla que no se puede cerrar (DosPasosModal obligatorio, z-160) con el QR; aparece después del cambio de clave obligatorio. No aplica en modo verificación (ghost). En el menú, «Desactivar» pasa a «Cambiar de celular» (pide el código actual y abre de inmediato el registro del nuevo).
+- Archivos: `src/components/verificacion-dos-pasos.tsx`, `src/app/page.tsx`.
+- Notas: si /api/dos-pasos no responde, no se bloquea a nadie (falla abierto). Falta paso 5: reglas que exijan `request.auth.token.mfa == true`.
+
 ### 2026-11-30 — Claude (verificación en dos pasos, fase opcional)
 - Cambio: 2FA con app de códigos (TOTP, Google/Microsoft Authenticator), programada en PULSO porque Firebase está en plan Spark (sin Identity Platform). Menú «Verificación en dos pasos» (QR, confirmar, desactivar con código); quien la activa ve una pantalla de código tras la contraseña; en Usuarios, chip «Dos pasos ✓» con «Quitar» (admin/supervisor) para celular perdido. Por ahora es OPCIONAL: nadie está obligado.
 - Cómo funciona: `/api/dos-pasos` guarda la clave en la colección `dosPasos/{uid}` (sin regla = nadie la lee desde el cliente; solo Admin SDK). Al verificar el código, el servidor entrega un custom token con `{ mfa: true }` y el cliente vuelve a entrar con él (mismo uid): esa sesión lleva `request.auth.token.mfa == true`. 5 fallos = bloqueo 10 min; un código no sirve dos veces. Marca `serviceUsers.dosPasos`.

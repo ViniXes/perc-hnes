@@ -3,7 +3,7 @@
 // Verificación en dos pasos (cliente): pantalla del código al iniciar sesión,
 // ventana para activarla/desactivarla y la llamada de admin para quitarla.
 // La lógica y la clave secreta están en el servidor: /api/dos-pasos.
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { signInWithCustomToken, type User } from "firebase/auth";
 import QRCode from "qrcode";
 import { auth } from "@/lib/firebase";
@@ -49,24 +49,33 @@ export async function quitarDosPasos(targetUid: string): Promise<Respuesta> {
  */
 export function useDosPasosPendiente(user: User | null) {
   const [pendiente, setPendiente] = useState(false);
+  // La cuenta aún no la activó (desde el 30/11/2026 es obligatoria para todas).
+  const [sinActivar, setSinActivar] = useState(false);
 
   useEffect(() => {
     let vivo = true;
-    if (!user) {
-      setPendiente(false);
-      return;
-    }
+    // Sin sesión no se muestra nada (las pantallas exigen user), no hace falta limpiar.
+    if (!user) return;
     void (async () => {
       try {
         const r = await user.getIdTokenResult();
         if (r.claims.mfa === true) {
-          if (vivo) setPendiente(false);
+          if (vivo) {
+            setPendiente(false);
+            setSinActivar(false);
+          }
           return;
         }
         const estado = await llamar("estado");
-        if (vivo) setPendiente(!!(estado.ok && estado.activo && !estado.sesionVerificada));
+        if (vivo) {
+          setPendiente(!!(estado.ok && estado.activo && !estado.sesionVerificada));
+          setSinActivar(!!(estado.ok && !estado.activo));
+        }
       } catch {
-        if (vivo) setPendiente(false);
+        if (vivo) {
+          setPendiente(false);
+          setSinActivar(false);
+        }
       }
     })();
     return () => {
@@ -74,7 +83,7 @@ export function useDosPasosPendiente(user: User | null) {
     };
   }, [user]);
 
-  return { pendiente, setPendiente };
+  return { pendiente, setPendiente, sinActivar, setSinActivar };
 }
 
 function CampoCodigo({
@@ -170,8 +179,24 @@ export function DosPasosCodigoGate({
   );
 }
 
-/** Ventana "Verificación en dos pasos" del menú: activar (QR) o desactivar. */
-export function DosPasosModal({ onClose }: { onClose: () => void }) {
+/**
+ * Ventana "Verificación en dos pasos" del menú: activar (QR) o desactivar.
+ * Con `obligatorio` es la pantalla que no se puede cerrar para quien aún no la
+ * activó: solo deja activarla o salir de PULSO.
+ */
+export function DosPasosModal({
+  onClose,
+  obligatorio = false,
+  onActivada,
+  onSalir,
+  onDesactivada,
+}: {
+  onClose: () => void;
+  obligatorio?: boolean;
+  onActivada?: () => void;
+  onSalir?: () => void;
+  onDesactivada?: () => void;
+}) {
   const [cargando, setCargando] = useState(true);
   const [activo, setActivo] = useState(false);
   const [qr, setQr] = useState("");
@@ -182,17 +207,18 @@ export function DosPasosModal({ onClose }: { onClose: () => void }) {
   const [ocupado, setOcupado] = useState(false);
   const [desactivando, setDesactivando] = useState(false);
 
-  const cargar = useCallback(async () => {
-    setCargando(true);
-    const r = await llamar("estado");
-    if (r.ok) setActivo(!!r.activo);
-    else setError(r.error || "No se pudo consultar.");
-    setCargando(false);
-  }, []);
-
   useEffect(() => {
-    void cargar();
-  }, [cargar]);
+    let vivo = true;
+    void llamar("estado").then((r) => {
+      if (!vivo) return;
+      if (r.ok) setActivo(!!r.activo);
+      else setError(r.error || "No se pudo consultar.");
+      setCargando(false);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
   async function iniciar() {
     setOcupado(true);
@@ -227,6 +253,10 @@ export function DosPasosModal({ onClose }: { onClose: () => void }) {
         // La verificación ya quedó activa; la sesión se verificará al volver a entrar.
       }
       setActivo(true);
+      if (obligatorio) {
+        onActivada?.();
+        return;
+      }
       setSecreto("");
       setQr("");
       setCodigo("");
@@ -249,6 +279,10 @@ export function DosPasosModal({ onClose }: { onClose: () => void }) {
     if (r.ok) {
       setActivo(false);
       setDesactivando(false);
+      if (onDesactivada) {
+        onDesactivada();
+        return;
+      }
       setCodigo("");
       setAviso("La verificación en dos pasos quedó desactivada. Ya puede borrar «PULSO HNES» de la app del celular.");
     } else {
@@ -258,8 +292,14 @@ export function DosPasosModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="dos-pasos-title" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4" onClick={onClose}>
-      <div className="modal-fade-in fixed inset-0 bg-slate-950/70 backdrop-blur-sm" />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dos-pasos-title"
+      className={`fixed inset-0 flex items-start justify-center overflow-y-auto p-4 ${obligatorio ? "z-[160]" : "z-50"}`}
+      onClick={obligatorio ? undefined : onClose}
+    >
+      <div className={`modal-fade-in fixed inset-0 backdrop-blur-sm ${obligatorio ? "bg-slate-950/95" : "bg-slate-950/70"}`} />
       <div
         onClick={(e) => e.stopPropagation()}
         className="modal-pop-in relative my-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#0e1626] shadow-2xl shadow-black/50"
@@ -268,12 +308,14 @@ export function DosPasosModal({ onClose }: { onClose: () => void }) {
         <div className="space-y-4 px-6 pb-6 pt-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300/90">Seguridad</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300/90">{obligatorio ? "Paso obligatorio" : "Seguridad"}</p>
               <h3 id="dos-pasos-title" className="mt-1 text-xl font-semibold text-white">Verificación en dos pasos</h3>
             </div>
-            <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10">
-              ✕
-            </button>
+            {obligatorio ? null : (
+              <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10">
+                ✕
+              </button>
+            )}
           </div>
 
           {cargando ? (
@@ -287,17 +329,17 @@ export function DosPasosModal({ onClose }: { onClose: () => void }) {
               {desactivando ? (
                 <form onSubmit={desactivar} className="space-y-3">
                   <label className="block">
-                    <span className="text-xs font-medium text-slate-300">Para desactivarla, escriba el código actual</span>
+                    <span className="text-xs font-medium text-slate-300">Para registrar otro celular, escriba primero el código actual (del celular de siempre)</span>
                     <CampoCodigo valor={codigo} onChange={(v) => { setCodigo(v); setError(""); }} autoFocus />
                   </label>
                   {error ? <p className="text-sm text-rose-300">{error}</p> : null}
                   <button type="submit" disabled={ocupado} className="w-full rounded-2xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50">
-                    {ocupado ? "Desactivando…" : "Desactivar"}
+                    {ocupado ? "Un momento…" : "Continuar"}
                   </button>
                 </form>
               ) : (
                 <button type="button" onClick={() => { setDesactivando(true); setAviso(""); }} className="w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10">
-                  Desactivar
+                  Cambiar de celular
                 </button>
               )}
             </>
@@ -328,6 +370,11 @@ export function DosPasosModal({ onClose }: { onClose: () => void }) {
             </form>
           ) : (
             <>
+              {obligatorio ? (
+                <p className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+                  Para proteger la información del hospital, todas las cuentas de PULSO deben tener activa la verificación en dos pasos. Solo se configura una vez y toma un par de minutos.
+                </p>
+              ) : null}
               <p className="text-sm leading-relaxed text-slate-300">
                 Agrega una segunda protección a su cuenta: además de la contraseña, PULSO le pedirá un código de 6 dígitos que genera una app en su celular y cambia cada 30 segundos. Aunque alguien conozca su contraseña, no podrá entrar sin su celular.
               </p>
@@ -338,6 +385,11 @@ export function DosPasosModal({ onClose }: { onClose: () => void }) {
               </button>
             </>
           )}
+          {obligatorio && onSalir ? (
+            <button type="button" onClick={onSalir} className="w-full text-center text-xs font-semibold text-slate-500 transition hover:text-slate-300">
+              Salir de PULSO
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

@@ -26070,7 +26070,26 @@ export default function Home() {
             </div>
           ) : null}
 
-          {showDosPasosModal && user ? <DosPasosModal onClose={() => setShowDosPasosModal(false)} /> : null}
+          {showDosPasosModal && user ? <DosPasosModal
+              onClose={() => setShowDosPasosModal(false)}
+              onDesactivada={() => {
+                setShowDosPasosModal(false);
+                dosPasos.setSinActivar(true);
+              }}
+            /> : null}
+
+          {/* Desde el 30/11/2026 la verificación en dos pasos es OBLIGATORIA para todas
+              las cuentas: quien no la tiene la activa aquí (después del cambio de clave
+              obligatorio, si lo tiene pendiente). */}
+          {user && serviceProfile && dosPasos.sinActivar && !dosPasos.pendiente && !ghostUid
+            && !(serviceProfile.mustChangePassword && !isAdmin) ? (
+            <DosPasosModal
+              obligatorio
+              onClose={() => undefined}
+              onActivada={() => dosPasos.setSinActivar(false)}
+              onSalir={() => void handleSignOut()}
+            />
+          ) : null}
 
           {user && dosPasos.pendiente ? (
             <DosPasosCodigoGate
