@@ -30549,6 +30549,7 @@ export default function Home() {
             <ManualesUso
               perfil={{
                 esAdmin: isAdmin,
+                esAdminEsdomed: esAdminEsdomed && !ghostUid,
                 memosConsultaExterna: esJefaturaCEPerfil,
                 bandejaMemos: !!bandejaMemos,
               }}

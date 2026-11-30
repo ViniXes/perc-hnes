@@ -6,7 +6,10 @@
  * Los manuales son archivos estáticos en /public/manuales (PDF y un video MP4):
  * NO van dentro del bundle. Este componente se carga con next/dynamic solo
  * cuando se abre la ventana, y el video usa preload="none" (no baja nada hasta
- * que se toca «Ver video»). Cada perfil ve solo los manuales que le corresponden.
+ * que se toca «Ver video»). Cada cuenta ve SOLO los manuales
+ * de lo que tiene en su menú (mismos permisos del menú lateral): quien no tiene
+ * memos no ve manuales de memos ni de Consulta Externa. En modo verificación se
+ * filtra con el perfil de la cuenta que se está viendo.
  *
  * Para agregar un manual: copiar el archivo a public/manuales/ y sumar una
  * entrada en MANUALES con su `para`.
@@ -15,8 +18,10 @@
 import { useEffect, useState } from "react";
 
 export type PerfilManuales = {
-  /** Administradores de PULSO (ven todos). */
+  /** Administradores de PULSO (tienen el menú Memorándums). */
   esAdmin: boolean;
+  /** Administradores de ESDOMED (bandeja y relación con los hospitales de la red). */
+  esAdminEsdomed: boolean;
   /** Jefatura / asistente de Consulta Externa o acceso panel-memos-consulta-externa. */
   memosConsultaExterna: boolean;
   /** Cuenta con Bandeja de memos (ESDOMED, Consulta Externa o SIS). */
@@ -63,21 +68,21 @@ const MANUALES: Manual[] = [
     titulo: "Bandeja de memos",
     detalle: "Ver los memos recibidos, confirmar de recibido y revisar los enviados.",
     pdf: "/manuales/bandeja-de-memos.pdf",
-    para: (p) => p.esAdmin || p.bandejaMemos,
+    para: (p) => p.bandejaMemos,
   },
   {
     id: "hospitales-monitoreo",
     titulo: "Hospitales: conectar el monitoreo a PULSO",
     detalle: "Guía para que cada hospital de la red publique su avance mensual desde Google Sheets (para compartir con los hospitales).",
     pdf: "/manuales/conectar-monitoreo-hospitales.pdf",
-    para: (p) => p.esAdmin,
+    para: (p) => p.esAdminEsdomed,
   },
   {
     id: "hospitales-matriz",
     titulo: "Hospitales: avance mensual de la matriz",
     detalle: "Instructivo para publicar el estado de entrega de la matriz de producción distribuida (para compartir con los hospitales).",
     pdf: "/manuales/avance-mensual-matriz.pdf",
-    para: (p) => p.esAdmin,
+    para: (p) => p.esAdminEsdomed,
   },
 ];
 
