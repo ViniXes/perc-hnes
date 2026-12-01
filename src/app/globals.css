@@ -1910,7 +1910,9 @@ body[data-panel-theme="light"] [class*="text-amber-"][class*="tracking-"] {
   background-image:
     radial-gradient(circle at 10% 0%, rgba(47, 111, 181, 0.09), transparent 40%),
     radial-gradient(circle at 100% 100%, rgba(27, 58, 107, 0.06), transparent 45%),
-    linear-gradient(180deg, #e9edf3 0%, #e3e8ef 100%);
+    /* 01/12/2026: fondo un tono mas oscuro para que resalten las tarjetas. */
+    linear-gradient(180deg, #dfe5ed 0%, #d8dfe9 100%);
+  background-color: #dbe1ea;
 }
 
 /* Botones llenos (teal, cian, violeta) -> azul marino PULSO. */

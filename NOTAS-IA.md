@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-01 — Claude (fondo del modo claro un tono más oscuro)
+- Cambio: en modo claro el fondo de la pantalla (detrás de las tarjetas) baja un tono (#e9edf3→#e3e8ef pasa a #dfe5ed→#d8dfe9) para dar más contraste con las tarjetas. Tarjetas y modo oscuro sin cambios.
+- Archivos: `src/app/globals.css` (capa "MODO CLARO · AZUL PULSO").
+
 ### 2026-12-01 — Claude (mismos permisos para todos los admins)
 - Regla del usuario: hcardoza.admin es el admin mayor, pero todos los admins tienen sus mismos permisos.
 - `permiteResetAdmin`: cualquier admin (identidadesProtegidas) con sesión 2FA verificada resetea la clave de otro admin; nunca la propia ni la de la cuenta principal.
