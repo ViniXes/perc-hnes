@@ -37,15 +37,19 @@ const COPOS = Array.from({ length: 21 }, (_, i) => {
 });
 
 function CopoSvg() {
-  // Copo de 6 brazos con pequenas ramitas.
+  // Copo de 6 brazos con pequenas ramitas. Se dibuja dos veces: abajo un
+  // contorno claro (halo, solo visible en modo claro, para que resalte sobre
+  // fondos y tarjetas) y encima el trazo del color del copo.
+  const brazos = [0, 60, 120].map((a) => (
+    <g key={a} transform={`rotate(${a})`}>
+      <path d="M0 -10.5V10.5" />
+      <path d="M-3 -8L0 -5.5L3 -8M-3 8L0 5.5L3 8" />
+    </g>
+  ));
   return (
-    <svg viewBox="-12 -12 24 24" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      {[0, 60, 120].map((a) => (
-        <g key={a} transform={`rotate(${a})`}>
-          <path d="M0 -10.5V10.5" />
-          <path d="M-3 -8L0 -5.5L3 -8M-3 8L0 5.5L3 8" />
-        </g>
-      ))}
+    <svg viewBox="-12 -12 24 24" width="100%" height="100%" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g className="pulso-navidad-halo">{brazos}</g>
+      <g stroke="currentColor">{brazos}</g>
     </svg>
   );
 }

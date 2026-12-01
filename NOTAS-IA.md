@@ -60,6 +60,10 @@ Entradas nuevas **arriba**. Formato:
 - Cambio: en modo claro el fondo de la pantalla (detrás de las tarjetas) baja un tono (#e9edf3→#e3e8ef pasa a #dfe5ed→#d8dfe9) para dar más contraste con las tarjetas. Tarjetas y modo oscuro sin cambios.
 - Archivos: `src/app/globals.css` (capa "MODO CLARO · AZUL PULSO").
 
+### 2026-12-01 — Claude (navidad: copos visibles en modo claro)
+- Cambio: en modo claro los copos ❄ son azul PULSO sólido, trazo más grueso y con un contorno blanco fino para que se vean sobre el fondo y sobre las tarjetas azules. Modo oscuro sin cambios (halo transparente).
+- Archivos: src/components/decoracion-navidena.tsx (CopoSvg con halo), src/app/globals.css (variables --nav-*).
+
 ### 2026-12-01 — Claude (navidad: ramita de pino)
 - Cambio: el usuario eligió una ramita de pino pequeña (esquina superior derecha, 3 esferitas que se mecen) además de la nieve y copos ❄. Sin clics; con "reducir movimiento" se queda quieta y sin nieve.
 - Archivos: src/components/decoracion-navidena.tsx (RamitaPino), src/app/globals.css (bloque navidad al final).
