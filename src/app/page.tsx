@@ -4,7 +4,7 @@ import { generarClaveTemporal } from "@/lib/clave-temporal";
 import { PoaUnidadPicker, type PoaUnidadGrupo } from "@/components/poa-unidad-picker";
 import { MemosEsdomed } from "@/components/memos-esdomed";
 import { BandejaMemos } from "@/components/bandeja-memos";
-import LogoHospitalMenu from "@/components/logo-hospital-menu";
+import LogoHospitalMenu, { NombreConGorrito } from "@/components/logo-hospital-menu";
 import {
   GRANT_MEMOS_CE,
   GRANT_MEMOS_SIS,
@@ -21394,8 +21394,9 @@ export default function Home() {
                 <p className="hero-greet mt-1.5 text-sm">
                   {(() => { const h = now.getHours(); return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"; })()},
                 </p>
-                <h1 className="hero-name mt-0.5 truncate text-2xl font-extrabold tracking-tight sm:text-[30px] sm:leading-tight">
-                  {toTitleCase(welcomeName)}
+                {/* pt extra para que el gorrito navideno no se corte con truncate. */}
+                <h1 className="hero-name mt-0 truncate pt-1.5 text-2xl font-extrabold tracking-tight sm:text-[30px] sm:leading-tight">
+                  <NombreConGorrito nombre={toTitleCase(welcomeName)} />
                 </h1>
                 <p className="hero-sub mt-1 truncate text-sm">
                   {currentService

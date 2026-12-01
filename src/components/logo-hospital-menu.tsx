@@ -5,16 +5,16 @@
 // margen en public/menu/). En temporada navidena (1 dic - 6 ene, hora de El
 // Salvador; mismo criterio que la decoracion de nieve) le pone un gorrito
 // navideno sutil sobre la "H" de HOSPITAL.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { enTemporadaNavidena } from "@/components/decoracion-navidena";
 
-function GorritoNavideno() {
+export function GorritoNavideno({ style }: { style?: CSSProperties }) {
   return (
     <svg
       viewBox="0 0 40 34"
       aria-hidden="true"
       className="pointer-events-none absolute"
-      style={{ left: "19.5%", top: "-19%", width: "12%", transform: "rotate(-16deg)" }}
+      style={style ?? { left: "19.5%", top: "-19%", width: "12%", transform: "rotate(-16deg)" }}
     >
       {/* Cuerpo del gorro, caido hacia la derecha */}
       <path d="M5 26 C8 14 16 4 26 5 C33 6 36 12 35 19 C33 15 30 13 27 14 C25 18 27 23 31 26 Z" fill="#c62828" />
@@ -27,15 +27,37 @@ function GorritoNavideno() {
   );
 }
 
-export default function LogoHospitalMenu({ oscuro }: { oscuro: boolean }) {
+export function useTemporadaNavidena(): boolean {
   const [navidad, setNavidad] = useState(false);
-
   useEffect(() => {
     const revisar = () => setNavidad(enTemporadaNavidena(new Date()));
     revisar();
     const id = window.setInterval(revisar, 60 * 60 * 1000);
     return () => window.clearInterval(id);
   }, []);
+  return navidad;
+}
+
+// Nombre del saludo del encabezado ("Buenas tardes, Hcardoza") con el gorrito
+// sobre la primera letra, solo en temporada navidena.
+export function NombreConGorrito({ nombre }: { nombre: string }) {
+  const navidad = useTemporadaNavidena();
+  if (!navidad || !nombre) return <>{nombre}</>;
+  const primera = Array.from(nombre)[0];
+  const resto = nombre.slice(primera.length);
+  return (
+    <>
+      <span className="relative inline-block">
+        {primera}
+        <GorritoNavideno style={{ left: "-0.18em", top: "-0.3em", width: "0.78em", transform: "rotate(-18deg)" }} />
+      </span>
+      {resto}
+    </>
+  );
+}
+
+export default function LogoHospitalMenu({ oscuro }: { oscuro: boolean }) {
+  const navidad = useTemporadaNavidena();
 
   return (
     <div className="relative mx-auto w-[150px] desk:w-[140px]">

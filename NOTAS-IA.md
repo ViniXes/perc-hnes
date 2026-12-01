@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-01 — Claude (gorrito navideño en la inicial del saludo)
+- Cambio: en el encabezado ("Buenas tardes, Nombre") la primera letra del nombre lleva el mismo gorrito navideño, solo del 1 dic al 6 ene. Se mantiene el del logo del menú.
+- Archivos: src/components/logo-hospital-menu.tsx (NombreConGorrito, useTemporadaNavidena), src/app/page.tsx (h1 .hero-name).
+
 ### 2026-12-01 — Claude (logo del hospital en el menú lateral + gorrito navideño)
 - Cambio: el texto "Hospital Nacional / El Salvador" arriba del menú lateral se reemplazó por el logo oficial (azul en modo claro, blanco en oscuro). Del 1 dic al 6 ene (hora El Salvador) lleva un gorrito navideño sutil sobre la "H"; se quita solo.
 - Archivos: src/components/logo-hospital-menu.tsx (nuevo), public/menu/hnes.png y hnes-blanco.png (recortes de public/poa/), src/app/page.tsx, src/components/decoracion-navidena.tsx (exporta enTemporadaNavidena).
