@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-01 — Claude (reset de clave para cuentas admin)
+- permisos-cuentas: `permiteResetAdmin` — SOLO hcardoza.admin (o NEXT_PUBLIC_ADMIN_EMAIL), con sesión verificada en dos pasos (`mfa:true`), puede resetear la clave de otra cuenta admin (caso: Denys/dalvarez olvidó su clave).
+- /api/admin/reset-password acepta ese caso; page.tsx habilita «Reset clave» para admins solo a hcardoza.admin.
+- Modal «Cambiar contraseña»: solo bloquea la cuenta admin principal; los demás admins pueden cambiar su clave temporal. La 2FA de la cuenta no se toca.
+
 ### 2026-12-01 — Claude (reinicio forzado de 2FA para ffuentes)
 - Cambio: `/api/dos-pasos` tiene `REINICIOS_FORZADOS` (usuario -> fecha UTC): si la verificación de esa cuenta se activó antes de la fecha, se borra al consultar y la persona vuelve a ver el QR. Agregado ffuentes (Flor) con 13:57 UTC porque no podía pasar el código. Se puede quitar la entrada cuando ella ya la haya reactivado.
 - Archivos: `src/app/api/dos-pasos/route.ts`. Corrección: el reinicio solo borra una verificación ACTIVA (antes borraba también la activación en curso y daba «Vuelva a empezar la activación»).

@@ -20,3 +20,21 @@ export function permiteReset(perfil: Perfil | undefined, destino: Perfil | undef
     !!email && !identidadesProtegidas.has(email.trim().toLowerCase()) &&
     destino.role !== "admin" && destino.permissions?.canManageUsers !== true;
 }
+
+/**
+ * Reset de clave de una cuenta ADMINISTRADORA (01/12/2026, pedido del usuario):
+ * solo la cuenta principal (hcardoza.admin) y solo con su sesión verificada con el
+ * código de dos pasos (token con mfa: true). Nunca sobre sí misma.
+ */
+export function permiteResetAdmin(
+  emailQuienLlama: string | undefined,
+  sesionVerificada: boolean,
+  emailDestino: string | undefined,
+) {
+  const principal = new Set(
+    ["hcardoza.admin@perc-hnes.app", process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase()].filter(Boolean),
+  );
+  const quien = (emailQuienLlama || "").trim().toLowerCase();
+  const destino = (emailDestino || "").trim().toLowerCase();
+  return sesionVerificada && principal.has(quien) && !!destino && destino !== quien;
+}

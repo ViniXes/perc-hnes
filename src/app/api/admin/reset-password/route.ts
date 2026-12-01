@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
-import { gestionaUsuarios, permiteReset } from "@/lib/permisos-cuentas";
+import { gestionaUsuarios, permiteReset, permiteResetAdmin } from "@/lib/permisos-cuentas";
 import { generarClaveTemporal } from "@/lib/clave-temporal";
 import { enviarCorreo, esCorreo } from "@/lib/correo";
 import { correoClaveReseteada } from "@/lib/correo-clave";
@@ -42,9 +42,13 @@ export async function POST(req: NextRequest) {
   }
 
   let callerUid = "";
+  let callerEmail = "";
+  let sesionVerificada = false;
   try {
     const decoded = await adminAuth.verifyIdToken(idToken, true);
     callerUid = decoded.uid;
+    callerEmail = decoded.email || "";
+    sesionVerificada = decoded.mfa === true;
   } catch {
     return NextResponse.json({ ok: false, error: "Sesión inválida." }, { status: 401 });
   }
@@ -120,7 +124,7 @@ export async function POST(req: NextRequest) {
   }
   const target = await adminDb.collection("serviceUsers").doc(targetUid).get();
   const cuenta = await adminAuth.getUser(targetUid).catch(() => null);
-  if (!permiteReset(caller, target.data(), cuenta?.email)) {
+  if (!permiteReset(caller, target.data(), cuenta?.email) && !permiteResetAdmin(callerEmail, sesionVerificada, cuenta?.email)) {
     return NextResponse.json({ ok: false, error: "Esta cuenta no admite un reinicio ordinario." }, { status: 403 });
   }
   const clave = await resetOne(targetUid);

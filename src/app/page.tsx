@@ -26165,7 +26165,7 @@ export default function Home() {
                     </button>
                   </div>
 
-                  {isAdmin ? (
+                  {isAdmin && normalizeKey(user?.email || "") === normalizeKey(ADMIN_EMAIL) ? (
                     <div className="mt-5 rounded-2xl border border-amber-400/30 bg-amber-950/30 px-4 py-4 text-sm text-amber-50">
                       La cuenta de administrador usa credenciales fijas gestionadas fuera de la
                       aplicacion (variables de entorno). Para cambiarlas, actualiza el entorno y rota
@@ -28341,7 +28341,8 @@ export default function Home() {
                           <button
                             type="button"
                             onClick={() => void handleAdminSendReset(selectedUser.uid, selectedUser)}
-                            disabled={busy || !permiteReset(serviceProfile ?? undefined, selectedUser, selectedUser.email)}
+                            disabled={busy || !(permiteReset(serviceProfile ?? undefined, selectedUser, selectedUser.email)
+                              || (selectedUser.role === "admin" && normalizeKey(user?.email || "") === normalizeKey("hcardoza.admin@perc-hnes.app") && normalizeKey(selectedUser.email) !== normalizeKey(user?.email || "")))}
                             title="Reset de clave a la temporal"
                             className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50"
                           >
