@@ -23,14 +23,14 @@ function enTemporadaNavidena(ahora: Date): boolean {
 }
 
 // Cada 3 elementos, 2 son copos con forma y 1 es un puntito de nieve.
-const COPOS = Array.from({ length: 21 }, (_, i) => {
+const COPOS = Array.from({ length: 10 }, (_, i) => {
   const conForma = i % 3 !== 2;
   return {
     conForma,
-    izquierda: (i * 61 + 7) % 100,
+    izquierda: (i * 37 + 5) % 100,
     tamano: conForma ? 12 + ((i * 5) % 9) : 3 + (i % 3),
-    duracion: (conForma ? 18 : 14) + ((i * 7) % 10),
-    retraso: -((i * 3.7) % 24),
+    duracion: (conForma ? 22 : 18) + ((i * 7) % 10),
+    retraso: -((i * 2.7) % 27),
     deriva: (i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 8),
     giro: (i % 2 === 0 ? 1 : -1) * (120 + (i % 3) * 60),
   };
