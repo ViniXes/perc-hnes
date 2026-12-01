@@ -2175,3 +2175,82 @@ body[data-panel-theme="light"] .panel-shell [class*="bg-[#202c41]"]:not(aside):n
 @media (prefers-reduced-motion: reduce) {
   .pulso-hero .hero-barra > span { transition: none; }
 }
+
+/* ============================================================
+   Decoracion navidena de temporada (src/components/decoracion-navidena.tsx)
+   1 dic – 6 ene, hora de El Salvador. Solo adorno: sin clics, debajo de
+   modales (z 45), animando solo transform/opacity. Colores en armonia con
+   el modo claro (#dfe5ed) y el oscuro azul marino.
+   ============================================================ */
+.pulso-navidad {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  overflow: hidden;
+  --nav-cable: rgba(27, 58, 107, 0.28);
+  --nav-copo: rgba(255, 255, 255, 0.95);
+  --nav-copo-borde: rgba(47, 111, 181, 0.35);
+  --nav-brillo: 0.55;
+}
+body:has(.panel-shell.theme-dark) .pulso-navidad {
+  --nav-cable: rgba(157, 180, 211, 0.3);
+  --nav-copo: rgba(245, 247, 250, 0.85);
+  --nav-copo-borde: rgba(157, 180, 211, 0.25);
+  --nav-brillo: 0.9;
+}
+.pulso-navidad-guirnalda {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: 16px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+  /* cable ondulado sutil */
+  background:
+    radial-gradient(ellipse 50% 7px at 50% 0, transparent 92%, var(--nav-cable) 94%, transparent 100%)
+    0 0 / 60px 9px repeat-x;
+}
+.pulso-navidad-luz {
+  width: 6px;
+  height: 8px;
+  border-radius: 50% 50% 45% 45%;
+  opacity: 0.85;
+  box-shadow: 0 0 5px 0.5px currentColor;
+  animation: pulso-navidad-titilar 3.2s ease-in-out infinite;
+}
+@keyframes pulso-navidad-titilar {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: calc(0.9 - var(--nav-brillo) * 0.5); }
+}
+.pulso-navidad-copo {
+  position: absolute;
+  top: -10px;
+  border-radius: 9999px;
+  background: var(--nav-copo);
+  box-shadow: 0 0 0 1px var(--nav-copo-borde);
+  opacity: 0.7;
+  will-change: transform;
+  animation-name: pulso-navidad-caer;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes pulso-navidad-caer {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: 0.7; }
+  85% { opacity: 0.55; }
+  100% { transform: translate3d(var(--deriva, 0px), 105vh, 0); opacity: 0; }
+}
+@media (max-width: 640px) {
+  .pulso-navidad-copo:nth-child(2n) { display: none; }
+  .pulso-navidad-luz:nth-child(2n) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulso-navidad-nieve { display: none; }
+  .pulso-navidad-luz { animation: none; }
+}
+@media print {
+  .pulso-navidad { display: none; }
+}

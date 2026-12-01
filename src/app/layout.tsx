@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegister from "./sw-register";
+import DecoracionNavidena from "@/components/decoracion-navidena";
 
 // TIPOGRAFIA DE PULSO. DM Sans: suave, de formas abiertas y muy comoda de leer
 // en los tamanos chicos que usan los tabuladores y el menu. Se carga desde el
@@ -50,6 +51,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
         {children}
         <ServiceWorkerRegister />
+        <DecoracionNavidena />
       </body>
     </html>
   );

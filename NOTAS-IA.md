@@ -60,6 +60,11 @@ Entradas nuevas **arriba**. Formato:
 - Cambio: en modo claro el fondo de la pantalla (detrás de las tarjetas) baja un tono (#e9edf3→#e3e8ef pasa a #dfe5ed→#d8dfe9) para dar más contraste con las tarjetas. Tarjetas y modo oscuro sin cambios.
 - Archivos: `src/app/globals.css` (capa "MODO CLARO · AZUL PULSO").
 
+### 2026-12-01 — Claude (decoración navideña sutil)
+- Cambio: guirnalda de lucecitas en el borde superior y nieve ligera (16 copos, 8 en móvil) para todos los usuarios; colores en armonía con el modo claro (#dfe5ed) y el oscuro azul. Se enciende sola del 1/12 al 6/1 (America/El_Salvador) y se apaga sola. Sin clics (pointer-events none), z-index 45 (debajo de modales), solo anima transform/opacity; se quita con "reducir movimiento" y al imprimir.
+- Archivos: src/components/decoracion-navidena.tsx (nuevo), src/app/layout.tsx, src/app/globals.css (bloque al final).
+- Notas: para cambiar fechas, editar `enTemporadaNavidena`. Para quitarla antes, borrar `<DecoracionNavidena />` del layout.
+
 ### 2026-12-01 — Claude (mismos permisos para todos los admins)
 - Regla del usuario: hcardoza.admin es el admin mayor, pero todos los admins tienen sus mismos permisos.
 - `permiteResetAdmin`: cualquier admin (identidadesProtegidas) con sesión 2FA verificada resetea la clave de otro admin; nunca la propia ni la de la cuenta principal.
