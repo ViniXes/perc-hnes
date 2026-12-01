@@ -225,7 +225,10 @@ import { AVISOS_DIRIGIDOS, type AvisoDirigido } from "@/lib/avisos";
 import { esperarConfirmacion, estaEnLinea } from "@/lib/offline";
 import {
   AVISO_INACTIVIDAD_MS,
+  INACTIVIDAD_ADMIN_MS,
   INACTIVIDAD_MS,
+  escribirLimiteInactividad,
+  leerLimiteInactividad,
   escribirUltimaActividad,
   guardarPantallaParaVolver,
   leerUltimaActividad,
@@ -5939,7 +5942,7 @@ export default function Home() {
   }, []);
 
   // ---- CIERRE POR INACTIVIDAD -----------------------------------------------
-  // Tras 4 horas sin tocar PULSO (pestana abierta en otra cosa, PC sola,
+  // Tras 4 horas (8 para administradores) sin tocar PULSO (pestana abierta en otra cosa, PC sola,
   // celular bloqueado) la sesion se cierra sola. ANTES de cerrar se guarda todo
   // lo que estaba en curso (PERC, SEPS, Horas, listas del Comite, POA y control
   // de documentos) y se recuerda la pantalla para volver ahi al entrar. Memos y
@@ -5950,6 +5953,16 @@ export default function Home() {
   const cerrandoPorInactividadRef = useRef(false);
   const salidaPorInactividadRef = useRef<(() => Promise<void>) | null>(null);
   const [avisoInactividad, setAvisoInactividad] = useState<number | null>(null);
+  // Administradores: 8 horas; el resto: 4 horas. Mientras carga el perfil se usa
+  // el último límite guardado en este equipo (así no se cierra de más a un admin).
+  const limiteInactividadRef = useRef(INACTIVIDAD_MS);
+  const limiteInactividad = serviceProfile ? (isAdmin || ghostUid ? INACTIVIDAD_ADMIN_MS : INACTIVIDAD_MS) : null;
+  useEffect(() => {
+    if (limiteInactividad === null) return;
+    limiteInactividadRef.current = limiteInactividad;
+    escribirLimiteInactividad(limiteInactividad);
+  }, [limiteInactividad]);
+  const horasInactividad = Math.round((limiteInactividad ?? limiteInactividadRef.current) / 3600000);
   // Claves temporales recién generadas: se muestran UNA vez al admin (no quedan
   // guardadas en ningún lado). El aviso común se borra a los 4 s, por eso va aparte.
   const [clavesEntregadas, setClavesEntregadas] = useState<{
@@ -6015,9 +6028,10 @@ export default function Home() {
     } catch {
       // Se cierra igual: lo de los tabuladores ya quedo en el equipo.
     }
+    const horas = Math.round(limiteInactividadRef.current / 3600000);
     await handleSignOut();
     setMessage(
-      "La sesión se cerró por 4 horas sin actividad. Todo lo que estaba haciendo quedó guardado: al entrar de nuevo vuelve a donde estaba.",
+      `La sesión se cerró por ${horas} horas sin actividad. Todo lo que estaba haciendo quedó guardado: al entrar de nuevo vuelve a donde estaba.`,
     );
   }
 
@@ -6025,8 +6039,9 @@ export default function Home() {
     if (!user) return;
     cerrandoPorInactividadRef.current = false;
     const previa = leerUltimaActividad();
-    // Sesion que el navegador recordo, pero lleva mas de 4 horas sin uso.
-    if (previa > 0 && Date.now() - previa >= INACTIVIDAD_MS) {
+    if (limiteInactividad === null) limiteInactividadRef.current = leerLimiteInactividad();
+    // Sesion que el navegador recordo, pero lleva mas del limite sin uso.
+    if (previa > 0 && Date.now() - previa >= limiteInactividadRef.current) {
       void cerrarPorInactividad();
       return;
     }
@@ -6047,10 +6062,11 @@ export default function Home() {
       const ultima = Math.max(ultimaActividadRef.current, leerUltimaActividad());
       ultimaActividadRef.current = ultima;
       const quieto = Date.now() - ultima;
-      if (quieto >= INACTIVIDAD_MS) {
+      const limite = limiteInactividadRef.current;
+      if (quieto >= limite) {
         void cerrarPorInactividad();
-      } else if (quieto >= INACTIVIDAD_MS - AVISO_INACTIVIDAD_MS) {
-        setAvisoInactividad(Math.ceil((INACTIVIDAD_MS - quieto) / 1000));
+      } else if (quieto >= limite - AVISO_INACTIVIDAD_MS) {
+        setAvisoInactividad(Math.ceil((limite - quieto) / 1000));
       } else {
         setAvisoInactividad(null);
       }
@@ -21766,7 +21782,7 @@ export default function Home() {
               }`}>
                 <p id="aviso-inactividad-titulo" className="text-lg font-semibold">¿Sigue ahí?</p>
                 <p className={`mt-2 text-sm ${isLightPanelTheme ? "text-slate-600" : "text-slate-300"}`}>
-                  Por 4 horas sin actividad, la sesión se cerrará en{" "}
+                  Por {horasInactividad} horas sin actividad, la sesión se cerrará en{" "}
                   <span className="font-semibold tabular-nums">
                     {Math.floor(avisoInactividad / 60)}:{String(avisoInactividad % 60).padStart(2, "0")}
                   </span>

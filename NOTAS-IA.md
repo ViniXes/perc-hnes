@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-01 — Claude (cierre por inactividad: 8 horas para administradores)
+- Cambio: administradores (isAdmin, y el admin en modo verificación) se cierran tras 8 horas sin actividad; el resto sigue con 4 horas. El límite se guarda en localStorage (`pulso.limiteInactividad`) para aplicarlo antes de que cargue el perfil. Aviso y mensaje muestran las horas reales.
+- Archivos: `src/lib/borradores.ts` (INACTIVIDAD_ADMIN_MS, leer/escribirLimiteInactividad), `src/app/page.tsx`.
+
 ### 2026-11-30 — Claude (cierre por inactividad: 4 horas)
 - Cambio: a pedido del usuario, por la nueva verificación en dos pasos, el cierre automático de sesión pasa de 1 h 30 min a **4 horas sin actividad**. El aviso «¿Sigue ahí?» sigue saliendo 2 min antes y se guarda todo igual que antes.
 - Archivos: `src/lib/borradores.ts` (`INACTIVIDAD_MS`), `src/app/page.tsx` (textos del aviso y del mensaje al cerrar).

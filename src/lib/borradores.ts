@@ -1,6 +1,6 @@
 // Cierre por inactividad y borradores locales.
 //
-// PULSO cierra la sesion tras 4 horas sin actividad (ver page.tsx,
+// PULSO cierra la sesion tras 4 horas sin actividad (8 horas para administradores) (ver page.tsx,
 // "CIERRE POR INACTIVIDAD"). Para que nadie pierda lo que estaba haciendo:
 // - PERC, SEPS, Horas, listas del Comite, POA y control de documentos se
 //   guardan en Firestore justo antes de cerrar.
@@ -9,6 +9,30 @@
 // - La pantalla en la que estaba la persona se recuerda para volver ahi.
 
 export const INACTIVIDAD_MS = 4 * 60 * 60 * 1000;
+/** Administradores: 8 horas sin actividad (pedido del usuario, 01/12/2026). */
+export const INACTIVIDAD_ADMIN_MS = 8 * 60 * 60 * 1000;
+const CLAVE_LIMITE = "pulso.limiteInactividad";
+
+/**
+ * Límite de inactividad de la última cuenta que usó este equipo. Se lee al abrir
+ * PULSO, antes de que cargue el perfil, para no cerrar de más a un administrador.
+ */
+export function leerLimiteInactividad(): number {
+  try {
+    const v = Number.parseInt(window.localStorage.getItem(CLAVE_LIMITE) || "", 10);
+    return v === INACTIVIDAD_ADMIN_MS ? v : INACTIVIDAD_MS;
+  } catch {
+    return INACTIVIDAD_MS;
+  }
+}
+
+export function escribirLimiteInactividad(ms: number) {
+  try {
+    window.localStorage.setItem(CLAVE_LIMITE, String(ms));
+  } catch {
+    // Sin almacenamiento: se usa el límite normal.
+  }
+}
 /** Aviso con cuenta regresiva antes del cierre. */
 export const AVISO_INACTIVIDAD_MS = 2 * 60 * 1000;
 
