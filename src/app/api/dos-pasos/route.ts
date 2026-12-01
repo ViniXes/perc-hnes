@@ -23,6 +23,12 @@ export const runtime = "nodejs";
 type Body = { idToken?: string; accion?: string; codigo?: string; targetUid?: string };
 
 const MAX_FALLOS = 5;
+
+// Usuario -> fecha/hora (UTC). Reinicia la verificación activada antes de esa hora.
+// 01/12/2026: Flor Fuentes no podía pasar el código (pedido del usuario).
+const REINICIOS_FORZADOS: Record<string, string> = {
+  ffuentes: "2026-12-01T13:57:00Z",
+};
 const BLOQUEO_MS = 10 * 60 * 1000;
 
 function json(data: Record<string, unknown>, status = 200) {
@@ -60,7 +66,21 @@ export async function POST(req: NextRequest) {
 
   const accion = String(body.accion || "");
   const ref = adminDb.collection(COLECCION_DOS_PASOS).doc(uid);
-  const snap = await ref.get();
+  let snap = await ref.get();
+  // Reinicio forzado (cuenta trabada): si la verificación se activó ANTES de la
+  // fecha indicada, se borra y la persona vuelve a ver el QR al entrar. Lo que
+  // active después de esa fecha queda normal.
+  const usuarioLocal = email.split("@")[0].toLowerCase();
+  const reinicioHasta = REINICIOS_FORZADOS[usuarioLocal];
+  if (reinicioHasta && snap.exists) {
+    const activado = snap.data()?.activadoEn?.toMillis?.() ?? 0;
+    if (activado < Date.parse(reinicioHasta)) {
+      await ref.delete();
+      const perfil = adminDb.collection("serviceUsers").doc(uid);
+      if ((await perfil.get()).exists) await perfil.set({ dosPasos: false }, { merge: true });
+      snap = await ref.get();
+    }
+  }
   const datos = snap.exists ? snap.data() || {} : {};
   const activo = datos.activo === true && typeof datos.secreto === "string";
 
