@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-01 — Claude (Horas para admins fijos: ffuentes, amontes, rcenteno, jcmiranda)
+- Causa: buildSupervisorProfile/ensureSupervisorProfile ponían `mustChangePassword: true` en cada login; `puedeLeerNomina` (horas-permisos) rechaza esa marca, así que /api/horas/plantillas daba 403 y esas cuentas admin no veían ni digitaban Horas de nadie.
+- Ahora las cuentas de SUPERVISOR_ACCOUNTS con admin:true quedan con `mustChangePassword: false` (perfil en código y en Firestore). Supervisores normales sin cambio.
+
 ### 2026-12-01 — Claude (reset de clave para cuentas admin)
 - permisos-cuentas: `permiteResetAdmin` — SOLO hcardoza.admin (o NEXT_PUBLIC_ADMIN_EMAIL), con sesión verificada en dos pasos (`mfa:true`), puede resetear la clave de otra cuenta admin (caso: Denys/dalvarez olvidó su clave).
 - /api/admin/reset-password acepta ese caso; page.tsx habilita «Reset clave» para admins solo a hcardoza.admin.

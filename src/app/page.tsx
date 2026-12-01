@@ -3311,7 +3311,10 @@ async function ensureSupervisorProfile(currentUser: User, account: SupervisorAcc
       role,
       ...(captureSvc ? { isChief: false, captureModules: account.modules } : {}),
       isActive: true,
-      mustChangePassword: true,
+      // Las cuentas fijas con admin:true no pasan por el cambio obligatorio de
+      // clave (el admin no lo ve); si quedara en true, /api/horas/plantillas les
+      // negaria la nómina y no verían ni digitarían Horas de ningún servicio.
+      mustChangePassword: role !== "admin",
       permissions: getDefaultPermissions(role),
       supervisorModules: account.modules,
       updatedAt: serverTimestamp(),
@@ -3356,7 +3359,7 @@ function buildSupervisorProfile(uid: string, account: SupervisorAccount) {
     name: buildFullName(account.firstName, account.lastName, account.username),
     role: account.admin ? "admin" : "supervisor",
     isActive: true,
-    mustChangePassword: true,
+    mustChangePassword: !account.admin,
     permissions: getDefaultPermissions(account.admin ? "admin" : "supervisor"),
     supervisorModules: account.modules,
   });
