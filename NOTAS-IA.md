@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-01 — Claude (gorrito navideño espejado)
+- Cambio: el gorrito (logo del menú y saludo) se espejó para que la punta con el pompón caiga hacia la izquierda, a pedido del usuario.
+- Archivos: src/components/logo-hospital-menu.tsx.
+
 ### 2026-12-01 — Claude (gorrito navideño en la inicial del saludo)
 - Cambio: en el encabezado ("Buenas tardes, Nombre") la primera letra del nombre lleva el mismo gorrito navideño, solo del 1 dic al 6 ene. Se mantiene el del logo del menú.
 - Archivos: src/components/logo-hospital-menu.tsx (NombreConGorrito, useTemporadaNavidena), src/app/page.tsx (h1 .hero-name).

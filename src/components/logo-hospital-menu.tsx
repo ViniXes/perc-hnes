@@ -14,15 +14,17 @@ export function GorritoNavideno({ style }: { style?: CSSProperties }) {
       viewBox="0 0 40 34"
       aria-hidden="true"
       className="pointer-events-none absolute"
-      style={style ?? { left: "19.5%", top: "-19%", width: "12%", transform: "rotate(-16deg)" }}
+      style={style ?? { left: "20.5%", top: "-19%", width: "12%", transform: "rotate(16deg)" }}
     >
-      {/* Cuerpo del gorro, caido hacia la derecha */}
+      {/* Gorro espejado: la punta con el pompon cae hacia la izquierda. */}
+      <g transform="translate(40 0) scale(-1 1)">
       <path d="M5 26 C8 14 16 4 26 5 C33 6 36 12 35 19 C33 15 30 13 27 14 C25 18 27 23 31 26 Z" fill="#c62828" />
       <path d="M12 24 C15 15 20 9 26 8" fill="none" stroke="#ef5350" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
       {/* Borde de peluche */}
       <rect x="2" y="23.5" width="32" height="7" rx="3.5" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.6" />
       {/* Pompon */}
       <circle cx="34" cy="21.5" r="4" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.6" />
+      </g>
     </svg>
   );
 }
@@ -49,7 +51,7 @@ export function NombreConGorrito({ nombre }: { nombre: string }) {
     <>
       <span className="relative inline-block">
         {primera}
-        <GorritoNavideno style={{ left: "-0.18em", top: "-0.3em", width: "0.78em", transform: "rotate(-18deg)" }} />
+        <GorritoNavideno style={{ left: "0.02em", top: "-0.3em", width: "0.78em", transform: "rotate(18deg)" }} />
       </span>
       {resto}
     </>
