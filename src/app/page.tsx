@@ -4,6 +4,7 @@ import { generarClaveTemporal } from "@/lib/clave-temporal";
 import { PoaUnidadPicker, type PoaUnidadGrupo } from "@/components/poa-unidad-picker";
 import { MemosEsdomed } from "@/components/memos-esdomed";
 import { BandejaMemos } from "@/components/bandeja-memos";
+import LogoHospitalMenu from "@/components/logo-hospital-menu";
 import {
   GRANT_MEMOS_CE,
   GRANT_MEMOS_SIS,
@@ -20527,12 +20528,7 @@ export default function Home() {
                   <span className={`block h-0.5 w-4 rounded-full ${isLightPanelTheme ? "bg-[#2F6FB5]" : "bg-sky-300"}`} />
                 </span>
               </button>
-              <p className="hospital-shimmer text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500">
-                Hospital Nacional
-              </p>
-              <p className="hospital-shimmer mt-0.5 text-[11px] font-medium tracking-[0.16em] text-slate-500">
-                El Salvador
-              </p>
+              <LogoHospitalMenu oscuro={!isLightPanelTheme} />
             </div>
 
             <div

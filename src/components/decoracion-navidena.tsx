@@ -11,7 +11,7 @@
 //   se apaga sola despues; no hay que tocar nada cada ano.
 import { useEffect, useState } from "react";
 
-function enTemporadaNavidena(ahora: Date): boolean {
+export function enTemporadaNavidena(ahora: Date): boolean {
   const partes = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/El_Salvador",
     month: "numeric",

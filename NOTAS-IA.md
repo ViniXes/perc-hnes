@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-01 — Claude (logo del hospital en el menú lateral + gorrito navideño)
+- Cambio: el texto "Hospital Nacional / El Salvador" arriba del menú lateral se reemplazó por el logo oficial (azul en modo claro, blanco en oscuro). Del 1 dic al 6 ene (hora El Salvador) lleva un gorrito navideño sutil sobre la "H"; se quita solo.
+- Archivos: src/components/logo-hospital-menu.tsx (nuevo), public/menu/hnes.png y hnes-blanco.png (recortes de public/poa/), src/app/page.tsx, src/components/decoracion-navidena.tsx (exporta enTemporadaNavidena).
+
 ### 2026-12-01 — Claude (fondo del modo claro un tono más oscuro)
 - Cambio: en modo claro el fondo de la pantalla (detrás de las tarjetas) baja un tono (#e9edf3→#e3e8ef pasa a #dfe5ed→#d8dfe9) para dar más contraste con las tarjetas. Tarjetas y modo oscuro sin cambios.
 - Archivos: `src/app/globals.css` (capa "MODO CLARO · AZUL PULSO").
