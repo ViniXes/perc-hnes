@@ -72,7 +72,8 @@ export async function POST(req: NextRequest) {
   // active después de esa fecha queda normal.
   const usuarioLocal = email.split("@")[0].toLowerCase();
   const reinicioHasta = REINICIOS_FORZADOS[usuarioLocal];
-  if (reinicioHasta && snap.exists) {
+  // Solo una verificación ACTIVA y vieja: nunca la activación en curso (pendiente).
+  if (reinicioHasta && snap.exists && snap.data()?.activo === true) {
     const activado = snap.data()?.activadoEn?.toMillis?.() ?? 0;
     if (activado < Date.parse(reinicioHasta)) {
       await ref.delete();

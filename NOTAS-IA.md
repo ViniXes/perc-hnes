@@ -58,7 +58,7 @@ Entradas nuevas **arriba**. Formato:
 
 ### 2026-12-01 — Claude (reinicio forzado de 2FA para ffuentes)
 - Cambio: `/api/dos-pasos` tiene `REINICIOS_FORZADOS` (usuario -> fecha UTC): si la verificación de esa cuenta se activó antes de la fecha, se borra al consultar y la persona vuelve a ver el QR. Agregado ffuentes (Flor) con 13:57 UTC porque no podía pasar el código. Se puede quitar la entrada cuando ella ya la haya reactivado.
-- Archivos: `src/app/api/dos-pasos/route.ts`.
+- Archivos: `src/app/api/dos-pasos/route.ts`. Corrección: el reinicio solo borra una verificación ACTIVA (antes borraba también la activación en curso y daba «Vuelva a empezar la activación»).
 
 ### 2026-12-01 — Claude (cierre por inactividad: 8 horas para administradores)
 - Cambio: administradores (isAdmin, y el admin en modo verificación) se cierran tras 8 horas sin actividad; el resto sigue con 4 horas. El límite se guarda en localStorage (`pulso.limiteInactividad`) para aplicarlo antes de que cargue el perfil. Aviso y mensaje muestran las horas reales.
