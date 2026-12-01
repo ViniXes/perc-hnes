@@ -56,6 +56,12 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-01 — Claude (mismos permisos para todos los admins)
+- Regla del usuario: hcardoza.admin es el admin mayor, pero todos los admins tienen sus mismos permisos.
+- `permiteResetAdmin`: cualquier admin (identidadesProtegidas) con sesión 2FA verificada resetea la clave de otro admin; nunca la propia ni la de la cuenta principal.
+- Admins fijos de SUPERVISOR_ACCOUNTS (ffuentes, amontes, rcenteno, jcmiranda) ahora cargan la lista de Usuarios (antes `clearAdminUsersState`).
+- Se mantienen SOLO para admins de ESDOMED (decisión del usuario): Personal desvinculado y bandeja de memos ESDOMED (ESDOMED_ADMIN_EMAILS / adminEsdomed()).
+
 ### 2026-12-01 — Claude (Horas para admins fijos: ffuentes, amontes, rcenteno, jcmiranda)
 - Causa: buildSupervisorProfile/ensureSupervisorProfile ponían `mustChangePassword: true` en cada login; `puedeLeerNomina` (horas-permisos) rechaza esa marca, así que /api/horas/plantillas daba 403 y esas cuentas admin no veían ni digitaban Horas de nadie.
 - Ahora las cuentas de SUPERVISOR_ACCOUNTS con admin:true quedan con `mustChangePassword: false` (perfil en código y en Firestore). Supervisores normales sin cambio.

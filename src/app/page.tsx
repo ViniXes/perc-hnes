@@ -7320,8 +7320,30 @@ export default function Home() {
           setServiceProfile(buildSupervisorProfile(user.uid, supervisorAccount));
           setTableValues({});
           setError("");
-          clearAdminUsersState();
-          setIsLoadingUsers(false);
+          if (supervisorAccount.admin && !supervisorAccount.captureServiceId) {
+            // Admin fijo (ffuentes, amontes...): mismos permisos que el admin
+            // principal, incluida la lista de Usuarios.
+            const cachedUsers = readAdminUsersCache();
+            if (cachedUsers) {
+              applyAdminUsers(cachedUsers);
+              setIsLoadingUsers(false);
+            } else {
+              setIsLoadingUsers(true);
+            }
+            void (async () => {
+              try {
+                const users = await fetchManagedUsers();
+                if (!cancelled) applyAdminUsers(users);
+              } catch {
+                // Se reintenta al abrir Usuarios.
+              } finally {
+                if (!cancelled) setIsLoadingUsers(false);
+              }
+            })();
+          } else {
+            clearAdminUsersState();
+            setIsLoadingUsers(false);
+          }
           void ensureSupervisorProfile(user, supervisorAccount).catch(() => {
             // Ignore background supervisor profile sync failures during bootstrap.
           });
@@ -28345,7 +28367,7 @@ export default function Home() {
                             type="button"
                             onClick={() => void handleAdminSendReset(selectedUser.uid, selectedUser)}
                             disabled={busy || !(permiteReset(serviceProfile ?? undefined, selectedUser, selectedUser.email)
-                              || (selectedUser.role === "admin" && normalizeKey(user?.email || "") === normalizeKey("hcardoza.admin@perc-hnes.app") && normalizeKey(selectedUser.email) !== normalizeKey(user?.email || "")))}
+                              || (selectedUser.role === "admin" && isAdmin && !ghostUid && normalizeKey(selectedUser.email) !== normalizeKey(user?.email || "") && normalizeKey(selectedUser.email) !== normalizeKey(ADMIN_EMAIL)))}
                             title="Reset de clave a la temporal"
                             className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50"
                           >

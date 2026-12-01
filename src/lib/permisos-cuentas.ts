@@ -22,9 +22,10 @@ export function permiteReset(perfil: Perfil | undefined, destino: Perfil | undef
 }
 
 /**
- * Reset de clave de una cuenta ADMINISTRADORA (01/12/2026, pedido del usuario):
- * solo la cuenta principal (hcardoza.admin) y solo con su sesión verificada con el
- * código de dos pasos (token con mfa: true). Nunca sobre sí misma.
+ * Reset de clave de una cuenta ADMINISTRADORA (01/12/2026, pedido del usuario:
+ * todos los administradores tienen los mismos permisos). Lo puede hacer cualquier
+ * administrador, con su sesión verificada con el código de dos pasos (mfa: true).
+ * Nunca sobre sí mismo ni sobre la cuenta principal (hcardoza.admin).
  */
 export function permiteResetAdmin(
   emailQuienLlama: string | undefined,
@@ -36,5 +37,6 @@ export function permiteResetAdmin(
   );
   const quien = (emailQuienLlama || "").trim().toLowerCase();
   const destino = (emailDestino || "").trim().toLowerCase();
-  return sesionVerificada && principal.has(quien) && !!destino && destino !== quien;
+  return sesionVerificada && identidadesProtegidas.has(quien) &&
+    !!destino && destino !== quien && !principal.has(destino);
 }
