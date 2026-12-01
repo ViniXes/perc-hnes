@@ -2,7 +2,8 @@
 
 // DECORACION NAVIDENA DE TEMPORADA (sutil). Nieve ligera que cae despacio:
 // puntitos y copos de nieve con forma (❄, dibujados en SVG para que se vean
-// igual en todos los equipos). Es solo adorno:
+// igual en todos los equipos), y una ramita de pino pequena con 3 esferitas
+// en la esquina superior derecha. Es solo adorno:
 // - No captura clics (pointer-events: none) y queda debajo de los modales.
 // - Solo anima transform/opacity (barato para la GPU); con "reducir movimiento"
 //   del sistema no se muestra.
@@ -49,6 +50,38 @@ function CopoSvg() {
   );
 }
 
+function RamitaPino() {
+  // Ramita de pino pequena en la esquina superior derecha, con 3 esferitas
+  // que se mecen muy despacio. Tonos suaves acordes a la paleta azul.
+  const agujas = Array.from({ length: 13 }, (_, i) => {
+    const x = 116 - i * 8;
+    const y = 8 + i * 0.35;
+    return `M${x} ${y}l-7 -5.5M${x} ${y}l-7 5.5`;
+  }).join("");
+  const esferas = [
+    { x: 46, largo: 24, r: 6, color: "#d9656b" },
+    { x: 78, largo: 40, r: 5.5, color: "#2f6fb5" },
+    { x: 102, largo: 16, r: 4.5, color: "#6fb08a" },
+  ];
+  return (
+    <svg className="pulso-navidad-ramita" viewBox="0 0 120 70" aria-hidden="true">
+      <path d="M120 6 Q80 14 14 9" fill="none" stroke="var(--nav-tallo)" strokeWidth="2.2" strokeLinecap="round" />
+      <path d={agujas} fill="none" stroke="var(--nav-pino)" strokeWidth="1.8" strokeLinecap="round" />
+      {esferas.map((e, i) => (
+        <g
+          key={i}
+          className="pulso-navidad-esfera"
+          style={{ transformOrigin: `${e.x}px 10px`, animationDelay: `${-i * 1.3}s` }}
+        >
+          <line x1={e.x} y1={10} x2={e.x} y2={10 + e.largo} stroke="var(--nav-hilo)" strokeWidth="0.8" />
+          <circle cx={e.x} cy={10 + e.largo + e.r} r={e.r} fill={e.color} opacity="0.9" />
+          <circle cx={e.x - e.r * 0.35} cy={10 + e.largo + e.r * 0.65} r={e.r * 0.3} fill="#fff" opacity="0.6" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export default function DecoracionNavidena() {
   const [activa, setActiva] = useState(false);
 
@@ -63,6 +96,7 @@ export default function DecoracionNavidena() {
 
   return (
     <div className="pulso-navidad" aria-hidden="true">
+      <RamitaPino />
       {COPOS.map((c, i) => (
         <span
           key={i}

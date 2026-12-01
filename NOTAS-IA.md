@@ -60,6 +60,10 @@ Entradas nuevas **arriba**. Formato:
 - Cambio: en modo claro el fondo de la pantalla (detrás de las tarjetas) baja un tono (#e9edf3→#e3e8ef pasa a #dfe5ed→#d8dfe9) para dar más contraste con las tarjetas. Tarjetas y modo oscuro sin cambios.
 - Archivos: `src/app/globals.css` (capa "MODO CLARO · AZUL PULSO").
 
+### 2026-12-01 — Claude (navidad: ramita de pino)
+- Cambio: el usuario eligió una ramita de pino pequeña (esquina superior derecha, 3 esferitas que se mecen) además de la nieve y copos ❄. Sin clics; con "reducir movimiento" se queda quieta y sin nieve.
+- Archivos: src/components/decoracion-navidena.tsx (RamitaPino), src/app/globals.css (bloque navidad al final).
+
 ### 2026-12-01 — Claude (navidad: sin focos, con copos ❄)
 - Cambio: a pedido del usuario se quitó la guirnalda de focos de arriba; ahora solo nieve: puntitos + copos con forma (SVG de 6 brazos) que caen girando despacio. Mismas fechas (1/12–6/1) y mismas protecciones.
 - Archivos: src/components/decoracion-navidena.tsx, src/app/globals.css (bloque navidad al final).
