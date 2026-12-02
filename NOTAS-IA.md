@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-02 — Claude (navidad: duende y Santa animados)
+- Cambio: duende y Santa suben desde el borde inferior del saludo, saludan con la mano y se esconden, por turnos (ciclo 12 s, solo transform). Duende con gorrito verde. Con "reducir movimiento" quedan quietos asomados. El usuario pidió el Grinch original: se mantiene el duende original (derechos de autor).
+- Archivos: src/components/personajes-navidad.tsx, src/app/globals.css.
+
 ### 2026-12-02 — Claude (navidad: duende y Santa en el encabezado)
 - Cambio: el usuario eligió (maqueta B) un duende verde gruñón ORIGINAL y Santa asomándose desde el borde inferior de la tarjeta del saludo (.pulso-hero), para todos los usuarios, solo en temporada y en pantallas ≥1280px. Se quitó la ramita de pino de la esquina. Gorrito de la inicial y del logo sin cambios. No usar el Grinch real (derechos de autor).
 - Archivos: src/components/personajes-navidad.tsx (nuevo), src/app/page.tsx (en .pulso-hero), src/components/decoracion-navidena.tsx, src/app/globals.css.

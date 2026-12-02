@@ -2250,14 +2250,38 @@ body:has(.panel-shell.theme-dark) .pulso-navidad {
   display: none;
   position: absolute;
   left: max(580px, 42%);
-  bottom: -36px;
+  bottom: 0;
+  height: 110px;
   align-items: flex-end;
   gap: 26px;
   pointer-events: none;
 }
-.pulso-hero-navidad svg { height: 106px; width: auto; }
+.pulso-hero-navidad svg { display: block; height: 106px; width: auto; }
 .pulso-hero-duende { transform: rotate(-6deg); }
 .pulso-hero-santa { transform: rotate(6deg); }
+/* Ciclo de 12 s: escondido -> sube y se asoma -> saluda -> baja y se esconde.
+   Santa va desfasado para que se turnen (a ratos coinciden los dos). */
+.pulso-hero-asoma {
+  display: block;
+  transform: translateY(112px);
+  animation: pulso-hero-asomarse 12s ease-in-out infinite;
+  will-change: transform;
+}
+.pulso-hero-asoma-santa { animation-delay: -6.5s; }
+@keyframes pulso-hero-asomarse {
+  0%, 12% { transform: translateY(112px); }
+  22%, 58% { transform: translateY(24px); }
+  68%, 100% { transform: translateY(112px); }
+}
+.pulso-hero-saludo { animation: pulso-hero-saludar 0.7s ease-in-out infinite alternate; }
+@keyframes pulso-hero-saludar {
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(14deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulso-hero-asoma { animation: none; transform: translateY(24px); }
+  .pulso-hero-saludo { animation: none; }
+}
 @media (min-width: 1280px) {
   .pulso-hero-navidad { display: flex; }
 }

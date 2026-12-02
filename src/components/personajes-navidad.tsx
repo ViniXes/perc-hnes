@@ -2,8 +2,8 @@
 
 // PERSONAJES NAVIDENOS DEL ENCABEZADO (temporada 1 dic - 6 ene, hora de El
 // Salvador). Un duende verde gruñón (dibujo ORIGINAL de PULSO, no es ningun
-// personaje con derechos) y Santa asoman la cabeza desde el borde inferior de
-// la tarjeta del saludo. Solo adorno: sin clics, debajo del contenido, y se
+// personaje con derechos) y Santa suben desde el borde inferior de la tarjeta
+// del saludo, saludan con la mano y se vuelven a esconder, por turnos. Solo adorno: sin clics, debajo del contenido, y se
 // oculta en pantallas angostas donde chocaria con el texto (ver globals.css).
 import { useTemporadaNavidena } from "@/components/logo-hospital-menu";
 
@@ -16,17 +16,27 @@ function DuendeGrunon() {
       <path d="M28 42 L8 28 L30 50Z" fill="#6fae6a"/><path d="M72 42 L92 28 L70 50Z" fill="#6fae6a"/>
       <path d="M26 40 L14 32 L28 46Z" fill="#a9d49d"/><path d="M74 40 L86 32 L72 46Z" fill="#a9d49d"/>
       <ellipse cx="50" cy="46" rx="24" ry="21" fill="#6fae6a"/>
-      <path d="M44 26 Q46 16 52 20 Q54 12 58 22" stroke="#4f8a4c" strokeWidth="3" fill="none" strokeLinecap="round"/>
       <path d="M34 36 L46 41 M66 36 L54 41" stroke="#2e4a2c" strokeWidth="3.2" strokeLinecap="round"/>
       <ellipse cx="42" cy="46" rx="4.5" ry="4" fill="#fff"/><ellipse cx="58" cy="46" rx="4.5" ry="4" fill="#fff"/>
       <circle cx="43" cy="47" r="2.2" fill="#2e4a2c"/><circle cx="57" cy="47" r="2.2" fill="#2e4a2c"/>
       <ellipse cx="50" cy="52" rx="3" ry="2" fill="#4f8a4c"/>
       <path d="M43 59 Q50 54 57 59" stroke="#2e4a2c" strokeWidth="2.4" fill="none" strokeLinecap="round"/>
+      {/* Gorrito verde (pino oscuro para que contraste con la piel verde) */}
+      <path d="M28 32 Q35 11 54 8 Q70 9 74 32Z" fill="#2e7d4f"/>
+      <path d="M54 8 Q36 0 21 15 Q33 9 45 12Z" fill="#2e7d4f"/>
+      <path d="M36 28 Q42 15 54 11" stroke="#4fa36f" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.6"/>
+      <rect x="24" y="27" width="54" height="9" rx="4.5" fill="#f8fafc"/>
+      <circle cx="21" cy="16" r="5.5" fill="#f8fafc"/>
       <rect x="28" y="62" width="44" height="9" rx="4.5" fill="#d9656b"/>
       <rect x="36" y="62" width="4" height="9" fill="#fff"/><rect x="48" y="62" width="4" height="9" fill="#fff"/><rect x="60" y="62" width="4" height="9" fill="#fff"/>
       <path d="M62 69 L66 88 L72 86 L68 69Z" fill="#d9656b"/><rect x="64" y="78" width="5" height="3" fill="#fff" transform="rotate(-12 66 79)"/>
-      <path d="M26 82 Q50 92 74 82" stroke="#5a9757" strokeWidth="10" fill="none" strokeLinecap="round"/>
-      <path d="M30 78 Q50 70 70 80" stroke="#64a160" strokeWidth="9" fill="none" strokeLinecap="round"/>
+      <path d="M28 80 Q40 90 52 84" stroke="#5a9757" strokeWidth="9" fill="none" strokeLinecap="round"/>
+      {/* Brazo que saluda (se mece desde el hombro) */}
+      <g className="pulso-hero-saludo" style={{ transformOrigin: "72px 76px" }}>
+        <path d="M72 76 Q86 66 88 50" stroke="#64a160" strokeWidth="9" fill="none" strokeLinecap="round"/>
+        <circle cx="88" cy="46" r="6.5" fill="#6fae6a"/>
+        <path d="M84 40 L83 35 M88 39 L88 34 M92 40 L93 35" stroke="#4f8a4c" strokeWidth="2.4" strokeLinecap="round"/>
+      </g>
     </svg>
   );
 }
@@ -47,6 +57,11 @@ function Santa() {
       <path d="M30 40 Q32 16 56 14 Q76 16 84 34 L74 38 Q64 25 52 28 Q40 30 36 42Z" fill="#c94a4f"/>
       <rect x="28" y="35" width="44" height="9" rx="4.5" fill="#fff"/>
       <circle cx="84" cy="36" r="6" fill="#fff"/>
+      {/* Brazo que saluda, del lado izquierdo para no chocar con el pompon */}
+      <g className="pulso-hero-saludo" style={{ transformOrigin: "28px 84px" }}>
+        <path d="M28 84 Q14 74 12 58" stroke="#c94a4f" strokeWidth="9" fill="none" strokeLinecap="round"/>
+        <circle cx="12" cy="53" r="6.5" fill="#f8fafc"/>
+      </g>
     </svg>
   );
 }
@@ -56,8 +71,8 @@ export default function PersonajesNavidad() {
   if (!navidad) return null;
   return (
     <div className="pulso-hero-navidad" aria-hidden="true">
-      <DuendeGrunon />
-      <Santa />
+      <span className="pulso-hero-asoma pulso-hero-asoma-duende"><DuendeGrunon /></span>
+      <span className="pulso-hero-asoma pulso-hero-asoma-santa"><Santa /></span>
     </div>
   );
 }
