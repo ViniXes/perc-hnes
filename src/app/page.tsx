@@ -5,6 +5,7 @@ import { PoaUnidadPicker, type PoaUnidadGrupo } from "@/components/poa-unidad-pi
 import { MemosEsdomed } from "@/components/memos-esdomed";
 import { BandejaMemos } from "@/components/bandeja-memos";
 import LogoHospitalMenu, { NombreConGorrito } from "@/components/logo-hospital-menu";
+import PersonajesNavidad from "@/components/personajes-navidad";
 import {
   GRANT_MEMOS_CE,
   GRANT_MEMOS_SIS,
@@ -21399,6 +21400,8 @@ export default function Home() {
             {/* Adornos: aros translucidos a la derecha, como la tarjeta de referencia. */}
             <span aria-hidden className="pointer-events-none absolute -right-8 -top-16 h-56 w-56 rounded-full border-[28px] border-solid" style={{ borderColor: "rgba(255,255,255,0.07)" }} />
             <span aria-hidden className="pointer-events-none absolute -bottom-36 right-32 h-56 w-56 rounded-full" style={{ background: "rgba(255,255,255,0.04)" }} />
+            {/* Temporada navidena: duende y Santa asomandose desde el borde inferior. */}
+            <PersonajesNavidad />
             <div className="relative flex flex-col gap-4 desk:flex-row desk:items-center desk:justify-between">
               <div className="min-w-0">
                 <p className="hero-tag text-[10.5px] font-bold uppercase tracking-[0.16em]">

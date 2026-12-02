@@ -2195,9 +2195,6 @@ body[data-panel-theme="light"] .panel-shell [class*="bg-[#202c41]"]:not(aside):n
   --nav-forma: #2f6fb5;
   --nav-grosor: 2.1;
   --nav-halo: rgba(255, 255, 255, 0.95);
-  --nav-pino: #3f7d5c;
-  --nav-tallo: #6b5544;
-  --nav-hilo: rgba(27, 58, 107, 0.45);
 }
 body:has(.panel-shell.theme-dark) .pulso-navidad {
   --nav-copo: rgba(245, 247, 250, 0.85);
@@ -2205,24 +2202,6 @@ body:has(.panel-shell.theme-dark) .pulso-navidad {
   --nav-forma: rgba(220, 232, 247, 0.55);
   --nav-grosor: 1.6;
   --nav-halo: transparent;
-  --nav-pino: #5f9e7b;
-  --nav-tallo: #8a7260;
-  --nav-hilo: rgba(157, 180, 211, 0.6);
-}
-.pulso-navidad-ramita {
-  position: absolute;
-  top: env(safe-area-inset-top, 0px);
-  right: 0;
-  width: 120px;
-  height: 70px;
-  opacity: 0.9;
-}
-.pulso-navidad-esfera {
-  animation: pulso-navidad-mecer 5s ease-in-out infinite;
-}
-@keyframes pulso-navidad-mecer {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
 }
 .pulso-navidad-copo {
   position: absolute;
@@ -2255,12 +2234,33 @@ body:has(.panel-shell.theme-dark) .pulso-navidad {
 }
 @media (max-width: 640px) {
   .pulso-navidad-copo:nth-child(2n) { display: none; }
-  .pulso-navidad-ramita { width: 90px; height: 53px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pulso-navidad-copo { display: none; }
-  .pulso-navidad-esfera { animation: none; }
 }
 @media print {
   .pulso-navidad { display: none; }
+}
+
+/* Personajes navidenos del encabezado (src/components/personajes-navidad.tsx):
+   duende verde gruñón original y Santa asomandose desde el borde inferior de
+   .pulso-hero. Solo en pantallas anchas, donde hay espacio libre entre el
+   saludo y la fecha; en angostas se ocultan para no tapar texto. */
+.pulso-hero-navidad {
+  display: none;
+  position: absolute;
+  left: max(580px, 42%);
+  bottom: -36px;
+  align-items: flex-end;
+  gap: 26px;
+  pointer-events: none;
+}
+.pulso-hero-navidad svg { height: 106px; width: auto; }
+.pulso-hero-duende { transform: rotate(-6deg); }
+.pulso-hero-santa { transform: rotate(6deg); }
+@media (min-width: 1280px) {
+  .pulso-hero-navidad { display: flex; }
+}
+@media print {
+  .pulso-hero-navidad { display: none; }
 }
