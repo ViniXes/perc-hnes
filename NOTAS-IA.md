@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-02 — Claude (organigrama institucional)
+- Cambio: nuevo menú «Organigrama institucional» (grupo Gestión), visible para TODAS las cuentas sin importar rol ni permisos (también MINSAL). Redibuja el organigrama oficial del HNES 2025 (Acuerdo N.° 47, vigente 01/02/2025) como mapa navegable: arrastrar, zoom con rueda/pellizco, minimapa, ramas que se abren y cierran, búsqueda, panel de detalle y vista «Índice» en lista. Respeta modo claro/oscuro.
+- Archivos: src/lib/organigrama-hnes.ts (datos del árbol; para actualizar el organigrama se edita solo este archivo), src/components/organigrama-hnes.tsx (mapa, estilos propios en clase .orgh), src/app/page.tsx (ítem panel-organigrama y carga con next/dynamic), src/components/iconos.tsx (ícono).
+- Notas: el PDF fuente está en la PC del usuario (carpeta «Organigrama HNES»); no se subió al repo.
+
 ### 2026-12-01 — Claude (gorrito navideño espejado)
 - Cambio: el gorrito (logo del menú y saludo) se espejó para que la punta con el pompón caiga hacia la izquierda, a pedido del usuario.
 - Archivos: src/components/logo-hospital-menu.tsx.

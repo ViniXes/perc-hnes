@@ -386,6 +386,17 @@ export const IconManual = (
   </svg>
 );
 
+// Organigrama: caja superior con tres dependencias.
+export const IconOrganigrama = (
+  <svg {...ICON_PROPS} aria-hidden="true">
+    <rect x="9" y="3" width="6" height="5" rx="1.2" />
+    <rect x="2.5" y="16" width="6" height="5" rx="1.2" />
+    <rect x="9" y="16" width="6" height="5" rx="1.2" />
+    <rect x="15.5" y="16" width="6" height="5" rx="1.2" />
+    <path d="M12 8v4M5.5 16v-4h13v4M12 12v4" />
+  </svg>
+);
+
 export const IconMemo = (
   <svg {...ICON_PROPS} aria-hidden="true">
     <path d="M7 3.5h10a.5.5 0 0 1 .5.5v7.5M6.5 11.5V4a.5.5 0 0 1 .5-.5" />
@@ -418,6 +429,7 @@ export const SIDEBAR_ICON_BY_ID: Record<string, ReactNode> = {
   "panel-tendencias": IconTrend,
   "panel-memos": IconMemo,
   "panel-manuales": IconManual,
+  "panel-organigrama": IconOrganigrama,
 };
 
 // Color del recuadro del icono de cada submenu bajo PERC (distinto por item, para
@@ -547,4 +559,5 @@ export const SIDEBAR_TILE_GRADIENT: Record<string, string> = {
   "panel-services": "from-sky-400 to-cyan-600",
   "panel-memos": "from-teal-500 to-emerald-700",
   "panel-manuales": "from-sky-400 to-blue-700",
+  "panel-organigrama": "from-indigo-400 to-blue-700",
 };
