@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-02 — Claude (acuerdo firmado en el organigrama)
+- Cambio: el organigrama muestra el Acuerdo N.° 47 de Dirección (Dra. Laura Estela Miranda Iraheta) como hoja oficial redibujada con la firma y el sello originales, y botón para ver el escaneo. Se abre desde el botón «Acuerdo N.° 47» del encabezado y desde una placa junto a Dirección en el mapa. Opción elegida por el usuario.
+- Archivos: src/components/organigrama-hnes.tsx (HojaAcuerdo, placa), src/lib/organigrama-hnes.ts (ACUERDO_ORGANIGRAMA), public/organigrama/firma-sello.png y acuerdo-47.jpg.
+- Notas: las imágenes en public/ son accesibles sin iniciar sesión (repo público); el usuario lo sabía al elegir.
+
 ### 2026-12-02 — Claude (organigrama institucional)
 - Cambio: nuevo menú «Organigrama institucional» (grupo Gestión), visible para TODAS las cuentas sin importar rol ni permisos (también MINSAL). Redibuja el organigrama oficial del HNES 2025 (Acuerdo N.° 47, vigente 01/02/2025) como mapa navegable: arrastrar, zoom con rueda/pellizco, minimapa, ramas que se abren y cierran, búsqueda, panel de detalle y vista «Índice» en lista. Respeta modo claro/oscuro.
 - Archivos: src/lib/organigrama-hnes.ts (datos del árbol; para actualizar el organigrama se edita solo este archivo), src/components/organigrama-hnes.tsx (mapa, estilos propios en clase .orgh), src/app/page.tsx (ítem panel-organigrama y carga con next/dynamic), src/components/iconos.tsx (ícono).

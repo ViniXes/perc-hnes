@@ -37,17 +37,48 @@ export type NodoOrgDef = {
   lateral?: NodoOrgDef;
 };
 
-export const AREAS_ORG: Record<AreaOrg, { nombre: string; oscuro: string; claro: string }> = {
+export const AREAS_ORG: Record<
+  AreaOrg,
+  { nombre: string; oscuro: string; claro: string }
+> = {
   direccion: { nombre: "Dirección", oscuro: "#5B8DEF", claro: "#2563EB" },
-  asesoras: { nombre: "Unidades asesoras", oscuro: "#94A3B8", claro: "#64748B" },
-  medica: { nombre: "Subdirección y División Médica", oscuro: "#38BDF8", claro: "#0284C7" },
-  enfermeria: { nombre: "División de Enfermería", oscuro: "#C084FC", claro: "#9333EA" },
-  diagnostico: { nombre: "Diagnóstico y Apoyo", oscuro: "#818CF8", claro: "#4F46E5" },
-  administrativa: { nombre: "Subdirección Administrativa", oscuro: "#FB7185", claro: "#E11D48" },
-  desarrollo: { nombre: "Desarrollo Profesional", oscuro: "#34D399", claro: "#059669" },
+  asesoras: {
+    nombre: "Unidades asesoras",
+    oscuro: "#94A3B8",
+    claro: "#64748B",
+  },
+  medica: {
+    nombre: "Subdirección y División Médica",
+    oscuro: "#38BDF8",
+    claro: "#0284C7",
+  },
+  enfermeria: {
+    nombre: "División de Enfermería",
+    oscuro: "#C084FC",
+    claro: "#9333EA",
+  },
+  diagnostico: {
+    nombre: "Diagnóstico y Apoyo",
+    oscuro: "#818CF8",
+    claro: "#4F46E5",
+  },
+  administrativa: {
+    nombre: "Subdirección Administrativa",
+    oscuro: "#FB7185",
+    claro: "#E11D48",
+  },
+  desarrollo: {
+    nombre: "Desarrollo Profesional",
+    oscuro: "#34D399",
+    claro: "#059669",
+  },
 };
 
-const h = (nombre: string, hijos?: NodoOrgDef[], extra?: Partial<NodoOrgDef>): NodoOrgDef => ({
+const h = (
+  nombre: string,
+  hijos?: NodoOrgDef[],
+  extra?: Partial<NodoOrgDef>,
+): NodoOrgDef => ({
   nombre,
   ...(hijos && hijos.length ? { hijos } : {}),
   ...extra,
@@ -58,28 +89,47 @@ export const ORGANIGRAMA_HNES: NodoOrgDef = {
   sub: "Subdirección General",
   area: "direccion",
   modo: "fila",
-  lateral: h("Consejo Estratégico de Gestión", undefined, { punteada: true, area: "direccion" }),
+  lateral: h("Consejo Estratégico de Gestión", undefined, {
+    punteada: true,
+    area: "direccion",
+  }),
   asesoras: {
     izq: [
-      h("Unidad Financiera Institucional", [h("Presupuestos"), h("Tesorería"), h("Contabilidad"), h("Archivo")], {
-        area: "asesoras",
-      }),
-      h("Unidad Asesora de Medicamentos", [h("Servicio de Farmacia"), h("Almacén de Medicamentos")], {
-        area: "asesoras",
-      }),
+      h(
+        "Unidad Financiera Institucional",
+        [h("Presupuestos"), h("Tesorería"), h("Contabilidad"), h("Archivo")],
+        {
+          area: "asesoras",
+        },
+      ),
+      h(
+        "Unidad Asesora de Medicamentos",
+        [h("Servicio de Farmacia"), h("Almacén de Medicamentos")],
+        {
+          area: "asesoras",
+        },
+      ),
       h("Unidad Asesora de Insumos Médicos", undefined, { area: "asesoras" }),
       h("Unidad Jurídica", undefined, { area: "asesoras" }),
       h("Unidad de Epidemiología", undefined, { area: "asesoras" }),
-      h("Unidad de Cumplimiento", undefined, { area: "asesoras", punteada: true }),
+      h("Unidad de Cumplimiento", undefined, {
+        area: "asesoras",
+        punteada: true,
+      }),
     ],
     der: [
       h("Unidad de Auditoría Interna", undefined, { area: "asesoras" }),
       h(
         "Unidad de Planificación",
-        [h("Área Técnica de Planificación"), h("Servicio de Estadística y Documentos Médicos")],
+        [
+          h("Área Técnica de Planificación"),
+          h("Servicio de Estadística y Documentos Médicos"),
+        ],
         { area: "asesoras" },
       ),
-      h("Unidad de Calidad", [h("Área Técnica de Calidad")], { area: "asesoras" }),
+      h("Unidad de Calidad", [h("Área Técnica de Calidad")], {
+        area: "asesoras",
+      }),
       h("Unidad de Comunicaciones", undefined, { area: "asesoras" }),
       h(
         "Unidad de Convenios",
@@ -145,7 +195,11 @@ export const ORGANIGRAMA_HNES: NodoOrgDef = {
           ],
           { area: "medica" },
         ),
-        h("División de Enfermería", [h("Central de Esterilización y Equipos")], { area: "enfermeria" }),
+        h(
+          "División de Enfermería",
+          [h("Central de Esterilización y Equipos")],
+          { area: "enfermeria" },
+        ),
         h(
           "División de Servicios de Diagnóstico y Apoyo",
           [
@@ -175,7 +229,12 @@ export const ORGANIGRAMA_HNES: NodoOrgDef = {
       [
         h(
           "Unidad de Compras Públicas",
-          [h("Sección Técnica"), h("Sección de Métodos de Compra"), h("Sección de Asistencia Jurídica"), h("Archivo")],
+          [
+            h("Sección Técnica"),
+            h("Sección de Métodos de Compra"),
+            h("Sección de Asistencia Jurídica"),
+            h("Archivo"),
+          ],
           { punteada: true },
         ),
         h("Departamento de Servicios Varios", [
@@ -189,7 +248,10 @@ export const ORGANIGRAMA_HNES: NodoOrgDef = {
           h("Área de Evaluación de Rendimiento y Compensación"),
           h("Archivo"),
         ]),
-        h("Departamento de Abastecimiento", [h("Almacén de Insumos Médicos"), h("Almacén de Suministros Generales")]),
+        h("Departamento de Abastecimiento", [
+          h("Almacén de Insumos Médicos"),
+          h("Almacén de Suministros Generales"),
+        ]),
         h("Departamento de Conservación y Mantenimiento", [
           h("Sección de Equipo Básico"),
           h("Sección de Planta Física"),
@@ -210,10 +272,41 @@ export const ORGANIGRAMA_HNES: NodoOrgDef = {
     ),
     h(
       "Unidad de Desarrollo Profesional",
-      [h("Sección de Investigación"), h("Sección de Educación Continua"), h("Sección de Formación de Especialidades Médicas")],
+      [
+        h("Sección de Investigación"),
+        h("Sección de Educación Continua"),
+        h("Sección de Formación de Especialidades Médicas"),
+      ],
       { area: "desarrollo" },
     ),
   ],
 };
 
-export const ORGANIGRAMA_VIGENCIA = "Acuerdo N.° 47 · vigente desde el 1 de febrero de 2025";
+export const ORGANIGRAMA_VIGENCIA =
+  "Acuerdo N.° 47 · vigente desde el 1 de febrero de 2025";
+
+/**
+ * Acuerdo de Dirección que oficializa este organigrama (página 1 del PDF oficial).
+ * Texto transcrito; la firma y el sello son recortes del documento escaneado
+ * (public/organigrama/firma-sello.png) y el escaneo completo está en
+ * public/organigrama/acuerdo-47.jpg.
+ */
+export const ACUERDO_ORGANIGRAMA = {
+  numero: "47",
+  lugarFecha:
+    "Distrito de San Salvador, San Salvador Centro, 31 de enero de 2025.",
+  fechaCorta: "31/01/2025",
+  titulo: "Actualización de organigrama",
+  preambulo:
+    "En uso de sus facultades legales y de conformidad al artículo sesenta y siete numeral veinte del Reglamento General de Hospitales del Ministerio de Salud, y considerando:",
+  considerandos: [
+    "Que los Artículos 180 Inc. Primero «Supervisión»; y Principio 16 del citado artículo; y, Art. 182 «Evaluaciones Continuas» de las Normas Técnicas de Control Interno Específicas del Hospital Nacional El Salvador; y, Art. 185 de las expresadas Normas Técnicas, «Actualización de los sistemas de control, organización y funciones», la suscrita tiene el deber de actualizar, entre otros, el Organigrama del Hospital Nacional El Salvador con base en las nuevas necesidades de servicios, la eficiencia y mejora continua en la prestación de estos y el cumplimiento de los requisitos que las normas que informan y regulan los servicios de salud pública.",
+  ],
+  acuerda: [
+    "Actualizar el Organigrama del Hospital Nacional El Salvador, a partir del día 01 de febrero de 2025, según documento anexo, correspondiente a las Dependencias de Dirección, Dependencias de Subdirección Médica, Dependencias de División Médica, Dependencias de División de Diagnóstico y Apoyo, División de Enfermería y Dependencias de Subdirección Administrativa.",
+  ],
+  firmante: "Dra. Laura Estela Miranda Iraheta",
+  cargo: "Directora Hospital Nacional El Salvador",
+  firmaSello: "/organigrama/firma-sello.png",
+  escaneo: "/organigrama/acuerdo-47.jpg",
+};

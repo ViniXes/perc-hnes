@@ -24,6 +24,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ACUERDO_ORGANIGRAMA,
   AREAS_ORG,
   ORGANIGRAMA_HNES,
   ORGANIGRAMA_VIGENCIA,
@@ -209,6 +210,8 @@ const PILA_GAP = 14;
 const ASE_GAP = 56; // tronco → columna de asesoras
 const ASE_FILA = 18;
 const LAT_GAP = 64;
+const PLACA_W = 214;
+const PLACA_H = 80;
 
 type Punto = [number, number];
 type Pos = { n: Nodo; x: number; y: number; w: number; h: number };
@@ -219,6 +222,8 @@ type Caja = {
   cx: number;
   nodos: Pos[];
   aristas: Arista[];
+  /** Placa del acuerdo que oficializa el organigrama (solo junto a Dirección). */
+  placa?: { x: number; y: number };
 };
 
 function mover(c: Caja, dx: number, dy: number): Caja {
@@ -317,6 +322,7 @@ function disponer(n: Nodo, abiertos: Set<string>): Caja {
 
   const T = Math.max(
     ow / 2,
+    esRaiz ? ow / 2 + LAT_GAP + PLACA_W : 0,
     filasAse ? anchoIzq + ASE_GAP : 0,
     cajasHijos.length ? ccx : 0,
   );
@@ -406,7 +412,10 @@ function disponer(n: Nodo, abiertos: Set<string>): Caja {
     ancho = Math.max(ancho, desplaz + cw);
     alto = top + filaH;
   }
-  return { w: ancho, h: alto, cx: T, nodos, aristas };
+  const placa = esRaiz
+    ? { x: T - ow / 2 - LAT_GAP - PLACA_W, y: (oh - PLACA_H) / 2 }
+    : undefined;
+  return { w: ancho, h: alto, cx: T, nodos, aristas, placa };
 }
 
 function trazo(pts: Punto[], r = 12): string {
@@ -464,6 +473,7 @@ export default function OrganigramaHnes({
   const [modo, setModo] = useState<"mapa" | "indice">("mapa");
   const [tam, setTam] = useState({ w: 0, h: 0 });
   const [leyenda, setLeyenda] = useState(true);
+  const [acuerdo, setAcuerdo] = useState(false);
   const [listo, setListo] = useState(false);
 
   const vpRef = useRef<HTMLDivElement | null>(null);
@@ -753,6 +763,10 @@ export default function OrganigramaHnes({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const enCampo = (e.target as HTMLElement)?.tagName === "INPUT";
+      if (acuerdo) {
+        if (e.key === "Escape") setAcuerdo(false);
+        return;
+      }
       if (e.key === "Escape") {
         if (enCampo && consulta) {
           setConsulta("");
@@ -828,12 +842,30 @@ export default function OrganigramaHnes({
             <p>Hospital Nacional El Salvador · {ORGANIGRAMA_VIGENCIA}</p>
           </div>
         </div>
-        <div className="orgh-chips" aria-hidden="true">
+        <div className="orgh-chips">
+          <button
+            type="button"
+            className="orgh-chip-acu"
+            onClick={() => setAcuerdo(true)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+              <path d="M14 3v5h5M9 13h6M9 17h4" />
+            </svg>
+            Acuerdo N.° {ACUERDO_ORGANIGRAMA.numero}
+          </button>
           <span>
             <b>{TOTAL_UNIDADES}</b> dependencias
-          </span>
-          <span>
-            <b>{Object.keys(AREAS_ORG).length}</b> áreas
           </span>
         </div>
         <div className="orgh-hero-acc">
@@ -1018,6 +1050,42 @@ export default function OrganigramaHnes({
                   <path key={`f-${a.id}`} d={trazo(a.pts)} className="flujo" />
                 ))}
             </svg>
+            {caja.placa ? (
+              <button
+                type="button"
+                className="orgh-placa"
+                style={{
+                  left: caja.placa.x,
+                  top: caja.placa.y,
+                  width: PLACA_W,
+                  height: PLACA_H,
+                }}
+                onClick={() => {
+                  if (!arrastre.current.movido) setAcuerdo(true);
+                }}
+                title="Ver el acuerdo firmado"
+              >
+                <span className="sello" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                  </svg>
+                </span>
+                <small>Respaldo oficial</small>
+                <b>Acuerdo N.° {ACUERDO_ORGANIGRAMA.numero}</b>
+                <span>
+                  Firmado por la Dra. Miranda · {ACUERDO_ORGANIGRAMA.fechaCorta}
+                </span>
+              </button>
+            ) : null}
             {caja.nodos.map((p) => {
               const n = p.n;
               const kids = hijosDe(n);
@@ -1234,6 +1302,8 @@ export default function OrganigramaHnes({
         <Indice consulta={q} color={color} onVer={enfocar} />
       )}
 
+      {acuerdo ? <HojaAcuerdo onClose={() => setAcuerdo(false)} /> : null}
+
       {/* Panel de detalle */}
       {nodoSel && modo === "mapa" ? (
         <aside
@@ -1324,6 +1394,108 @@ export default function OrganigramaHnes({
           ) : null}
         </aside>
       ) : null}
+    </div>
+  );
+}
+
+/* ──────────────────────────── Acuerdo firmado ──────────────────────────── */
+
+function HojaAcuerdo({ onClose }: { onClose: () => void }) {
+  const [escaneo, setEscaneo] = useState(false);
+  const [ampliado, setAmpliado] = useState(false);
+  const A = ACUERDO_ORGANIGRAMA;
+  return (
+    <div
+      className="orgh-acu"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Acuerdo N.° ${A.numero}`}
+      onClick={onClose}
+    >
+      <div className="hoja" onClick={(e) => e.stopPropagation()}>
+        <div className="banda" />
+        <button
+          type="button"
+          className="cerrar"
+          onClick={onClose}
+          aria-label="Cerrar acuerdo"
+        >
+          ×
+        </button>
+        <div className="cab">
+          <div className="minsal">
+            Ministerio
+            <br />
+            de Salud
+          </div>
+          <div className="hnes">
+            <b>HOSPITAL</b>
+            <small>NACIONAL</small>
+            <b>EL SALVADOR</b>
+          </div>
+        </div>
+        {escaneo ? (
+          <div className="scan">
+            <p className="scan-nota">
+              Documento escaneado original.{" "}
+              <button type="button" onClick={() => setAmpliado((v) => !v)}>
+                {ampliado ? "Reducir" : "Ampliar"}
+              </button>
+            </p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={A.escaneo}
+              alt={`Acuerdo N.° ${A.numero} escaneado, firmado por ${A.firmante}`}
+              className={ampliado ? "amp" : ""}
+              onClick={() => setAmpliado((v) => !v)}
+            />
+          </div>
+        ) : (
+          <div className="cuerpo">
+            <span className="oficial">Documento oficial</span>
+            <p className="lugar">{A.lugarFecha}</p>
+            <h3>{A.titulo}</h3>
+            <p className="num">ACUERDO N.° {A.numero}</p>
+            <p>{A.preambulo}</p>
+            {A.considerandos.map((t, i) => (
+              <div key={i} className="cons">
+                <b>{["I", "II", "III", "IV"][i]}.</b> {t}
+              </div>
+            ))}
+            <p className="pl">Por lo tanto,</p>
+            <div className="acuerda">
+              <b>ACUERDA:</b>
+              {A.acuerda.map((t, i) => (
+                <p key={i}>
+                  <b>{["I", "II", "III", "IV"][i]}.</b> {t} <b>COMUNÍQUESE.</b>
+                </p>
+              ))}
+            </div>
+            <p className="dul">DIOS · UNIÓN · LIBERTAD</p>
+            <div className="firma">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={A.firmaSello}
+                alt={`Firma de ${A.firmante} y sello de Dirección`}
+              />
+            </div>
+            <p className="fn">
+              <b>{A.firmante}</b>
+              {A.cargo}
+            </p>
+          </div>
+        )}
+        <div className="pie">
+          <button type="button" onClick={() => setEscaneo((v) => !v)}>
+            {escaneo
+              ? "Ver documento redibujado"
+              : "Ver documento escaneado original"}
+          </button>
+          <button type="button" className="p" onClick={onClose}>
+            Ver el organigrama →
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -1522,6 +1694,55 @@ const CSS = `
 .orgh-chips{position:relative;display:flex;gap:6px}
 .orgh-chips span{font-size:11.5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);white-space:nowrap}
 .orgh-chips b{font-weight:800}
+.orgh-chips .orgh-chip-acu{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px;color:#fff;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);white-space:nowrap;box-shadow:0 0 0 3px rgba(143,193,255,.18)}
+.orgh-chips .orgh-chip-acu:hover{background:rgba(255,255,255,.3)}
+.orgh .orgh-placa{color:#1B3A6B}
+.orgh-placa{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;text-align:left;
+  padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#FDFCF8,#EFE9DA);color:#1B3A6B;
+  box-shadow:var(--sombra);transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1),transform .2s;animation:orgh-pop .45s cubic-bezier(.2,.8,.2,1) backwards}
+.orgh-placa:hover{transform:translateY(-2px)}
+.orgh-placa small{font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#2F6FB5}
+.orgh-placa b{font-size:14.5px;font-weight:800}
+.orgh-placa span:last-child{font-size:11px;color:#5B6B82}
+.orgh-placa .sello{position:absolute;right:-11px;top:-11px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2F6FB5;color:#fff;
+  box-shadow:0 4px 10px -3px rgba(0,0,0,.5)}
+.orgh-acu{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 14px;
+  background:rgba(6,14,30,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:orgh-fade .25s ease both}
+.orgh-acu .hoja{position:relative;width:min(780px,100%);border-radius:18px;overflow:hidden;background:#FDFCF8;color:#16233a;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.8);animation:orgh-pop .4s cubic-bezier(.2,.8,.2,1) both}
+.orgh-acu .banda{height:10px;background:linear-gradient(90deg,#1B3A6B,#2F6FB5)}
+.orgh-acu .cerrar{position:absolute;right:14px;top:22px;width:34px;height:34px;border-radius:10px;border:0;background:#EFEBE1;color:#5B6B82;font-size:22px;line-height:1}
+.orgh-acu .cab{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 64px 12px 40px;border-bottom:1px solid #E6E1D4}
+.orgh-acu .minsal{font-family:Georgia,"Times New Roman",serif;font-size:13px;color:#1B3A6B;text-transform:uppercase;letter-spacing:.06em;line-height:1.25}
+.orgh-acu .hnes{font-family:Georgia,"Times New Roman",serif;color:#1B3A6B;text-align:center;line-height:1.05;letter-spacing:.08em}
+.orgh-acu .hnes b{display:block;font-size:21px;font-weight:500}
+.orgh-acu .hnes small{display:block;font-size:9.5px;letter-spacing:.32em}
+.orgh-acu .cuerpo{position:relative;padding:22px 56px 26px;font-size:14.3px;line-height:1.65}
+.orgh-acu .cuerpo p{margin:0 0 10px}
+.orgh-acu .oficial{position:absolute;right:26px;top:16px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#2F6FB5;
+  border:1.5px solid #2F6FB5;border-radius:999px;padding:3px 10px}
+.orgh-acu .lugar{color:#5B6B82;font-size:13px;padding-right:140px}
+.orgh-acu h3{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:27px;margin:6px 0 0;color:#1B3A6B}
+.orgh-acu .num{font-size:12px;font-weight:800;letter-spacing:.14em;color:#2F6FB5;margin-bottom:14px!important}
+.orgh-acu .cons{border-left:3px solid #2F6FB5;padding:2px 0 2px 16px;margin:0 0 12px;color:#2a3850;text-align:justify}
+.orgh-acu .pl{margin-top:4px!important}
+.orgh-acu .acuerda{background:#EEF3FA;border-radius:12px;padding:12px 16px}
+.orgh-acu .acuerda b{color:#1B3A6B}
+.orgh-acu .acuerda p{margin:4px 0 0;text-align:justify}
+.orgh-acu .dul{text-align:center;font-family:Georgia,"Times New Roman",serif;letter-spacing:.3em;font-size:12px;color:#5B6B82;margin:18px 0 0!important}
+.orgh-acu .firma{display:flex;justify-content:center}
+.orgh-acu .firma img{height:128px;width:auto;mix-blend-mode:multiply}
+.orgh-acu .fn{text-align:center;font-size:13px;margin:-2px 0 0!important;color:#2a3850}
+.orgh-acu .fn b{display:block;font-size:14.5px;color:#16233a}
+.orgh-acu .scan{padding:14px 18px;max-height:70vh;overflow:auto;background:#EDEAE2}
+.orgh-acu .scan-nota{margin:0 0 10px;font-size:12.5px;color:#5B6B82}
+.orgh-acu .scan-nota button{border:0;background:none;padding:0;color:#2F6FB5;font-weight:700;text-decoration:underline}
+.orgh-acu .scan img{display:block;width:100%;max-width:640px;margin:0 auto;border-radius:6px;box-shadow:0 8px 24px -12px rgba(0,0,0,.4);cursor:zoom-in}
+.orgh-acu .scan img.amp{max-width:none;width:160%;cursor:zoom-out}
+.orgh-acu .pie{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 24px;background:#F3F0E7;border-top:1px solid #E6E1D4}
+.orgh-acu .pie button{font-size:13px;font-weight:700;border-radius:10px;padding:9px 14px;border:1px solid #C9D4E4;background:#fff;color:#1B3A6B}
+.orgh-acu .pie button.p{background:#1B3A6B;color:#fff;border-color:#1B3A6B}
 .orgh-hero-acc{display:flex;align-items:center;gap:8px;flex:1 1 420px;justify-content:flex-end;position:relative;z-index:2}
 .orgh-busca{position:relative;display:flex;align-items:center;gap:8px;flex:1 1 220px;max-width:380px;height:38px;padding:0 10px 0 12px;border-radius:12px;
   background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff}
@@ -1662,7 +1883,14 @@ const CSS = `
   .orgh-hero{padding:10px 12px;gap:8px}
   .orgh-hero h2{font-size:16px}
   .orgh-hero p{font-size:11px}
-  .orgh-chips{display:none}
+  .orgh-chips span{display:none}
+  .orgh-chips{order:3}
+  .orgh-acu{padding:10px 8px}
+  .orgh-acu .cab{padding:16px 54px 10px 20px}
+  .orgh-acu .cuerpo{padding:18px 20px 22px;font-size:13.6px}
+  .orgh-acu .oficial{position:static;display:inline-block;margin-bottom:8px}
+  .orgh-acu .lugar{padding-right:0}
+  .orgh-acu h3{font-size:22px}
   .orgh-logo{width:34px;height:34px}
   .orgh-hero-acc{flex-basis:100%;position:static}
   .orgh-hero-tit{padding-right:46px}
