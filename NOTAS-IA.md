@@ -60,6 +60,10 @@ Entradas nuevas **arriba**. Formato:
 - Cambio: el usuario eligió (maqueta B) un duende verde gruñón ORIGINAL y Santa asomándose desde el borde inferior de la tarjeta del saludo (.pulso-hero), para todos los usuarios, solo en temporada y en pantallas ≥1280px. Se quitó la ramita de pino de la esquina. Gorrito de la inicial y del logo sin cambios. No usar el Grinch real (derechos de autor).
 - Archivos: src/components/personajes-navidad.tsx (nuevo), src/app/page.tsx (en .pulso-hero), src/components/decoracion-navidena.tsx, src/app/globals.css.
 
+### 2026-12-02 — Claude (acuerdo del organigrama junto a la leyenda)
+- Cambio: la placa «Acuerdo N.° 47» sale del mapa (ya no va junto a Dirección) y queda fija arriba del recuadro «Áreas», a pedido del usuario. El botón del encabezado se mantiene.
+- Archivos: src/components/organigrama-hnes.tsx.
+
 ### 2026-12-02 — Claude (acuerdo firmado en el organigrama)
 - Cambio: el organigrama muestra el Acuerdo N.° 47 de Dirección (Dra. Laura Estela Miranda Iraheta) como hoja oficial redibujada con la firma y el sello originales, y botón para ver el escaneo. Se abre desde el botón «Acuerdo N.° 47» del encabezado y desde una placa junto a Dirección en el mapa. Opción elegida por el usuario.
 - Archivos: src/components/organigrama-hnes.tsx (HojaAcuerdo, placa), src/lib/organigrama-hnes.ts (ACUERDO_ORGANIGRAMA), public/organigrama/firma-sello.png y acuerdo-47.jpg.

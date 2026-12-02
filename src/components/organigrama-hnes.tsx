@@ -210,8 +210,6 @@ const PILA_GAP = 14;
 const ASE_GAP = 56; // tronco → columna de asesoras
 const ASE_FILA = 18;
 const LAT_GAP = 64;
-const PLACA_W = 214;
-const PLACA_H = 80;
 
 type Punto = [number, number];
 type Pos = { n: Nodo; x: number; y: number; w: number; h: number };
@@ -222,8 +220,6 @@ type Caja = {
   cx: number;
   nodos: Pos[];
   aristas: Arista[];
-  /** Placa del acuerdo que oficializa el organigrama (solo junto a Dirección). */
-  placa?: { x: number; y: number };
 };
 
 function mover(c: Caja, dx: number, dy: number): Caja {
@@ -322,7 +318,6 @@ function disponer(n: Nodo, abiertos: Set<string>): Caja {
 
   const T = Math.max(
     ow / 2,
-    esRaiz ? ow / 2 + LAT_GAP + PLACA_W : 0,
     filasAse ? anchoIzq + ASE_GAP : 0,
     cajasHijos.length ? ccx : 0,
   );
@@ -412,10 +407,7 @@ function disponer(n: Nodo, abiertos: Set<string>): Caja {
     ancho = Math.max(ancho, desplaz + cw);
     alto = top + filaH;
   }
-  const placa = esRaiz
-    ? { x: T - ow / 2 - LAT_GAP - PLACA_W, y: (oh - PLACA_H) / 2 }
-    : undefined;
-  return { w: ancho, h: alto, cx: T, nodos, aristas, placa };
+  return { w: ancho, h: alto, cx: T, nodos, aristas };
 }
 
 function trazo(pts: Punto[], r = 12): string {
@@ -1050,42 +1042,6 @@ export default function OrganigramaHnes({
                   <path key={`f-${a.id}`} d={trazo(a.pts)} className="flujo" />
                 ))}
             </svg>
-            {caja.placa ? (
-              <button
-                type="button"
-                className="orgh-placa"
-                style={{
-                  left: caja.placa.x,
-                  top: caja.placa.y,
-                  width: PLACA_W,
-                  height: PLACA_H,
-                }}
-                onClick={() => {
-                  if (!arrastre.current.movido) setAcuerdo(true);
-                }}
-                title="Ver el acuerdo firmado"
-              >
-                <span className="sello" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m5 12.5 4.5 4.5L19 7.5" />
-                  </svg>
-                </span>
-                <small>Respaldo oficial</small>
-                <b>Acuerdo N.° {ACUERDO_ORGANIGRAMA.numero}</b>
-                <span>
-                  Firmado por la Dra. Miranda · {ACUERDO_ORGANIGRAMA.fechaCorta}
-                </span>
-              </button>
-            ) : null}
             {caja.nodos.map((p) => {
               const n = p.n;
               const kids = hijosDe(n);
@@ -1240,38 +1196,66 @@ export default function OrganigramaHnes({
             </button>
           </div>
 
-          {/* Leyenda */}
-          <div className={`orgh-ley${leyenda ? "" : " cerr"}`} data-no-pan>
+          {/* Acuerdo firmado (arriba de la leyenda) + leyenda */}
+          <div className="orgh-izq" data-no-pan>
             <button
               type="button"
-              className="ley-tit"
-              onClick={() => setLeyenda((v) => !v)}
-              aria-expanded={leyenda}
+              className="orgh-placa"
+              onClick={() => setAcuerdo(true)}
+              title="Ver el acuerdo firmado"
             >
-              Áreas {leyenda ? "▾" : "▸"}
+              <span className="sello" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+              <small>Respaldo oficial</small>
+              <b>Acuerdo N.° {ACUERDO_ORGANIGRAMA.numero}</b>
+              <span>
+                Firmado por la Dra. Miranda · {ACUERDO_ORGANIGRAMA.fechaCorta}
+              </span>
             </button>
-            {leyenda ? (
-              <>
-                {(Object.keys(AREAS_ORG) as AreaOrg[]).map((a) => (
-                  <span key={a} className="ley-it">
-                    <i style={{ background: color(a) }} />
-                    {AREAS_ORG[a].nombre}
+            <div className={`orgh-ley${leyenda ? "" : " cerr"}`}>
+              <button
+                type="button"
+                className="ley-tit"
+                onClick={() => setLeyenda((v) => !v)}
+                aria-expanded={leyenda}
+              >
+                Áreas {leyenda ? "▾" : "▸"}
+              </button>
+              {leyenda ? (
+                <>
+                  {(Object.keys(AREAS_ORG) as AreaOrg[]).map((a) => (
+                    <span key={a} className="ley-it">
+                      <i style={{ background: color(a) }} />
+                      {AREAS_ORG[a].nombre}
+                    </span>
+                  ))}
+                  <span className="ley-it">
+                    <svg width="22" height="6" aria-hidden="true">
+                      <path d="M1 3h20" className="ley-l" />
+                    </svg>
+                    Dependencia jerárquica
                   </span>
-                ))}
-                <span className="ley-it">
-                  <svg width="22" height="6" aria-hidden="true">
-                    <path d="M1 3h20" className="ley-l" />
-                  </svg>
-                  Dependencia jerárquica
-                </span>
-                <span className="ley-it">
-                  <svg width="22" height="6" aria-hidden="true">
-                    <path d="M1 3h20" className="ley-l pt" />
-                  </svg>
-                  Coordinación
-                </span>
-              </>
-            ) : null}
+                  <span className="ley-it">
+                    <svg width="22" height="6" aria-hidden="true">
+                      <path d="M1 3h20" className="ley-l pt" />
+                    </svg>
+                    Coordinación
+                  </span>
+                </>
+              ) : null}
+            </div>
           </div>
 
           {/* Minimapa */}
@@ -1698,9 +1682,10 @@ const CSS = `
   background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);white-space:nowrap;box-shadow:0 0 0 3px rgba(143,193,255,.18)}
 .orgh-chips .orgh-chip-acu:hover{background:rgba(255,255,255,.3)}
 .orgh .orgh-placa{color:#1B3A6B}
-.orgh-placa{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;text-align:left;
+.orgh-izq{position:absolute;left:14px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:12px;align-items:stretch;max-width:230px}
+.orgh-placa{position:relative;box-sizing:border-box;min-height:78px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;text-align:left;
   padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#FDFCF8,#EFE9DA);color:#1B3A6B;
-  box-shadow:var(--sombra);transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1),transform .2s;animation:orgh-pop .45s cubic-bezier(.2,.8,.2,1) backwards}
+  box-shadow:var(--sombra);transition:transform .2s;animation:orgh-pop .45s cubic-bezier(.2,.8,.2,1) backwards}
 .orgh-placa:hover{transform:translateY(-2px)}
 .orgh-placa small{font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#2F6FB5}
 .orgh-placa b{font-size:14.5px;font-weight:800}
@@ -1819,7 +1804,7 @@ const CSS = `
 .orgh-tools button.pct{font-size:12px;min-width:52px;color:var(--mut)}
 .orgh-tools button.txt{font-size:12.5px}
 .orgh-tools .sep{width:1px;height:22px;background:var(--vborde);margin:0 4px}
-.orgh-ley{position:absolute;left:14px;bottom:16px;display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;
+.orgh-ley{position:relative;display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;
   background:var(--vidrio);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--vborde);box-shadow:var(--sombra);z-index:4;font-size:11.5px}
 .orgh-ley .ley-tit{border:0;background:none;padding:0;text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
 .orgh-ley .ley-it{display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -1877,7 +1862,7 @@ const CSS = `
 
 @media (max-width:900px){
   .orgh-panel{left:10px;right:10px;width:auto;top:auto;bottom:70px;max-height:52%}
-  .orgh-ley{display:none}
+  .orgh-izq{display:none}
 }
 @media (max-width:640px){
   .orgh-hero{padding:10px 12px;gap:8px}
