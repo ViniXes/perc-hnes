@@ -2267,20 +2267,24 @@ body:has(.panel-shell.theme-dark) .pulso-navidad {
   display: block;
   transform: translateY(112px);
   will-change: transform;
-  animation: 16s ease-in-out infinite;
+  /* Longhands a proposito: el minificador convierte "animation: 16s ..." sin
+     nombre en "animation: none" y los personajes no aparecian. */
+  animation-duration: 16s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 .pulso-hero-asoma-duende { animation-name: pulso-hero-sube-duende; }
 .pulso-hero-asoma-santa { animation-name: pulso-hero-sube-santa; }
 @keyframes pulso-hero-sube-duende {
   0%, 6% { transform: translateY(112px); }
-  12%, 62% { transform: translateY(24px); }
+  12%, 51.8%, 62% { transform: translateY(24px); }
   52.5% { transform: translate(-4px, 26px) rotate(-6deg); }
   55% { transform: translateY(24px); }
   68%, 100% { transform: translateY(112px); }
 }
 @keyframes pulso-hero-sube-santa {
   0%, 16% { transform: translateY(112px); }
-  22%, 64% { transform: translateY(24px); }
+  22%, 39.8%, 64% { transform: translateY(24px); }
   40.5% { transform: translate(4px, 26px) rotate(6deg); }
   43% { transform: translateY(24px); }
   70%, 100% { transform: translateY(112px); }
@@ -2315,7 +2319,9 @@ body:has(.panel-shell.theme-dark) .pulso-navidad {
   background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e9f0f9 60%, #c9d8ec 100%);
   box-shadow: 0 1px 3px rgba(3, 7, 18, 0.25);
   opacity: 0;
-  animation: 16s linear infinite;
+  animation-duration: 16s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 .pulso-hero-bola-duende { left: 74px; top: 58px; animation-name: pulso-hero-bola-duende; }
 .pulso-hero-bola-santa { left: 118px; top: 62px; animation-name: pulso-hero-bola-santa; }
@@ -2346,7 +2352,9 @@ body:has(.panel-shell.theme-dark) .pulso-navidad {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 30%, rgba(255, 255, 255, 0.55) 31% 55%, transparent 56%);
   opacity: 0;
   transform: scale(0.3);
-  animation: 16s ease-out infinite;
+  animation-duration: 16s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
 }
 .pulso-hero-plaf-santa { left: 140px; top: 53px; animation-name: pulso-hero-plaf-santa; }
 .pulso-hero-plaf-duende { left: 30px; top: 57px; animation-name: pulso-hero-plaf-duende; }

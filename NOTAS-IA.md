@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-02 — Claude (navidad: arreglo, personajes no aparecían)
+- Cambio: el minificador CSS (Lightning CSS) convierte `animation: 16s ease-in-out infinite` (shorthand sin nombre) en `animation: none`, así que el duende y Santa quedaban escondidos. Se usan longhands (animation-duration/-timing-function/-iteration-count). Además se fijan keyframes intermedios para que no se inclinen poco a poco antes del "plaf".
+- Aviso: en globals.css no usar el shorthand `animation:` sin nombre cuando el nombre se pone en otra regla.
+- Archivos: src/app/globals.css.
+
 ### 2026-12-02 — Claude (navidad: guerra de bolas de nieve)
 - Cambio: en el encabezado, ciclo de 16 s: sube el duende y saluda, sube Santa y saluda, el duende le lanza una bola de nieve (plaf en la cara de Santa), Santa responde, y se esconden. Todo CSS (transform/opacity); con "reducir movimiento" quedan quietos y sin bolas.
 - Archivos: src/components/personajes-navidad.tsx, src/app/globals.css (bloque .pulso-hero-*).
