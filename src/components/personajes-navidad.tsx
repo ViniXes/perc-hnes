@@ -3,7 +3,8 @@
 // PERSONAJES NAVIDENOS DEL ENCABEZADO (temporada 1 dic - 6 ene, hora de El
 // Salvador). Un duende verde gruñón (dibujo ORIGINAL de PULSO, no es ningun
 // personaje con derechos) y Santa suben desde el borde inferior de la tarjeta
-// del saludo, saludan con la mano y se vuelven a esconder, por turnos. Solo adorno: sin clics, debajo del contenido, y se
+// del saludo, saludan una vez cada uno, el duende le lanza una bola de nieve
+// a Santa, Santa le responde con otra y los dos se vuelven a esconder. Solo adorno: sin clics, debajo del contenido, y se
 // oculta en pantallas angostas donde chocaria con el texto (ver globals.css).
 import { useTemporadaNavidena } from "@/components/logo-hospital-menu";
 
@@ -32,7 +33,7 @@ function DuendeGrunon() {
       <path d="M62 69 L66 88 L72 86 L68 69Z" fill="#d9656b"/><rect x="64" y="78" width="5" height="3" fill="#fff" transform="rotate(-12 66 79)"/>
       <path d="M28 80 Q40 90 52 84" stroke="#5a9757" strokeWidth="9" fill="none" strokeLinecap="round"/>
       {/* Brazo que saluda (se mece desde el hombro) */}
-      <g className="pulso-hero-saludo" style={{ transformOrigin: "72px 76px" }}>
+      <g className="pulso-hero-brazo-duende" style={{ transformOrigin: "72px 76px" }}>
         <path d="M72 76 Q86 66 88 50" stroke="#64a160" strokeWidth="9" fill="none" strokeLinecap="round"/>
         <circle cx="88" cy="46" r="6.5" fill="#6fae6a"/>
         <path d="M84 40 L83 35 M88 39 L88 34 M92 40 L93 35" stroke="#4f8a4c" strokeWidth="2.4" strokeLinecap="round"/>
@@ -58,7 +59,7 @@ function Santa() {
       <rect x="28" y="35" width="44" height="9" rx="4.5" fill="#fff"/>
       <circle cx="84" cy="36" r="6" fill="#fff"/>
       {/* Brazo que saluda, del lado izquierdo para no chocar con el pompon */}
-      <g className="pulso-hero-saludo" style={{ transformOrigin: "28px 84px" }}>
+      <g className="pulso-hero-brazo-santa" style={{ transformOrigin: "28px 84px" }}>
         <path d="M28 84 Q14 74 12 58" stroke="#c94a4f" strokeWidth="9" fill="none" strokeLinecap="round"/>
         <circle cx="12" cy="53" r="6.5" fill="#f8fafc"/>
       </g>
@@ -73,6 +74,11 @@ export default function PersonajesNavidad() {
     <div className="pulso-hero-navidad" aria-hidden="true">
       <span className="pulso-hero-asoma pulso-hero-asoma-duende"><DuendeGrunon /></span>
       <span className="pulso-hero-asoma pulso-hero-asoma-santa"><Santa /></span>
+      {/* Guerra de bolas de nieve: el duende lanza primero, Santa responde. */}
+      <span className="pulso-hero-bola pulso-hero-bola-duende" />
+      <span className="pulso-hero-bola pulso-hero-bola-santa" />
+      <span className="pulso-hero-plaf pulso-hero-plaf-santa" />
+      <span className="pulso-hero-plaf pulso-hero-plaf-duende" />
     </div>
   );
 }

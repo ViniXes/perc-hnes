@@ -2259,28 +2259,111 @@ body:has(.panel-shell.theme-dark) .pulso-navidad {
 .pulso-hero-navidad svg { display: block; height: 106px; width: auto; }
 .pulso-hero-duende { transform: rotate(-6deg); }
 .pulso-hero-santa { transform: rotate(6deg); }
-/* Ciclo de 12 s: escondido -> sube y se asoma -> saluda -> baja y se esconde.
-   Santa va desfasado para que se turnen (a ratos coinciden los dos). */
+/* Ciclo de 16 s (todos los personajes comparten el mismo reloj):
+   6-12% sube el duende y saluda (12-22%) · 16-22% sube Santa y saluda (22-32%)
+   34-40% el duende lanza una bola de nieve, plaf en Santa (40-44%)
+   46-52% Santa responde, plaf en el duende (52-56%) · 62-70% se esconden. */
 .pulso-hero-asoma {
   display: block;
   transform: translateY(112px);
-  animation: pulso-hero-asomarse 12s ease-in-out infinite;
   will-change: transform;
+  animation: 16s ease-in-out infinite;
 }
-.pulso-hero-asoma-santa { animation-delay: -6.5s; }
-@keyframes pulso-hero-asomarse {
-  0%, 12% { transform: translateY(112px); }
-  22%, 58% { transform: translateY(24px); }
+.pulso-hero-asoma-duende { animation-name: pulso-hero-sube-duende; }
+.pulso-hero-asoma-santa { animation-name: pulso-hero-sube-santa; }
+@keyframes pulso-hero-sube-duende {
+  0%, 6% { transform: translateY(112px); }
+  12%, 62% { transform: translateY(24px); }
+  52.5% { transform: translate(-4px, 26px) rotate(-6deg); }
+  55% { transform: translateY(24px); }
   68%, 100% { transform: translateY(112px); }
 }
-.pulso-hero-saludo { animation: pulso-hero-saludar 0.7s ease-in-out infinite alternate; }
-@keyframes pulso-hero-saludar {
-  from { transform: rotate(-12deg); }
-  to { transform: rotate(14deg); }
+@keyframes pulso-hero-sube-santa {
+  0%, 16% { transform: translateY(112px); }
+  22%, 64% { transform: translateY(24px); }
+  40.5% { transform: translate(4px, 26px) rotate(6deg); }
+  43% { transform: translateY(24px); }
+  70%, 100% { transform: translateY(112px); }
+}
+/* Brazos: saludan una vez; luego toman impulso y lanzan. */
+.pulso-hero-brazo-duende { animation: pulso-hero-brazo-duende 16s ease-in-out infinite; }
+.pulso-hero-brazo-santa { animation: pulso-hero-brazo-santa 16s ease-in-out infinite; }
+@keyframes pulso-hero-brazo-duende {
+  0%, 12% { transform: rotate(0deg); }
+  14% { transform: rotate(-14deg); } 16% { transform: rotate(14deg); }
+  18% { transform: rotate(-14deg); } 20% { transform: rotate(14deg); }
+  22%, 31% { transform: rotate(0deg); }
+  33.5% { transform: rotate(-38deg); }
+  34.5% { transform: rotate(32deg); }
+  37%, 100% { transform: rotate(0deg); }
+}
+@keyframes pulso-hero-brazo-santa {
+  0%, 22% { transform: rotate(0deg); }
+  24% { transform: rotate(14deg); } 26% { transform: rotate(-14deg); }
+  28% { transform: rotate(14deg); } 30% { transform: rotate(-14deg); }
+  32%, 43% { transform: rotate(0deg); }
+  45.5% { transform: rotate(36deg); }
+  46.5% { transform: rotate(-34deg); }
+  49%, 100% { transform: rotate(0deg); }
+}
+/* Bolas de nieve: viajan en arco de una mano a la cara del otro. */
+.pulso-hero-bola {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e9f0f9 60%, #c9d8ec 100%);
+  box-shadow: 0 1px 3px rgba(3, 7, 18, 0.25);
+  opacity: 0;
+  animation: 16s linear infinite;
+}
+.pulso-hero-bola-duende { left: 74px; top: 58px; animation-name: pulso-hero-bola-duende; }
+.pulso-hero-bola-santa { left: 118px; top: 62px; animation-name: pulso-hero-bola-santa; }
+@keyframes pulso-hero-bola-duende {
+  0%, 33.9% { opacity: 0; transform: translate(0, 0); }
+  34% { opacity: 1; transform: translate(0, 0); }
+  35.5% { transform: translate(19px, -22px); }
+  37% { transform: translate(38px, -28px); }
+  38.5% { transform: translate(57px, -20px); }
+  40% { opacity: 1; transform: translate(74px, 4px); }
+  40.2%, 100% { opacity: 0; transform: translate(74px, 4px); }
+}
+@keyframes pulso-hero-bola-santa {
+  0%, 45.9% { opacity: 0; transform: translate(0, 0); }
+  46% { opacity: 1; transform: translate(0, 0); }
+  47.5% { transform: translate(-19px, -24px); }
+  49% { transform: translate(-38px, -30px); }
+  50.5% { transform: translate(-57px, -20px); }
+  52% { opacity: 1; transform: translate(-76px, 4px); }
+  52.2%, 100% { opacity: 0; transform: translate(-76px, 4px); }
+}
+/* "Plaf": la nieve se deshace en la cara. */
+.pulso-hero-plaf {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 30%, rgba(255, 255, 255, 0.55) 31% 55%, transparent 56%);
+  opacity: 0;
+  transform: scale(0.3);
+  animation: 16s ease-out infinite;
+}
+.pulso-hero-plaf-santa { left: 140px; top: 53px; animation-name: pulso-hero-plaf-santa; }
+.pulso-hero-plaf-duende { left: 30px; top: 57px; animation-name: pulso-hero-plaf-duende; }
+@keyframes pulso-hero-plaf-santa {
+  0%, 39.9% { opacity: 0; transform: scale(0.3); }
+  40.2% { opacity: 1; transform: scale(0.6); }
+  44%, 100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes pulso-hero-plaf-duende {
+  0%, 51.9% { opacity: 0; transform: scale(0.3); }
+  52.2% { opacity: 1; transform: scale(0.6); }
+  56%, 100% { opacity: 0; transform: scale(1.5); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pulso-hero-asoma { animation: none; transform: translateY(24px); }
-  .pulso-hero-saludo { animation: none; }
+  .pulso-hero-brazo-duende, .pulso-hero-brazo-santa { animation: none; }
+  .pulso-hero-bola, .pulso-hero-plaf { display: none; }
 }
 @media (min-width: 1280px) {
   .pulso-hero-navidad { display: flex; }

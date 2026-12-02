@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-02 — Claude (navidad: guerra de bolas de nieve)
+- Cambio: en el encabezado, ciclo de 16 s: sube el duende y saluda, sube Santa y saluda, el duende le lanza una bola de nieve (plaf en la cara de Santa), Santa responde, y se esconden. Todo CSS (transform/opacity); con "reducir movimiento" quedan quietos y sin bolas.
+- Archivos: src/components/personajes-navidad.tsx, src/app/globals.css (bloque .pulso-hero-*).
+
 ### 2026-12-02 — Claude (navidad: duende y Santa animados)
 - Cambio: duende y Santa suben desde el borde inferior del saludo, saludan con la mano y se esconden, por turnos (ciclo 12 s, solo transform). Duende con gorrito verde. Con "reducir movimiento" quedan quietos asomados. El usuario pidió el Grinch original: se mantiene el duende original (derechos de autor).
 - Archivos: src/components/personajes-navidad.tsx, src/app/globals.css.
