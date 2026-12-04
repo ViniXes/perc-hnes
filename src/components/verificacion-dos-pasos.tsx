@@ -16,7 +16,27 @@ type Respuesta = {
   token?: string;
   secreto?: string;
   url?: string;
+  recordar?: string;
 };
+
+// Admins: token de "equipo recordado" (30 días) guardado en este navegador.
+const claveEquipo = (uid: string) => `pulso.dosPasos.equipo.${uid}`;
+function guardarEquipo(t?: string) {
+  const uid = auth.currentUser?.uid;
+  if (!t || !uid) return;
+  try {
+    localStorage.setItem(claveEquipo(uid), t);
+  } catch {
+    // Sin almacenamiento: se pedirá el código la próxima vez.
+  }
+}
+function leerEquipo(uid: string) {
+  try {
+    return localStorage.getItem(claveEquipo(uid)) || "";
+  } catch {
+    return "";
+  }
+}
 
 async function llamar(accion: string, extra: Record<string, unknown> = {}): Promise<Respuesta> {
   const idToken = await auth.currentUser?.getIdToken();
@@ -67,6 +87,16 @@ export function useDosPasosPendiente(user: User | null) {
           return;
         }
         const estado = await llamar("estado");
+        if (estado.ok && estado.activo && !estado.sesionVerificada) {
+          const equipo = leerEquipo(user.uid);
+          if (equipo) {
+            const rec = await llamar("recordado", { dispositivo: equipo });
+            if (rec.ok && rec.token) {
+              const entro = await marcarSesionVerificada(rec.token).then(() => true, () => false);
+              if (entro) return; // la sesión nueva (mfa: true) vuelve a pasar por aquí
+            }
+          }
+        }
         if (vivo) {
           setPendiente(!!(estado.ok && estado.activo && !estado.sesionVerificada));
           setSinActivar(!!(estado.ok && !estado.activo));
@@ -134,6 +164,7 @@ export function DosPasosCodigoGate({
     setError("");
     const r = await llamar("verificar", { codigo });
     if (r.ok && r.token) {
+      guardarEquipo(r.recordar);
       try {
         await marcarSesionVerificada(r.token);
         onVerificado();
@@ -247,6 +278,7 @@ export function DosPasosModal({
     setError("");
     const r = await llamar("confirmar", { codigo });
     if (r.ok && r.token) {
+      guardarEquipo(r.recordar);
       try {
         await marcarSesionVerificada(r.token);
       } catch {

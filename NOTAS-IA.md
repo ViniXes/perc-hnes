@@ -56,6 +56,12 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-04 — Claude (2FA: admins recuerdan el equipo 30 días)
+- Decisión del usuario: a los admins se les pide el código una vez cada 30 días por equipo (no se quitó la 2FA).
+- /api/dos-pasos: tras `verificar`/`confirmar` correcto, si es admin devuelve `recordar` (token aleatorio); en `dosPasos/{uid}.recordados` se guarda solo su hash sha256 -> vencimiento. Nueva acción `recordado` (dispositivo) devuelve el token mfa si sigue vigente.
+- Cliente: localStorage `pulso.dosPasos.equipo.<uid>`; useDosPasosPendiente prueba el equipo recordado antes de mostrar la pantalla del código.
+- Quitar/desactivar/cambiar de celular borra el documento y con él los equipos recordados. Sin cambios en reglas de Firestore.
+
 ### 2026-12-02 — Claude (navidad: arreglo, personajes no aparecían)
 - Cambio: el minificador CSS (Lightning CSS) convierte `animation: 16s ease-in-out infinite` (shorthand sin nombre) en `animation: none`, así que el duende y Santa quedaban escondidos. Se usan longhands (animation-duration/-timing-function/-iteration-count). Además se fijan keyframes intermedios para que no se inclinen poco a poco antes del "plaf".
 - Aviso: en globals.css no usar el shorthand `animation:` sin nombre cuando el nombre se pone en otra regla.

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash, randomBytes } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
 import {
@@ -16,11 +17,24 @@ export const runtime = "nodejs";
 //  - confirmar:  primer código correcto -> queda activa y la sesión queda verificada.
 //  - verificar:  código al iniciar sesión -> la sesión queda verificada.
 //  - desactivar: la propia persona la quita (pide un código válido).
+//  - recordado: admin con este equipo recordado (30 días) entra sin código.
 //  - quitar:     un admin/supervisor la quita a otra cuenta (celular perdido).
 // "Sesión verificada" = se entrega un token personalizado con { mfa: true }; el
 // cliente vuelve a entrar con él (mismo uid) y ese dato viaja en su sesión.
 
-type Body = { idToken?: string; accion?: string; codigo?: string; targetUid?: string };
+type Body = { idToken?: string; accion?: string; codigo?: string; targetUid?: string; dispositivo?: string };
+
+// Administradores: tras un código correcto, el equipo queda "recordado" 30 días
+// (04/12/2026, decisión del usuario: entran a diario). Se guarda solo el hash del
+// token del equipo; el token vive en el navegador de ese equipo.
+const RECORDAR_MS = 30 * 24 * 60 * 60 * 1000;
+const ADMINS_POR_CORREO = new Set(
+  ["hcardoza.admin", "ffuentes", "amontes", "jcmiranda", "dalvarez", "jhernandez", "vhernandez", "rcenteno"]
+    .map((n) => `${n}@perc-hnes.app`),
+);
+function hashEquipo(t: string) {
+  return createHash("sha256").update(t).digest("hex");
+}
 
 const MAX_FALLOS = 5;
 
@@ -91,6 +105,27 @@ export async function POST(req: NextRequest) {
     if (p.exists) await perfil.set({ dosPasos: valor, updatedAt: new Date() }, { merge: true });
   }
 
+  async function esAdministrador() {
+    if (ADMINS_POR_CORREO.has(email.toLowerCase())) return true;
+    const p = await adminDb!.collection("serviceUsers").doc(uid).get();
+    return p.exists && p.data()?.role === "admin";
+  }
+
+  // Admin: recuerda este equipo 30 días. Devuelve el token para el navegador.
+  async function recordarEquipo(): Promise<string | undefined> {
+    if (!(await esAdministrador())) return undefined;
+    const t = randomBytes(32).toString("base64url");
+    const ahora = Date.now();
+    const previos = (await ref.get()).data()?.recordados as Record<string, number> | undefined;
+    const recordados: Record<string, number> = {};
+    for (const [h, vence] of Object.entries(previos || {})) {
+      if (typeof vence === "number" && vence > ahora) recordados[h] = vence;
+    }
+    recordados[hashEquipo(t)] = ahora + RECORDAR_MS;
+    await ref.update({ recordados });
+    return t;
+  }
+
   async function tokenVerificado() {
     return adminAuth!.createCustomToken(uid, { mfa: true });
   }
@@ -124,7 +159,7 @@ export async function POST(req: NextRequest) {
       activadoEn: FieldValue.serverTimestamp(),
     });
     await marcarEnPerfil(uid, true);
-    return json({ ok: true, token: await tokenVerificado() });
+    return json({ ok: true, token: await tokenVerificado(), recordar: await recordarEquipo() });
   }
 
   if (accion === "verificar" || accion === "desactivar") {
@@ -160,6 +195,16 @@ export async function POST(req: NextRequest) {
       return json({ ok: true });
     }
     await ref.set({ ultimoPaso: paso, fallos: 0, bloqueadoHasta: 0 }, { merge: true });
+    return json({ ok: true, token: await tokenVerificado(), recordar: await recordarEquipo() });
+  }
+
+  // Equipo recordado (solo admins): entra sin código si el token sigue vigente.
+  if (accion === "recordado") {
+    const t = typeof body.dispositivo === "string" ? body.dispositivo : "";
+    const vence = (datos.recordados as Record<string, number> | undefined)?.[t ? hashEquipo(t) : ""];
+    if (!activo || !t || typeof vence !== "number" || vence <= Date.now() || !(await esAdministrador())) {
+      return json({ ok: false });
+    }
     return json({ ok: true, token: await tokenVerificado() });
   }
 
