@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-07 — Claude (vista previa del link en WhatsApp)
+- Al compartir el link salía el triángulo de Next/Vercel: `src/app/favicon.ico` era el de plantilla. Se reemplazó por el icono PULSO y se agregó imagen Open Graph propia (1200x630, icono PULSO + logos HNES y ESDOMED).
+- Archivos: src/app/favicon.ico, src/app/opengraph-image.png (+ twitter-image.png y .alt.txt), src/app/layout.tsx (metadataBase https://perc-hnes.vercel.app, openGraph, twitter).
+- Notas: si cambia el dominio, actualizar metadataBase. WhatsApp cachea vistas previas.
+
 ### 2026-12-07 — Claude (2FA 30 días también para Jefe de División de Apoyo)
 - /api/dos-pasos `esAdministrador()` (solo usado para recordar el equipo 30 días) incluye el perfil con serviceId `jefatura-division-apoyo`. No le da ningún otro permiso de admin.
 

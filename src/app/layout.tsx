@@ -15,6 +15,9 @@ const fuentePulso = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  // URL base para que la imagen de vista previa (src/app/opengraph-image.png)
+  // salga con URL absoluta al compartir el link en WhatsApp, Facebook, etc.
+  metadataBase: new URL("https://perc-hnes.vercel.app"),
   title: "PULSO — PERC HNES",
   description: "Captura mensual PERC por servicio con acceso privado.",
   applicationName: "PULSO",
@@ -29,6 +32,19 @@ export const metadata: Metadata = {
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
     apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "PULSO — ESDOMED HNES",
+    title: "PULSO — PERC HNES",
+    description: "Captura mensual PERC por servicio con acceso privado.",
+    locale: "es_SV",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PULSO — PERC HNES",
+    description: "Captura mensual PERC por servicio con acceso privado.",
   },
 };
 
