@@ -108,7 +108,9 @@ export async function POST(req: NextRequest) {
   async function esAdministrador() {
     if (ADMINS_POR_CORREO.has(email.toLowerCase())) return true;
     const p = await adminDb!.collection("serviceUsers").doc(uid).get();
-    return p.exists && p.data()?.role === "admin";
+    // 07/12/2026: el Jefe de División de Apoyo (no es admin) también recuerda el
+    // equipo 30 días. Solo este beneficio de la 2FA, ningún otro permiso.
+    return p.exists && (p.data()?.role === "admin" || p.data()?.serviceId === "jefatura-division-apoyo");
   }
 
   // Admin: recuerda este equipo 30 días. Devuelve el token para el navegador.

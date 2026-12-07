@@ -56,6 +56,9 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-07 — Claude (2FA 30 días también para Jefe de División de Apoyo)
+- /api/dos-pasos `esAdministrador()` (solo usado para recordar el equipo 30 días) incluye el perfil con serviceId `jefatura-division-apoyo`. No le da ningún otro permiso de admin.
+
 ### 2026-12-04 — Claude (2FA: admins recuerdan el equipo 30 días)
 - Decisión del usuario: a los admins se les pide el código una vez cada 30 días por equipo (no se quitó la 2FA).
 - /api/dos-pasos: tras `verificar`/`confirmar` correcto, si es admin devuelve `recordar` (token aleatorio); en `dosPasos/{uid}.recordados` se guarda solo su hash sha256 -> vencimiento. Nueva acción `recordado` (dispositivo) devuelve el token mfa si sigue vigente.
