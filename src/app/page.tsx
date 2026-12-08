@@ -4414,6 +4414,8 @@ export default function Home() {
   // Mes que se está viendo en el comité. "" = mes en curso. Los meses anteriores
   // se ven en SOLO LECTURA (historial): no se editan ni se bloquean/desbloquean.
   const [cecViewPeriod, setCecViewPeriod] = useState("");
+  // Filtro de la lista de servicios del comite (todas, pendientes, entregadas).
+  const [cecFiltro, setCecFiltro] = useState<"todas" | "pendientes" | "entregadas">("todas");
 
   // Consulta de todos los hospitales a la vez (resumen nacional).
   const [sigmaTodos, setSigmaTodos] = useState(false);
@@ -8297,7 +8299,7 @@ export default function Home() {
   }
 
   /** Desbloquea (true) o bloquea (false) TODAS las listas del comite este mes. */
-  async function setCecDesbloqueoTodas(desbloquear: boolean) {
+  async function setCecDesbloqueoTodas(desbloquear: boolean, soloIds?: string[]) {
     if (!puedeGestionarCec || firestoreUnavailable) return;
     if (blockedByGhost()) return;
     const previo = cecDesbloqueos;
@@ -8307,6 +8309,7 @@ export default function Home() {
       fecha: new Date().toLocaleString("es-SV", { dateStyle: "short", timeStyle: "short" }),
     };
     for (const t of CEC_TEMPLATES) {
+      if (soloIds && !soloIds.includes(t.serviceId)) continue;
       const clave = `${periodId}__${t.serviceId}`;
       if (desbloquear) {
         if (!siguiente[clave]) siguiente[clave] = marca;
@@ -8323,7 +8326,7 @@ export default function Home() {
       );
       setMessage(
         desbloquear
-          ? `Todas las listas del comité quedaron desbloqueadas para ${periodLabel}.`
+          ? `${soloIds ? "Las listas pendientes" : "Todas las listas"} del comité quedaron abiertas para ${periodLabel}.`
           : `Todas las listas del comité quedaron bloqueadas para ${periodLabel}.`,
       );
     } catch (desbloqueoError) {
@@ -23612,11 +23615,7 @@ export default function Home() {
             <section
               id="panel-cec"
               data-view={esSoloComite ? "panel-cec home" : "panel-cec"}
-              className={`rounded-[24px] p-5 shadow-[0_24px_80px_rgba(3,7,18,0.35)] ${
-                isLightPanelTheme
-                  ? "border border-slate-200 bg-white text-slate-900"
-                  : "border border-white/10 bg-[#202c41] text-slate-100"
-              }`}
+              className={isLightPanelTheme ? "text-slate-900" : "text-slate-100"}
             >
               {(() => {
                 const plantillas = cecPlantillasVisibles;
@@ -23627,138 +23626,418 @@ export default function Home() {
                 const cecAbiertoLista = !!plantilla && cecAbiertoPara(plantilla.serviceId);
                 const cecListaDesbloqueada = !!plantilla && cecDesbloqueada(plantilla.serviceId);
                 const cecBloqueado = !cecEditable || !cecAbiertoLista;
-                const suave = isLightPanelTheme ? "text-slate-600" : "text-slate-300";
-                const marco = isLightPanelTheme
-                  ? "border-slate-200 bg-slate-50"
-                  : "border-white/10 bg-[#1b2537]";
+                const L = isLightPanelTheme;
+                const suave = L ? "text-slate-600" : "text-slate-300";
+                const tenue = L ? "text-slate-500" : "text-[#9DB4D3]";
+                const titulo = L ? "text-slate-900" : "text-white";
+                // Tarjeta del estilo PULSO: degradado azul con círculos sutiles.
+                const tarjeta = `relative overflow-hidden rounded-[22px] border p-5 ${
+                  L
+                    ? "border-slate-200 bg-white shadow-sm"
+                    : "border-white/10 bg-gradient-to-br from-[#142B50] to-[#22487F] shadow-[0_18px_50px_-24px_rgba(0,0,0,0.8)]"
+                }`;
+                const circulos = (
+                  <>
+                    <span aria-hidden className={`pointer-events-none absolute -bottom-16 -right-16 h-52 w-52 rounded-full border-[28px] ${L ? "border-slate-900/[0.03]" : "border-white/[0.035]"}`} />
+                  </>
+                );
+                const caja = L ? "border-slate-200 bg-slate-50" : "border-white/[0.08] bg-[#0B1A33]/40";
                 const entregados = plantillas.filter((t) => cecEstados[t.serviceId]).length;
+                const pctEntregados = plantillas.length > 0 ? Math.round((entregados / plantillas.length) * 100) : 0;
+                const abiertasFuera = plantillas.filter((t) => cecDesbloqueada(t.serviceId));
+                const pendientesLista = plantillas.filter((t) => !cecEstados[t.serviceId]);
+                // En el control salen las que faltan y las que ya están abiertas.
+                const listasControl = plantillas.filter(
+                  (t) => !cecEstados[t.serviceId] || cecDesbloqueada(t.serviceId),
+                );
+                const verControl = puedeGestionarCec && !cecEsHistorial;
+                const fechaCierre = cecWindow.lastOpenDay
+                  ? new Intl.DateTimeFormat("es-SV", { weekday: "long", day: "numeric", month: "long" }).format(
+                      cecWindow.lastOpenDay,
+                    )
+                  : "";
+                const textoVentana = cecEsHistorial
+                  ? "Historial · solo lectura"
+                  : cecAbierto
+                    ? `Captura abierta · cierra el ${fechaCierre} a las 11:59 p. m.`
+                    : `Captura cerrada · cerró el ${fechaCierre} a las 11:59 p. m.`;
+                const filtradas = plantillas.filter((t) =>
+                  cecFiltro === "pendientes"
+                    ? !cecEstados[t.serviceId]
+                    : cecFiltro === "entregadas"
+                      ? !!cecEstados[t.serviceId]
+                      : true,
+                );
+                const marcaDesbloqueo = plantilla ? cecDesbloqueos[`${cecPeriodo}__${plantilla.serviceId}`] : undefined;
+                const icoCandado = (abierto: boolean, size = 14) => (
+                  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d={abierto ? "M8 11V7a4 4 0 0 1 7.5-2" : "M8 11V7a4 4 0 0 1 8 0v4"} />
+                  </svg>
+                );
+                const chip = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold";
+                const chipOk = L ? "bg-emerald-100 text-emerald-700" : "bg-emerald-400/[0.14] text-emerald-300";
+                const chipPend = L ? "bg-amber-100 text-amber-700" : "bg-amber-400/[0.13] text-amber-300";
+                const colorAbierta = L ? "text-sky-700" : "text-sky-300";
+
+                // Estado de la lista elegida: UN solo aviso, en vez de varios.
+                let estadoLista: { tono: "ok" | "info" | "alerta"; texto: ReactNode } | null = null;
+                if (plantilla && !cecEsHistorial) {
+                  if (!cecEditable) {
+                    estadoLista = {
+                      tono: "info",
+                      texto: (
+                        <>
+                          <b>Solo lectura.</b> Esta lista la llena el personal asignado a {plantilla.nombre}.
+                        </>
+                      ),
+                    };
+                  } else if (cecAbierto) {
+                    estadoLista = {
+                      tono: "info",
+                      texto: (
+                        <>
+                          <b>Captura abierta.</b> Puede llenar y guardar hasta el {fechaCierre} a las 11:59 p. m.
+                        </>
+                      ),
+                    };
+                  } else if (cecListaDesbloqueada) {
+                    estadoLista = {
+                      tono: "ok",
+                      texto: (
+                        <>
+                          <b>Abierta fuera de fecha</b>
+                          {marcaDesbloqueo?.por ? ` por ${marcaDesbloqueo.por}` : ""}
+                          {marcaDesbloqueo?.fecha ? ` el ${marcaDesbloqueo.fecha}` : ""}. Se puede terminar de llenar.
+                        </>
+                      ),
+                    };
+                  } else if (isAdmin) {
+                    estadoLista = {
+                      tono: "info",
+                      texto: (
+                        <>
+                          <b>Captura cerrada.</b> Como administrador puede editarla. Para que el servicio la llene,
+                          ábrala en «Control de captura».
+                        </>
+                      ),
+                    };
+                  } else {
+                    estadoLista = {
+                      tono: "alerta",
+                      texto: (
+                        <>
+                          <b>Bloqueada.</b> La captura de {getPeriodLabel(cecPeriodo)} cerró el {fechaCierre} a las 11:59 p. m.
+                          {puedeGestionarCec
+                            ? " Ábrala en «Control de captura» si el servicio necesita llenarla."
+                            : " Si necesita llenarla, pida al gestor del comité que la abra."}
+                        </>
+                      ),
+                    };
+                  }
+                }
 
                 return (
                   <>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-300/90">
-                          Comité de Expediente Clínico
-                        </p>
-                        <h2 className={`mt-1 text-2xl font-bold ${isLightPanelTheme ? "text-slate-900" : "text-white"}`}>
-                          Lista de monitoreo · {getPeriodLabel(cecPeriodo)}
-                          {cecEsHistorial ? (
-                            <span className="ml-2 inline-block align-middle rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-300">Historial · solo lectura</span>
-                          ) : null}
-                        </h2>
-                        <p className={`mt-1 text-sm ${suave}`}>
-                          {isAdmin
-                            ? "Elija el servicio y llene su lista. Es la misma del Excel del comité: 1 si cumple, 0 si no, N/A si no aplica."
-                            : esComiteCec
-                              ? cecServiciosPropios.length > 0
-                                ? "Puede ver las listas de todos los servicios, pero solo llenar la que se le asignó. 1 si cumple, 0 si no, N/A si no aplica."
-                                : "Todavía no se le ha asignado ningún servicio del comité: por ahora solo puede ver las listas."
-                              : "Solo lectura: aquí puede ver cómo va el llenado de los servicios de su división."}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                        <div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs ${marco}`}>
-                          <span className="font-semibold uppercase tracking-wide text-slate-400">Mes</span>
+                    {/* ENCABEZADO: avance del mes, estado de la captura y mes. */}
+                    <div
+                      className={`relative overflow-hidden rounded-[24px] border p-6 text-white shadow-[0_24px_60px_-28px_rgba(3,7,18,0.8)] ${
+                        L
+                          ? "border-sky-200/60 bg-gradient-to-r from-[#2F6FB5] to-[#4f8fd6]"
+                          : "border-white/[0.12] bg-gradient-to-r from-[#1B3A6B] to-[#2F6FB5]"
+                      }`}
+                    >
+                      <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full border-[40px] border-white/[0.05]" />
+                      <span aria-hidden className="pointer-events-none absolute -bottom-32 right-56 h-60 w-60 rounded-full bg-white/[0.04]" />
+                      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+                        <div className="relative h-24 w-24 shrink-0">
+                          <svg width="96" height="96" viewBox="0 0 112 112" aria-hidden>
+                            <circle cx="56" cy="56" r="46" stroke="rgba(255,255,255,.18)" strokeWidth="10" fill="none" />
+                            <circle
+                              cx="56"
+                              cy="56"
+                              r="46"
+                              stroke="#F5F7FA"
+                              strokeWidth="10"
+                              fill="none"
+                              strokeLinecap="round"
+                              strokeDasharray={`${(289 * pctEntregados) / 100} 289`}
+                              transform="rotate(-90 56 56)"
+                            />
+                          </svg>
+                          <span className="absolute inset-0 flex flex-col items-center justify-center">
+                            <span className="text-2xl font-bold leading-none">{entregados}</span>
+                            <span className="mt-0.5 text-[10px] font-semibold text-white/80">de {plantillas.length} listas</span>
+                          </span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#cfe0f5]">
+                            Comité de Expediente Clínico
+                          </p>
+                          <h2 className="mt-1 text-2xl font-bold">Listas de monitoreo · {getPeriodLabel(cecPeriodo)}</h2>
+                          <p className="mt-1 max-w-2xl text-sm text-[#dbe6f5]">
+                            {isAdmin
+                              ? "Cada servicio llena su lista: 1 si cumple, 0 si no, N/A si no aplica. Como administrador puede abrir y llenar cualquiera."
+                              : esComiteCec
+                                ? cecServiciosPropios.length > 0
+                                  ? "Cada servicio llena su lista: 1 si cumple, 0 si no, N/A si no aplica. Usted ve todas y llena solo la que se le asignó."
+                                  : "Todavía no se le ha asignado ninguna lista: por ahora solo puede verlas."
+                                : "Solo lectura: aquí puede ver cómo va el llenado de las listas de su división."}
+                          </p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0B1A33]/35 px-3 py-1.5 text-xs font-semibold">
+                              <span
+                                className={`h-2 w-2 rounded-full ${
+                                  cecEsHistorial
+                                    ? "bg-slate-300"
+                                    : cecAbierto
+                                      ? "bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.2)]"
+                                      : "bg-rose-400 shadow-[0_0_0_4px_rgba(248,113,113,0.2)]"
+                                }`}
+                              />
+                              {textoVentana}
+                            </span>
+                            {!cecAbierto && !cecEsHistorial && abiertasFuera.length > 0 ? (
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B1A33]/35 px-3 py-1.5 text-xs font-semibold">
+                                {icoCandado(true, 13)} {abiertasFuera.length}{" "}
+                                {abiertasFuera.length === 1 ? "lista abierta" : "listas abiertas"} fuera de fecha
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 flex-col gap-2 self-start rounded-2xl border border-white/15 bg-[#0B1A33]/35 px-3 py-2 text-xs">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#cfe0f5]">Mes</span>
                           <SelectorMes
                             plano
                             value={cecPeriodo}
                             onChange={(valor) => setCecViewPeriod(valor && valor !== periodId ? valor : "")}
-                            claro={isLightPanelTheme}
+                            claro={false}
                           />
                           {cecEsHistorial ? (
-                            <button type="button" onClick={() => setCecViewPeriod("")} className="rounded-lg border border-white/10 px-2 py-1 text-[11px] font-semibold text-cyan-200 transition hover:bg-white/5">
-                              Mes actual
+                            <button
+                              type="button"
+                              onClick={() => setCecViewPeriod("")}
+                              className="rounded-lg border border-white/15 px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-white/10"
+                            >
+                              Volver al mes actual
                             </button>
                           ) : null}
                         </div>
-                        <div className={`rounded-2xl border px-4 py-3 text-center ${marco}`}>
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-                            Entregados
-                          </p>
-                          <p className={`mt-0.5 text-2xl font-bold ${isLightPanelTheme ? "text-slate-900" : "text-white"}`}>
-                            {entregados} <span className="text-sm font-medium text-slate-400">de {plantillas.length}</span>
-                          </p>
-                        </div>
                       </div>
                     </div>
 
-                    {/* Los servicios: verde el que ya entregó este mes. */}
-                    <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                      {plantillas.map((t) => {
-                        const listo = !!cecEstados[t.serviceId];
-                        const activo = t.serviceId === cecServicio;
-                        return (
-                          <button
-                            key={t.serviceId}
-                            type="button"
-                            onClick={() => void abrirCecServicio(t.serviceId)}
-                            className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition ${
-                              activo
-                                ? "border-cyan-400/60 bg-cyan-400/10"
-                                : isLightPanelTheme
-                                  ? "border-slate-200 bg-white hover:bg-slate-50"
-                                  : "border-white/10 bg-[#1b2537] hover:bg-[#223048]"
-                            }`}
-                          >
-                            <span
-                              className={`h-2.5 w-2.5 shrink-0 rounded-full ${listo ? "bg-emerald-400" : "bg-amber-400"}`}
-                              aria-label={listo ? "Entregado" : "Pendiente"}
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className={`block truncate font-semibold ${isLightPanelTheme ? "text-slate-900" : "text-white"}`}>
-                                {t.nombre}
-                              </span>
-                              <span className="block truncate text-[11px] text-slate-500">
-                                {CEC_DIVISION_LABEL[t.division]} · {t.bloques.length}{" "}
-                                {t.bloques.length === 1 ? "tabla" : "tablas"}
-                              </span>
-                            </span>
-                            {esComiteCec && !isAdmin && cecServiciosPropios.includes(t.serviceId) ? (
-                              <span className="shrink-0 rounded-full bg-cyan-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-cyan-200">
-                                La suya
-                              </span>
+                    <div className={`mt-5 grid gap-5 ${verControl ? "xl:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
+                      {/* SERVICIOS: una tarjeta por lista, con su estado. */}
+                      <div className={tarjeta}>
+                        {circulos}
+                        <div className="relative">
+                          <h3 className={`text-base font-bold ${titulo}`}>Servicios</h3>
+                          <p className={`text-xs ${tenue}`}>Toque un servicio para ver o llenar su lista.</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {(
+                              [
+                                ["todas", `Todas · ${plantillas.length}`],
+                                ["pendientes", `Pendientes · ${pendientesLista.length}`],
+                                ["entregadas", `Entregadas · ${entregados}`],
+                              ] as const
+                            ).map(([clave, texto]) => (
+                              <button
+                                key={clave}
+                                type="button"
+                                onClick={() => setCecFiltro(clave)}
+                                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                                  cecFiltro === clave
+                                    ? L
+                                      ? "border-[#1B3A6B] bg-[#1B3A6B] text-white"
+                                      : "border-transparent bg-[#F5F7FA] text-[#0F1B2D]"
+                                    : L
+                                      ? "border-slate-200 text-slate-600 hover:bg-slate-100"
+                                      : "border-white/15 text-[#cfe0f5] hover:bg-white/5"
+                                }`}
+                              >
+                                {texto}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 2xl:grid-cols-3">
+                            {filtradas.map((t) => {
+                              const listo = !!cecEstados[t.serviceId];
+                              const activo = t.serviceId === cecServicio;
+                              const abierta = cecDesbloqueada(t.serviceId);
+                              return (
+                                <button
+                                  key={t.serviceId}
+                                  type="button"
+                                  onClick={() => void abrirCecServicio(t.serviceId)}
+                                  className={`rounded-2xl border px-3.5 py-3 text-left transition ${
+                                    activo
+                                      ? L
+                                        ? "border-[#2F6FB5] bg-sky-50 ring-2 ring-[#2F6FB5]/25"
+                                        : "border-[#7fb2ee] bg-[#0B1A33]/40 ring-2 ring-[#7fb2ee]/30"
+                                      : L
+                                        ? "border-slate-200 bg-white hover:bg-slate-50"
+                                        : "border-white/[0.08] bg-[#0B1A33]/40 hover:bg-[#0B1A33]/60"
+                                  }`}
+                                >
+                                  <span className={`block truncate text-sm font-semibold ${titulo}`}>{t.nombre}</span>
+                                  <span className={`block truncate text-[11px] ${tenue}`}>
+                                    {CEC_DIVISION_LABEL[t.division]} · {t.bloques.length}{" "}
+                                    {t.bloques.length === 1 ? "tabla" : "tablas"}
+                                  </span>
+                                  <span className="mt-2.5 flex items-center gap-1.5">
+                                    <span className={`${chip} ${listo ? chipOk : chipPend}`}>
+                                      {listo ? "✓ Entregada" : "Pendiente"}
+                                    </span>
+                                    {esComiteCec && !isAdmin && cecServiciosPropios.includes(t.serviceId) ? (
+                                      <span className={`${chip} ${L ? "bg-slate-200 text-slate-700" : "bg-[#9DB4D3]/20 text-[#dbe6f5]"}`}>
+                                        La suya
+                                      </span>
+                                    ) : null}
+                                    <span className="flex-1" />
+                                    {!cecAbierto && !cecEsHistorial ? (
+                                      <span
+                                        className={`inline-flex items-center gap-1 text-[10.5px] font-semibold ${
+                                          abierta ? colorAbierta : tenue
+                                        }`}
+                                      >
+                                        {icoCandado(abierta, 12)} {abierta ? "Abierta" : "Bloqueada"}
+                                      </span>
+                                    ) : null}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                            {filtradas.length === 0 ? (
+                              <p className={`text-sm ${tenue}`}>No hay listas en este filtro.</p>
                             ) : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Desbloqueo/bloqueo de TODAS las listas (admin o gestor), solo
-                        cuando la ventana de captura ya cerro. */}
-                    {puedeGestionarCec && !cecAbierto && !cecEsHistorial ? (
-                      <div className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3 py-2.5 ${marco}`}>
-                        <p className={`text-xs ${suave}`}>
-                          Captura cerrada ·{" "}
-                          <strong>
-                            {plantillas.filter((t) => cecDesbloqueada(t.serviceId)).length} de{" "}
-                            {plantillas.length}
-                          </strong>{" "}
-                          listas desbloqueadas
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => void setCecDesbloqueoTodas(true)}
-                            className={`${BTN_DESBLOQUEAR} rounded-lg px-3 py-1.5 text-xs font-semibold transition`}
-                          >
-                            Desbloquear todas
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void setCecDesbloqueoTodas(false)}
-                            className={`${BTN_BLOQUEAR} rounded-lg px-3 py-1.5 text-xs font-semibold transition`}
-                          >
-                            Bloquear todas
-                          </button>
+                          </div>
                         </div>
                       </div>
-                    ) : null}
+
+                      {/* CONTROL DE CAPTURA: el administrador o el gestor del comité
+                          abren (o vuelven a bloquear) listas cuando ya cerró el plazo. */}
+                      {verControl ? (
+                        <div className={tarjeta}>
+                          {circulos}
+                          <div className="relative">
+                            <h3 className={`flex items-center gap-2 text-base font-bold ${titulo}`}>
+                              {icoCandado(false, 16)} Control de captura
+                            </h3>
+                            <p className={`text-xs ${tenue}`}>
+                              Solo administradores y gestores del comité. Aplica a {getPeriodLabel(cecPeriodo)}.
+                            </p>
+                            {cecAbierto ? (
+                              <div className={`mt-4 rounded-2xl border p-4 text-sm ${caja} ${suave}`}>
+                                <p className={`font-semibold ${titulo}`}>La captura está abierta</p>
+                                <p className="mt-1 text-xs">
+                                  Todas las listas se pueden llenar hasta el {fechaCierre} a las 11:59 p. m. No hace falta
+                                  abrir ninguna. Después de esa hora, aquí podrá abrir las que necesiten más tiempo.
+                                </p>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="mt-4 grid grid-cols-2 gap-2">
+                                  <div className={`rounded-xl border p-2.5 text-[11.5px] leading-snug ${caja} ${suave}`}>
+                                    <p className={`mb-0.5 flex items-center gap-1.5 text-xs font-bold ${titulo}`}>
+                                      {icoCandado(false, 13)} Bloqueada
+                                    </p>
+                                    Nadie del comité puede guardar. Es lo normal después del cierre.
+                                  </div>
+                                  <div className={`rounded-xl border p-2.5 text-[11.5px] leading-snug ${caja} ${suave}`}>
+                                    <p className={`mb-0.5 flex items-center gap-1.5 text-xs font-bold ${colorAbierta}`}>
+                                      {icoCandado(true, 13)} Abierta
+                                    </p>
+                                    El servicio puede llenarla aunque ya cerró. Queda registrado quién la abrió.
+                                  </div>
+                                </div>
+                                <p className={`mb-1 mt-4 text-[10.5px] font-bold uppercase tracking-[0.16em] ${tenue}`}>
+                                  Listas sin entregar o abiertas
+                                </p>
+                                {listasControl.length === 0 ? (
+                                  <p className={`py-3 text-sm ${suave}`}>Todas las listas están entregadas.</p>
+                                ) : (
+                                  listasControl.map((t) => {
+                                    const abierta = cecDesbloqueada(t.serviceId);
+                                    const marca = cecDesbloqueos[`${cecPeriodo}__${t.serviceId}`];
+                                    return (
+                                      <div
+                                        key={t.serviceId}
+                                        className={`flex items-center justify-between gap-3 border-t py-2.5 ${
+                                          L ? "border-slate-100" : "border-white/[0.07]"
+                                        }`}
+                                      >
+                                        <div className="min-w-0">
+                                          <p className={`truncate text-sm font-semibold ${titulo}`}>{t.nombre}</p>
+                                          <p className={`truncate text-[11px] ${tenue}`}>
+                                            {abierta
+                                              ? `Abierta${marca?.por ? ` por ${marca.por}` : ""}${marca?.fecha ? ` · ${marca.fecha}` : ""}`
+                                              : cecEstados[t.serviceId]
+                                                ? "Entregada"
+                                                : "Sin entregar"}
+                                          </p>
+                                        </div>
+                                        <div className="flex shrink-0 items-center gap-2.5">
+                                          <span className={`w-16 text-right text-[11px] font-bold ${abierta ? colorAbierta : tenue}`}>
+                                            {abierta ? "Abierta" : "Bloqueada"}
+                                          </span>
+                                          <button
+                                            type="button"
+                                            role="switch"
+                                            aria-checked={abierta}
+                                            aria-label={`${abierta ? "Bloquear" : "Abrir"} la lista de ${t.nombre}`}
+                                            onClick={() => void toggleCecDesbloqueo(t.serviceId, t.nombre)}
+                                            className={`relative h-6 w-11 rounded-full transition ${
+                                              abierta ? "bg-[#2F6FB5]" : L ? "bg-slate-300" : "bg-white/[0.14]"
+                                            }`}
+                                          >
+                                            <span
+                                              className={`absolute top-[3px] h-[18px] w-[18px] rounded-full shadow transition-all ${
+                                                abierta ? "left-[23px] bg-white" : "left-[3px] bg-slate-100"
+                                              }`}
+                                            />
+                                          </button>
+                                        </div>
+                                      </div>
+                                    );
+                                  })
+                                )}
+                                <div className="mt-4 grid grid-cols-2 gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => void setCecDesbloqueoTodas(true, pendientesLista.map((t) => t.serviceId))}
+                                    disabled={pendientesLista.length === 0}
+                                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition disabled:opacity-40 ${
+                                      L ? "bg-[#1B3A6B] text-white hover:bg-[#244a85]" : "bg-[#F5F7FA] text-[#0F1B2D] hover:bg-white"
+                                    }`}
+                                  >
+                                    {icoCandado(true, 13)} Abrir las pendientes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => void setCecDesbloqueoTodas(false)}
+                                    disabled={abiertasFuera.length === 0}
+                                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition disabled:opacity-40 ${
+                                      L ? "border-slate-300 text-slate-700 hover:bg-slate-100" : "border-white/15 text-white hover:bg-white/5"
+                                    }`}
+                                  >
+                                    {icoCandado(false, 13)} Bloquear todas
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
 
                     {plantilla ? (
-                      <div className="mt-6">
+                      <div className={`mt-5 ${tarjeta}`}>
+                        {circulos}
+                        <div className="relative">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <h3 className={`text-xl font-bold ${isLightPanelTheme ? "text-slate-900" : "text-white"}`}>
+                            <p className={`text-[11px] font-bold uppercase tracking-[0.22em] ${tenue}`}>Lista seleccionada</p>
+                            <h3 className={`text-xl font-bold ${titulo}`}>
                               {plantilla.nombre}
                             </h3>
                             {plantilla.instrumento ? (
@@ -23767,26 +24046,13 @@ export default function Home() {
                             {plantilla.objetivo ? (
                               <p className={`mt-0.5 text-xs ${suave}`}>{plantilla.objetivo}</p>
                             ) : null}
-                            <p className={`text-xs ${suave}`}>
+                            <p className={`text-xs ${tenue}`}>
                               {cecAutoria
                                 ? `Último guardado por ${cecAutoria.usuario} el ${cecAutoria.fecha}`
                                 : "Todavía nadie ha guardado esta lista este mes."}
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
-                            {/* Fuera de la ventana, el admin desbloquea la lista para
-                                que el comite la llene tarde (o la vuelve a bloquear). */}
-                            {puedeGestionarCec && !cecAbierto && !cecEsHistorial ? (
-                              <button
-                                type="button"
-                                onClick={() => void toggleCecDesbloqueo(plantilla.serviceId, plantilla.nombre)}
-                                className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                                  cecListaDesbloqueada ? BTN_BLOQUEAR : BTN_DESBLOQUEAR
-                                }`}
-                              >
-                                {cecListaDesbloqueada ? "Bloquear de nuevo" : "Desbloquear para el comité"}
-                              </button>
-                            ) : null}
                             {cecEditable ? indicadorAutoguardado("cec") : null}
                             {cecEditable ? (
                               <button
@@ -23801,36 +24067,50 @@ export default function Home() {
                           </div>
                         </div>
 
-                        {/* Lista de otro servicio: se lee completa, no se escribe. */}
-                        {!cecEditable ? (
-                          <Aviso claro={isLightPanelTheme} className="mt-3">
-                            Solo lectura. Esta lista la llena el personal asignado a{" "}
-                            <strong>{plantilla.nombre}</strong>.
-                          </Aviso>
+                        {estadoLista ? (
+                          <div
+                            className={`mt-4 flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${
+                              estadoLista.tono === "ok"
+                                ? L
+                                  ? "border-sky-200 bg-sky-50 text-sky-900"
+                                  : "border-sky-300/30 bg-sky-400/10 text-sky-50"
+                                : estadoLista.tono === "alerta"
+                                  ? L
+                                    ? "border-amber-200 bg-amber-50 text-amber-900"
+                                    : "border-amber-300/25 bg-amber-300/[0.08] text-amber-50"
+                                  : L
+                                    ? "border-slate-200 bg-slate-50 text-slate-700"
+                                    : "border-white/10 bg-[#0B1A33]/40 text-[#dbe6f5]"
+                            }`}
+                          >
+                            <span className="mt-0.5 shrink-0">
+                              {icoCandado(estadoLista.tono !== "alerta", 15)}
+                            </span>
+                            <span>{estadoLista.texto}</span>
+                          </div>
                         ) : null}
 
-                        {!cecAbiertoLista && cecEditable ? (
-                          <Aviso tono="alerta" claro={isLightPanelTheme} className="mt-3">
-                            La captura de {periodLabel} está cerrada. Se abre los primeros{" "}
-                            {captureWindow.totalDays} días hábiles de cada mes. Si necesita
-                            llenarla, pida al administrador que la desbloquee.
-                          </Aviso>
+                        {!cecCargando && plantilla.bloques.length > 1 ? (
+                          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                            {plantilla.bloques.map((bloque) => {
+                              const p = cecPctBloque(bloque);
+                              return (
+                                <div key={bloque.id} className={`rounded-xl border px-3 py-2.5 ${caja}`}>
+                                  <p className={`truncate text-xs font-semibold ${titulo}`} title={bloque.titulo}>
+                                    {bloque.titulo}
+                                  </p>
+                                  <p className={`text-[11px] ${tenue}`}>Cumplimiento {p}%</p>
+                                  <div className={`mt-1.5 h-1.5 rounded-full ${L ? "bg-slate-200" : "bg-white/10"}`}>
+                                    <div
+                                      className={`h-full rounded-full ${L ? "bg-[#2F6FB5]" : "bg-[#7fb2ee]"}`}
+                                      style={{ width: `${Math.max(2, p)}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
                         ) : null}
-
-                        {!cecAbierto && !cecEsHistorial && (cecListaDesbloqueada || puedeGestionarCec) ? (
-                          <Aviso tono={cecListaDesbloqueada ? "ok" : "info"} claro={isLightPanelTheme} className="mt-3">
-                            {cecListaDesbloqueada
-                              ? `Desbloqueada fuera de fecha${
-                                  cecDesbloqueos[`${periodId}__${plantilla.serviceId}`]?.por
-                                    ? ` por ${cecDesbloqueos[`${periodId}__${plantilla.serviceId}`]?.por}`
-                                    : ""
-                                }: el comité puede llenarla.`
-                              : isAdmin
-                                ? "La captura está cerrada, pero como administrador puede editar esta lista. Use «Desbloquear para el comité» si el servicio debe llenarla."
-                                : "La captura está cerrada. Use «Desbloquear para el comité» si el servicio debe llenarla."}
-                          </Aviso>
-                        ) : null}
-
                         {cecCargando ? (
                           <p className={`mt-6 text-sm ${suave}`}>Cargando la lista…</p>
                         ) : (
@@ -24158,10 +24438,11 @@ export default function Home() {
                             </button>
                           </div>
                         ) : null}
+                        </div>
                       </div>
                     ) : (
                       <p className={`mt-6 text-sm ${suave}`}>
-                        Elegí un servicio de la lista para abrir su monitoreo.
+                        Elija un servicio para abrir su lista de monitoreo.
                       </p>
                     )}
 
@@ -24178,7 +24459,7 @@ export default function Home() {
                           Consolidado · {periodLabel}
                         </p>
                         <p className={`mt-1 text-sm ${suave}`}>
-                          Descargá todas las listas del mes, una debajo de otra y separadas por servicio
+                          Descargue todas las listas del mes, una debajo de otra y separadas por servicio
                           ({plantillas.length} {plantillas.length === 1 ? "servicio" : "servicios"}).
                         </p>
                       </div>

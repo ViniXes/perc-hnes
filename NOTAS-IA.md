@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-08 — Claude (Comité: rediseño del módulo)
+- Cambio: rediseño aprobado por el usuario (maqueta en /mnt/project-files/maquetas/comite-expediente/). Encabezado azul con avance en anillo y estado de la captura; tarjetas de servicios con filtro Todas/Pendientes/Entregadas; panel «Control de captura» (admin y gestor) con interruptor Bloqueada/Abierta por lista, quién la abrió, «Abrir las pendientes» y «Bloquear todas»; un solo aviso de estado en la lista elegida y resumen de cumplimiento por tabla.
+- Archivos: src/app/page.tsx (sección panel-cec, cecFiltro, setCecDesbloqueoTodas con soloIds). Sin cambios en reglas ni en datos.
+
 ### 2026-12-08 — Claude (Comité: cierre propio 5to día hábil 11:59 p. m.)
 - Cambio: el Comité de Expediente Clínico ya no cierra con Horas (2:30 p. m.). Cierra el 5to día hábil a las 11:59 p. m. (America/El_Salvador). PERC, Horas y SEPS no cambian.
 - Archivos: src/lib/periodos.ts (getCecWindow, CEC_CLOSE_*, getModuleCloseMillis().cec), src/app/page.tsx (cecAbierto, publica cecCierre, columna CEC del monitoreo), src/app/api/recordatorios/route.ts (publica cecCierre), firestore.rules / firestore-rules.txt (cecEnPlazo + punto 20).
