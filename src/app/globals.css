@@ -722,7 +722,7 @@ body[data-panel-theme="light"] [class*="text-amber-"][class*="tracking-"] {
   border-radius: 18px;
   border: 1px solid var(--border);
   background: var(--surface-2);
-  padding: 28px clamp(18px, 4vw, 44px) 40px;
+  padding: 28px clamp(14px, 2vw, 28px) 40px;
   color: var(--text);
   font-size: 14px;
   line-height: 1.6;
@@ -863,7 +863,13 @@ body[data-panel-theme="light"] [class*="text-amber-"][class*="tracking-"] {
   font-size: 12.5px;
 }
 .poa-table-wide { min-width: 900px; }
-.poa-prog { min-width: 1500px; }
+/* Sección 5: ancho fijo por columna para que la tabla entre completa en una PC
+   (≈1200 px). Actividad e Indicadores reparten el ancho que sobra. */
+.poa-prog { min-width: 1180px; table-layout: fixed; }
+.poa-prog .poa-th { padding: 6px 3px; letter-spacing: 0.04em; font-size: 10px; }
+.poa-prog .poa-th-sub { font-size: 9px; letter-spacing: 0.02em; }
+.poa-prog td.poa-tri { padding: 2px 1px; }
+.poa-prog .poa-comp-btn { padding: 1px 4px; font-size: 10px; }
 .poa-table th,
 .poa-table td {
   border: 1px solid var(--border);

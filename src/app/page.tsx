@@ -18352,14 +18352,14 @@ export default function Home() {
                   <tr>
                     <th className="poa-th" rowSpan={2}>Objetivos / actividades</th>
                     <th className="poa-th" rowSpan={2}>Indicadores</th>
-                    <th className="poa-th w-[70px]" rowSpan={2}>Meta anual</th>
-                    <th className="poa-th w-[130px]" rowSpan={2}>Responsable</th>
+                    <th className="poa-th w-[54px]" rowSpan={2}>Meta anual</th>
+                    <th className="poa-th w-[112px]" rowSpan={2}>Responsable</th>
                     {[1, 2, 3, 4].map((t) => (
-                      <th key={`th-t${t}`} className="poa-th" colSpan={3}>Trimestre {t}</th>
+                      <th key={`th-t${t}`} className="poa-th w-[138px]" colSpan={3}>Trimestre {t}</th>
                     ))}
-                    <th className="poa-th w-[110px]" rowSpan={2}>Supuestos externos</th>
-                    <th className="poa-th w-[104px]" rowSpan={2} title="Realizado cuando lo realizado en el año alcanza la meta anual">Estado</th>
-                    {canEditPoa ? <th className="poa-th w-[46px]" rowSpan={2}></th> : null}
+                    <th className="poa-th w-[104px]" rowSpan={2}>Supuestos externos</th>
+                    <th className="poa-th w-[100px]" rowSpan={2} title="Realizado cuando lo realizado en el año alcanza la meta anual">Estado</th>
+                    {canEditPoa ? <th className="poa-th w-[38px]" rowSpan={2}></th> : null}
                   </tr>
                   <tr>
                     {[0, 1, 2, 3].map((t) => (
@@ -20516,7 +20516,7 @@ export default function Home() {
         }
         className={`panel-shell ${
           isLightPanelTheme ? "theme-light" : "theme-dark"
-        } min-h-screen px-4 py-6 sm:px-7 lg:px-10 ${ghostUid ? "pt-16 sm:pt-16" : ""}`}
+        } min-h-screen px-4 py-6 sm:px-6 lg:px-6 ${ghostUid ? "pt-16 sm:pt-16" : ""}`}
       >
         {/* Boton FLOTANTE para salir del servicio que el admin esta viendo. Antes
             habia que volver a "Ver tabuladores por servicio" y elegir "Sin
@@ -20547,7 +20547,7 @@ export default function Home() {
             cuenta y permite volver. Mientras esta activa, nada se puede guardar. */}
         {ghostUid ? (
           <div className="fixed inset-x-0 top-0 z-[130] border-b border-violet-400/30 bg-gradient-to-r from-violet-600/95 to-indigo-600/95 px-4 py-2.5 shadow-lg backdrop-blur">
-            <div className="mx-auto flex max-w-[1850px] flex-wrap items-center justify-between gap-2">
+            <div className="mx-auto flex max-w-[2400px] flex-wrap items-center justify-between gap-2">
               <p className="flex min-w-0 items-center gap-2 text-xs font-semibold text-white sm:text-sm">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
                   <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
@@ -20579,7 +20579,7 @@ export default function Home() {
         </a>
 
         <div
-          className={`mx-auto grid max-w-[1850px] grid-cols-1 gap-6 ${
+          className={`mx-auto grid max-w-[2400px] grid-cols-1 gap-6 ${
             menuOpen ? "desk:grid-cols-[290px_minmax(0,1fr)]" : "desk:grid-cols-1"
           }`}
         >
