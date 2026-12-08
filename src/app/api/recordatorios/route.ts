@@ -271,6 +271,7 @@ async function publicarCierres(db: FirebaseFirestore.Firestore) {
         periodId: getClosingPeriodId(hoy),
         percCierre: Timestamp.fromMillis(cierres.perc),
         horasCierre: Timestamp.fromMillis(cierres.horas),
+        cecCierre: Timestamp.fromMillis(cierres.cec),
       },
       { merge: true },
     );

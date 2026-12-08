@@ -182,6 +182,7 @@ import {
   buildRecentPeriods,
   fechaHospital,
   getCaptureWindow,
+  getCecWindow,
   getFeriadoNacional,
   getModuleCloseMillis,
   getCloseMillis,
@@ -5332,6 +5333,7 @@ export default function Home() {
   );
   const percCierreMillis = moduleCloseMillis.perc;
   const horasCierreMillis = moduleCloseMillis.horas;
+  const cecCierreMillis = moduleCloseMillis.cec;
   useEffect(() => {
     if (!isAdmin || ghostUid || firestoreUnavailable || !firestoreStatusReady || !user) return;
     const ref = doc(db, "captureWindows", periodId);
@@ -5339,11 +5341,12 @@ export default function Home() {
       try {
         const snap = await getDoc(ref);
         const data = snap.exists()
-          ? (snap.data() as { percCierre?: unknown; horasCierre?: unknown })
+          ? (snap.data() as { percCierre?: unknown; horasCierre?: unknown; cecCierre?: unknown })
           : {};
         if (
           readOverrideMillis(data.percCierre) === percCierreMillis &&
-          readOverrideMillis(data.horasCierre) === horasCierreMillis
+          readOverrideMillis(data.horasCierre) === horasCierreMillis &&
+          readOverrideMillis(data.cecCierre) === cecCierreMillis
         ) {
           return;
         }
@@ -5353,6 +5356,7 @@ export default function Home() {
             periodId,
             percCierre: Timestamp.fromMillis(percCierreMillis),
             horasCierre: Timestamp.fromMillis(horasCierreMillis),
+            cecCierre: Timestamp.fromMillis(cecCierreMillis),
             updatedAt: serverTimestamp(),
           },
           { merge: true },
@@ -5370,6 +5374,7 @@ export default function Home() {
     periodId,
     percCierreMillis,
     horasCierreMillis,
+    cecCierreMillis,
   ]);
   // SEPS: plantilla del servicio (si tiene), ventana de doble fase y estado efectivo.
   const sepsBaseTemplate = useMemo(
@@ -8270,9 +8275,10 @@ export default function Home() {
    * Trae el monitoreo del Psiquiatrico. Si SIGMA no esta configurado o no
    * responde, la tarjeta lo dice y PULSO sigue igual: nunca lo rompe.
    */
-  // La ventana del comite es la misma de Horas: los 5 primeros dias habiles del
-  // mes, con el ultimo dia cerrando a las 2:30 p.m.
-  const cecAbierto = captureWindow.isOpen;
+  // La ventana del comite: los 5 primeros dias habiles del mes, como Horas, pero
+  // el ultimo dia cierra a las 11:59 p. m. (no a las 2:30). Ver getCecWindow.
+  const cecWindow = getCecWindow(now, currentBlockedDates);
+  const cecAbierto = cecWindow.isOpen;
   // Período efectivo del comité (vista) y si es un mes anterior (historial).
   const cecPeriodo = cecViewPeriod || periodId;
   const cecEsHistorial = cecPeriodo !== periodId;
@@ -29112,7 +29118,7 @@ export default function Home() {
                   stats: computeMonitorStats(col.key),
                   cerrado: isMonitorPeriodClosed(col.key),
                 }));
-                // C.E. Clínico: mismo cierre que Horas (los 5 días hábiles) y la
+                // C.E. Clínico: 5to día hábil a las 11:59 p. m. (propio) y la
                 // lista ya recortada a la división de quien esté mirando.
                 const columnaCec = {
                   key: "CEC" as const,
@@ -29120,7 +29126,7 @@ export default function Home() {
                   periodo: periodId,
                   color: "#fbbf24",
                   stats: cecMonitorStats,
-                  cerrado: !captureWindow.isOpen,
+                  cerrado: !cecAbierto,
                 };
                 // Con el acceso "Monitoreo general: Horas + C.E. Clinico" y nada mas,
                 // la vista muestra UNICAMENTE Distribucion de Horas y el comite.

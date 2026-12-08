@@ -234,8 +234,8 @@ export function getSepsWindow(referenceDate: Date, blockedDates: string[]) {
 }
 
 /** Convierte la hora civil de cierre del hospital a un instante UTC. */
-export function getCloseMillis(day: Date) {
-  const nominal = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), CAPTURE_CLOSE_HOUR, CAPTURE_CLOSE_MINUTE);
+export function getCloseMillis(day: Date, hora = CAPTURE_CLOSE_HOUR, minuto = CAPTURE_CLOSE_MINUTE) {
+  const nominal = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), hora, minuto);
   const pared = fechaHospital(new Date(nominal));
   const civil = Date.UTC(pared.getFullYear(), pared.getMonth(), pared.getDate(), pared.getHours(), pared.getMinutes());
   return nominal + (nominal - civil);
@@ -253,7 +253,21 @@ export function getModuleCloseMillis(referenceDate: Date, blockedDates: string[]
   return {
     perc: getCloseMillis(perc),
     horas: getCloseMillis(horas),
+    // Comite: mismo 5to dia habil, pero hasta las 11:59 p. m. (cierra 23:59:59).
+    cec: getCloseMillis(horas, CEC_CLOSE_HOUR, CEC_CLOSE_MINUTE) + 59_999,
   };
+}
+
+// COMITE DE EXPEDIENTE CLINICO (08/12/2026): cierra el 5to dia habil a las
+// 11:59 p. m. (no a las 2:30 p. m. como Horas), para dar mas tiempo al comite.
+export const CEC_CLOSE_HOUR = 23;
+export const CEC_CLOSE_MINUTE = 59;
+
+/** Ventana del Comite: los mismos 5 dias habiles de Horas; el ultimo, hasta 11:59 p. m. */
+export function getCecWindow(referenceDate: Date, blockedDates: string[]) {
+  const base = getCaptureWindow(referenceDate, blockedDates, "distribucion");
+  const activeDayIndex = base.openDays.findIndex((day) => isSameCalendarDay(day, referenceDate));
+  return { ...base, isOpen: activeDayIndex >= 0 };
 }
 
 export function getPeriodId(date: Date) {

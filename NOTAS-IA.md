@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-08 — Claude (Comité: cierre propio 5to día hábil 11:59 p. m.)
+- Cambio: el Comité de Expediente Clínico ya no cierra con Horas (2:30 p. m.). Cierra el 5to día hábil a las 11:59 p. m. (America/El_Salvador). PERC, Horas y SEPS no cambian.
+- Archivos: src/lib/periodos.ts (getCecWindow, CEC_CLOSE_*, getModuleCloseMillis().cec), src/app/page.tsx (cecAbierto, publica cecCierre, columna CEC del monitoreo), src/app/api/recordatorios/route.ts (publica cecCierre), firestore.rules / firestore-rules.txt (cecEnPlazo + punto 20).
+- Notas: captureWindows/{mes}.cecCierre es campo nuevo. Si falta, las reglas usan horasCierre + 9 h 29 min 59 s. Reglas probadas en emulador; el usuario debe publicarlas a mano en Firebase Console.
+
 ### 2026-12-07 — Claude (vista previa del link en WhatsApp)
 - Al compartir el link salía el triángulo de Next/Vercel: `src/app/favicon.ico` era el de plantilla. Se reemplazó por el icono PULSO y se agregó imagen Open Graph propia (1200x630, icono PULSO + logos HNES y ESDOMED).
 - Archivos: src/app/favicon.ico, src/app/opengraph-image.png (+ twitter-image.png y .alt.txt), src/app/layout.tsx (metadataBase https://perc-hnes.vercel.app, openGraph, twitter).

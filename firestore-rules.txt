@@ -42,7 +42,8 @@ rules_version = '2';
 //  9) Cierre de Horas y del Comite en el servidor (igual que el PERC del punto
 //     7): captureWindows/{mes}.horasCierre (2:30 p. m. del 5to dia habil).
 //     Despues de esa hora solo el administrador guarda, salvo reapertura vigente
-//     (24 h) o, en el Comite, lista desbloqueada por el gestor.
+//     (24 h) o, en el Comite, lista desbloqueada por el gestor. (El Comite ya
+//     tiene su propio cierre a las 11:59 p. m.: ver punto 20.)
 // 10) DOCS-POA/MOF: los PDF adjuntos (documentControl/<año>__pdf__...) solo los
 //     leen los administradores. El estado de entregas lo siguen viendo todos
 //     menos MINSAL.
@@ -85,6 +86,11 @@ rules_version = '2';
 // 19) DIRECTORIO DE MEMOS (memoDirectorio): lista de nombres y cargos para
 //     sugerir en PARA/DE/CC de los memos. La leen los administradores y la
 //     Jefatura de Consulta Externa; la escribe solo un administrador.
+// 20) CIERRE PROPIO DEL COMITE (08/12/2026): las listas del Comite de
+//     Expediente Clinico ya no cierran con Horas a las 2:30 p. m. Cierran el 5to
+//     dia habil a las 11:59 p. m. (captureWindows/{mes}.cecCierre). Si un mes
+//     todavia no tiene cecCierre publicado, se toma horasCierre + 9 h 29 min 59 s
+//     (las mismas 11:59 p. m.). PERC, Horas y SEPS NO cambian.
 // =============================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -179,7 +185,8 @@ service cloud.firestore {
     }
     // --- Cierre de captura en el servidor --------------------------------------
     // captureWindows/{mes} guarda la hora de cierre de cada modulo: percCierre
-    // (3er dia habil) y horasCierre (5to, tambien la usa el Comite). SEPS usa
+    // (3er dia habil), horasCierre (5to, 2:30 p. m.) y cecCierre (Comite: 5to,
+    // 11:59 p. m.). SEPS usa
     // horasCierre solo en sus documentos del mes (ver sepsDocAbierto). Si el mes
     // todavia no tiene la hora publicada, no se bloquea nada (la publican el
     // administrador al entrar y el recordatorio diario del servidor).
@@ -246,9 +253,19 @@ service cloud.firestore {
     function horasAbierto(periodId, serviceId) {
       return capturaAbierta(periodId, serviceId, 'distribucion', 'horasCierre');
     }
-    // Comite: misma ventana que Horas, o lista desbloqueada a mano ese mes.
+    // Comite: cierre PROPIO, 5to dia habil a las 11:59 p. m. (cecCierre). Si el
+    // mes aun no lo tiene publicado, se usa horasCierre (2:30 p. m.) corrida a
+    // las 11:59:59 p. m. del mismo dia. O la lista desbloqueada a mano ese mes.
+    function cecEnPlazo(periodId) {
+      let ref = /databases/$(database)/documents/captureWindows/$(periodId);
+      let w = exists(ref) ? get(ref).data : {};
+      return w.get('cecCierre', null) != null
+        ? request.time < w.get('cecCierre', null)
+        : (w.get('horasCierre', null) == null
+           || request.time < w.get('horasCierre', null) + duration.value(34199, 's'));
+    }
     function cecAbierto(periodId, serviceId) {
-      return enPlazo(periodId, 'horasCierre')
+      return cecEnPlazo(periodId)
         || get(/databases/$(database)/documents/documentControl/cecDesbloqueos)
              .data.get(periodId + '__' + serviceId, null) != null;
     }
