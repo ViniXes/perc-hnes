@@ -18,7 +18,6 @@ import {
   poaCategoria,
   poaExposicion,
   poaPercent,
-  poaEstadoActividad,
   poaSemaforo,
   POA_CATEGORIA_LABEL,
   type PoaDoc,
@@ -576,7 +575,7 @@ export async function buildPoaPdf(input: PoaDoc, media: PoaMedia = {}): Promise<
     const body: Cell[][] = [];
     const semaforos: (PoaSemaforo | null)[][] = [];
     for (const group of doc.actividades) {
-      body.push([{ content: `Objetivo: ${t(group.objetivo)}`, colSpan: 18, styles: { fillColor: GROUP_FILL, fontStyle: "bold" } }]);
+      body.push([{ content: `Objetivo: ${t(group.objetivo)}`, colSpan: 17, styles: { fillColor: GROUP_FILL, fontStyle: "bold" } }]);
       semaforos.push([]);
       for (const row of group.rows) {
         const fila: Cell[] = [t(row.actividad), t(row.indicador), t(row.meta), t(row.responsable)];
@@ -587,21 +586,11 @@ export async function buildPoaPdf(input: PoaDoc, media: PoaMedia = {}): Promise<
         });
         fila.push(t(row.supuestos));
         sem.push(null);
-        const estado = poaEstadoActividad(row);
-        fila.push(
-          estado
-            ? {
-                content: `${estado.realizado ? "Realizado" : "Pendiente"}\n${estado.pct} %`,
-                styles: { fillColor: estado.realizado ? SEMAFORO_RGB.verde : SEMAFORO_RGB.amarillo, fontStyle: "bold" },
-              }
-            : "",
-        );
-        sem.push(null);
         body.push(fila);
         semaforos.push(sem);
       }
     }
-    para("El % de cada trimestre es lo realizado sobre lo programado. Verde: 90 % o más; amarillo: de 70 a 89 %; rojo: menos de 70 %. Estado: Realizado cuando lo realizado en el año alcanza la meta anual; si no, Pendiente (con el % de avance).", { size: 8.5, after: 1.5 });
+    para("El % de cada trimestre es lo realizado sobre lo programado. Verde: 90 % o más; amarillo: de 70 a 89 %; rojo: menos de 70 %.", { size: 8.5, after: 1.5 });
     const tri = (n: number) => ({ content: `Trimestre ${n}`, colSpan: 3 });
     tabla({
       head: [
@@ -612,22 +601,20 @@ export async function buildPoaPdf(input: PoaDoc, media: PoaMedia = {}): Promise<
           { content: "Responsable", rowSpan: 2 },
           tri(1), tri(2), tri(3), tri(4),
           { content: "Supuestos externos", rowSpan: 2 },
-          { content: "Estado", rowSpan: 2 },
         ],
         ["Prog", "Real", "%", "Prog", "Real", "%", "Prog", "Real", "%", "Prog", "Real", "%"],
       ],
       body,
-      // 18 columnas en ~176 mm: letra chica y trimestres angostos (solo cifras).
+      // 17 columnas en ~176 mm: letra chica y trimestres angostos (solo cifras).
       styles: { font: FONT, fontSize: 6.6, cellPadding: 1, lineColor: GRID, lineWidth: 0.2, textColor: TEXT, valign: "middle", overflow: "linebreak" },
       headStyles: { fillColor: HEAD_FILL, textColor: TEXT, fontStyle: "bold", halign: "center", fontSize: 6.4, cellPadding: 0.8 },
       columnStyles: {
-        0: { cellWidth: 30 },
-        1: { cellWidth: 21 },
+        0: { cellWidth: 34 },
+        1: { cellWidth: 24 },
         2: { cellWidth: 9.5, halign: "center" },
-        3: { cellWidth: 14 },
+        3: { cellWidth: 16 },
         ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 4, { cellWidth: 6.4, halign: "center", cellPadding: 0.4, fontSize: 6.2 }])),
         16: { cellWidth: "auto" },
-        17: { cellWidth: 13, halign: "center", cellPadding: 0.5, fontSize: 6 },
       },
       didParseCell: (data) => {
         if (data.section !== "body") return;

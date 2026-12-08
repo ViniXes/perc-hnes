@@ -129,6 +129,8 @@ import {
   getPoaDocId,
   poaPercent,
   poaEstadoActividad,
+  poaEstadoClave,
+  POA_ESTADO_LABEL,
   poaExposicion,
   poaCategoria,
   POA_CATEGORIA_LABEL,
@@ -17265,6 +17267,8 @@ export default function Home() {
         </button>
       );
     };
+    /** Tono de la pastilla según el estado de la actividad: verde, azul o ámbar. */
+    const POA_ESTADO_TONO = { realizado: "entregado", avance: "cerrado", pendiente: "pendiente" } as const;
     const poaTh = (text: string, className = "") => (
       <th className={`poa-th ${className}`}>{text}</th>
     );
@@ -17546,14 +17550,17 @@ export default function Home() {
                             )}
                           </td>
                           <td className="poa-estado-cell">
-                            {poaNum(tri.prog) > 0 ? (
-                              <EstadoChip
-                                tono={poaNum(tri.real) >= poaNum(tri.prog) ? "entregado" : "pendiente"}
-                                title={`T${poaTrimestre}: realizado ${poaNum(tri.real)} de ${poaNum(tri.prog)} programado`}
-                              >
-                                {poaNum(tri.real) >= poaNum(tri.prog) ? "Realizado" : "Pendiente"}
-                              </EstadoChip>
-                            ) : (
+                            {poaNum(tri.prog) > 0 ? (() => {
+                              const est = poaEstadoClave(poaNum(tri.real), poaNum(tri.prog));
+                              return (
+                                <EstadoChip
+                                  tono={POA_ESTADO_TONO[est]}
+                                  title={`T${poaTrimestre}: realizado ${poaNum(tri.real)} de ${poaNum(tri.prog)} programado`}
+                                >
+                                  {POA_ESTADO_LABEL[est]}
+                                </EstadoChip>
+                              );
+                            })() : (
                               <span className="text-xs" style={{ color: "var(--text-muted)" }} title="Sin programación en este trimestre">—</span>
                             )}
                           </td>
@@ -18339,7 +18346,8 @@ export default function Home() {
             <h3 className="poa-h1">5. Programación de actividades de gestión</h3>
             <p className="poa-hint">
               El porcentaje de cada trimestre se calcula con lo realizado sobre lo programado. El estado es
-              «Realizado» cuando lo realizado en el año (cada comprobante suma 1) alcanza la meta anual; si no, «Pendiente».
+              «Realizado» cuando lo realizado en el año (cada comprobante suma 1) alcanza la meta anual, «En avance» si ya
+              hay algo realizado sin llegar a la meta y «Pendiente» si todavía no hay nada.
             </p>
             <div className="poa-table-wrap show-scrollbar">
               <table className="poa-table poa-table-wide poa-prog">
@@ -18423,10 +18431,10 @@ export default function Home() {
                               return (
                                 <>
                                   <EstadoChip
-                                    tono={e.realizado ? "entregado" : "pendiente"}
+                                    tono={POA_ESTADO_TONO[e.estado]}
                                     title={`Realizado ${e.real} de ${e.meta} (meta anual)`}
                                   >
-                                    {e.realizado ? "Realizado" : "Pendiente"}
+                                    {POA_ESTADO_LABEL[e.estado]}
                                   </EstadoChip>
                                   <span className="poa-estado-meta">{e.real} de {e.meta} · {e.pct}%</span>
                                 </>

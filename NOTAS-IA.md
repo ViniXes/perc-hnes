@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-08 — Claude (POA: estado intermedio «En avance»)
+- Cambio: a pedido del usuario, el estado de las actividades (sección 5 y Seguimiento trimestral) tiene tres valores: Realizado (verde), En avance (azul: hay algo realizado sin llegar a la meta/programado) y Pendiente (ámbar: nada realizado). El usuario pidió que los estados sean SOLO de vista en PULSO: se quitó la columna Estado del Word y del PDF (vuelven a la plantilla oficial).
+- Archivos: src/lib/poa-template.ts (`poaEstadoClave`, `POA_ESTADO_LABEL`), src/app/page.tsx; src/lib/poa-docx.ts y poa-pdf.ts restaurados a 7726cb3.
+- Notas: no agregar columnas de estado a las descargas del PAO.
+
 ### 2026-12-08 — Claude (POA: estado Realizado/Pendiente por actividad)
 - Cambio: sección 5 «Programación de actividades de gestión» con columna final «Estado»: Realizado cuando la suma de lo realizado en el año (cada comprobante suma 1) alcanza la meta anual (si la meta está vacía, la suma de lo programado); si no, Pendiente, con «X de Y · %». Resumen por objetivo («n/m realizadas»). En «Seguimiento trimestral», columna final «Resultado» (Realizado si real ≥ programado del trimestre) y resumen por objetivo del trimestre. Word y PDF del PAO llevan la columna «Estado» (verde/ámbar).
 - Archivos: src/lib/poa-template.ts (`poaEstadoActividad`), src/app/page.tsx, src/app/globals.css (.poa-estado-*), src/lib/poa-docx.ts, src/lib/poa-pdf.ts.

@@ -201,15 +201,27 @@ export function poaSumReal(row: PoaActividadRow): number {
 /**
  * Estado anual de una actividad (sección 5): «Realizado» cuando lo realizado en
  * el año (suma de los trimestres; cada comprobante suma 1) alcanza la meta anual,
- * «Pendiente» si todavía no. Si la meta anual está vacía se usa la suma de lo
+ * «En avance» si ya hay algo realizado sin llegar a la meta, «Pendiente» si nada. Si la meta anual está vacía se usa la suma de lo
  * programado. Devuelve null si la actividad no tiene meta ni programación.
  */
-export type PoaEstadoActividad = { realizado: boolean; meta: number; real: number; pct: number };
+export type PoaEstadoClave = "realizado" | "avance" | "pendiente";
+export const POA_ESTADO_LABEL: Record<PoaEstadoClave, string> = {
+  realizado: "Realizado",
+  avance: "En avance",
+  pendiente: "Pendiente",
+};
+/** Realizado si real ≥ objetivo; En avance si ya hay algo realizado; Pendiente si nada. */
+export function poaEstadoClave(real: number, objetivo: number): PoaEstadoClave {
+  if (real >= objetivo) return "realizado";
+  return real > 0 ? "avance" : "pendiente";
+}
+export type PoaEstadoActividad = { realizado: boolean; estado: PoaEstadoClave; meta: number; real: number; pct: number };
 export function poaEstadoActividad(row: PoaActividadRow): PoaEstadoActividad | null {
   const meta = poaNum(row.meta) > 0 ? poaNum(row.meta) : poaSumProg(row);
   if (meta <= 0) return null;
   const real = poaSumReal(row);
-  return { realizado: real >= meta, meta, real, pct: Math.round((real / meta) * 100) };
+  const estado = poaEstadoClave(real, meta);
+  return { realizado: estado === "realizado", estado, meta, real, pct: Math.round((real / meta) * 100) };
 }
 
 /** Exposición al riesgo = Probabilidad x Impacto. */
