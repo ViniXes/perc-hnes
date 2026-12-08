@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-08 — Claude (C.E. Clínico: ocultar Personal desvinculado)
+- Cambio: a pedido del usuario (la función no se usa) se oculta TEMPORALMENTE el submenú C.E. Clínico > Personal desvinculado; C.E. Clínico vuelve a ser entrada directa al Comité. No se borró nada.
+- Archivos: src/app/page.tsx (constante `DESVINCULADOS_OCULTO = true`; condición del grupo `panel-cec-grupo` en el menú lateral).
+- Notas: la cuenta de RRHH cuyo único acceso es ese reporte lo sigue viendo. Para reactivarlo, poner `DESVINCULADOS_OCULTO = false`. Sin cambios de reglas.
+
 ### 2026-12-08 — Claude (Comité: rediseño del módulo)
 - Cambio: rediseño aprobado por el usuario (maqueta en /mnt/project-files/maquetas/comite-expediente/). Encabezado azul con avance en anillo y estado de la captura; tarjetas de servicios con filtro Todas/Pendientes/Entregadas; panel «Control de captura» (admin y gestor) con interruptor Bloqueada/Abierta por lista, quién la abrió, «Abrir las pendientes» y «Bloquear todas»; un solo aviso de estado en la lista elegida y resumen de cumplimiento por tabla.
 - Archivos: src/app/page.tsx (sección panel-cec, cecFiltro, setCecDesbloqueoTodas con soloIds). Sin cambios en reglas ni en datos.

@@ -5169,6 +5169,8 @@ export default function Home() {
       : hasGrant(GRANT_MEMOS_SIS)
         ? "sis" // también en modo verificación (solo lectura)
         : null;
+  // Submenu C.E. Clinico > Personal desvinculado oculto temporalmente (08/12/2026).
+  const DESVINCULADOS_OCULTO = true;
   const esRrhhDesvinculados = hasGrant("panel-desvinculados");
   const puedeVerDesvinculados = !isMinsal && (esAdminEsdomed || esRrhhDesvinculados);
   // Cuenta "solo accesos otorgados" cuyo UNICO acceso es este reporte (la cuenta de
@@ -20065,7 +20067,11 @@ export default function Home() {
       // Quien ademas ve PERSONAL DESVINCULADO (solo admins de ESDOMED y la cuenta
       // de RRHH) lo encuentra como submenu de C.E. Clinico: "Listas del comité"
       // (las 13 listas, si las ve) y debajo "Personal desvinculado".
-      ...(puedeVerDesvinculados
+      // OCULTO TEMPORALMENTE (08/12/2026, pedido del usuario: la funcion no se usa):
+      // con DESVINCULADOS_OCULTO = true, C.E. Clinico vuelve a ser entrada directa
+      // al Comite. La cuenta de RRHH cuyo unico acceso es este reporte lo sigue
+      // viendo. Para reactivarlo, poner DESVINCULADOS_OCULTO = false.
+      ...(puedeVerDesvinculados && (!DESVINCULADOS_OCULTO || soloDesvinculados)
         ? [
             {
               id: "panel-cec-grupo",
