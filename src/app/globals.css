@@ -863,7 +863,7 @@ body[data-panel-theme="light"] [class*="text-amber-"][class*="tracking-"] {
   font-size: 12.5px;
 }
 .poa-table-wide { min-width: 900px; }
-.poa-prog { min-width: 1400px; }
+.poa-prog { min-width: 1500px; }
 .poa-table th,
 .poa-table td {
   border: 1px solid var(--border);
@@ -892,6 +892,11 @@ body[data-panel-theme="light"] [class*="text-amber-"][class*="tracking-"] {
 }
 .poa-calc { font-weight: 700; }
 .poa-tri { width: 58px; }
+/* Estado anual de cada actividad (sección 5) y resumen por objetivo. */
+.poa-table td.poa-estado-cell { padding: 6px 4px; text-align: center; vertical-align: middle; }
+.poa-estado-cell .estado-chip { justify-content: center; }
+.poa-estado-meta { display: block; margin-top: 3px; font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.poa-estado-resumen { flex-shrink: 0; align-self: center; white-space: nowrap; }
 .poa-group-row > td { background: color-mix(in srgb, var(--surface-3) 75%, transparent); }
 .poa-group-label {
   padding-top: 5px;

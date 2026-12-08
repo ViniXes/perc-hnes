@@ -198,6 +198,20 @@ export function poaSumReal(row: PoaActividadRow): number {
   return row.trimestres.reduce((acc, t) => acc + poaNum(t.real), 0);
 }
 
+/**
+ * Estado anual de una actividad (sección 5): «Realizado» cuando lo realizado en
+ * el año (suma de los trimestres; cada comprobante suma 1) alcanza la meta anual,
+ * «Pendiente» si todavía no. Si la meta anual está vacía se usa la suma de lo
+ * programado. Devuelve null si la actividad no tiene meta ni programación.
+ */
+export type PoaEstadoActividad = { realizado: boolean; meta: number; real: number; pct: number };
+export function poaEstadoActividad(row: PoaActividadRow): PoaEstadoActividad | null {
+  const meta = poaNum(row.meta) > 0 ? poaNum(row.meta) : poaSumProg(row);
+  if (meta <= 0) return null;
+  const real = poaSumReal(row);
+  return { realizado: real >= meta, meta, real, pct: Math.round((real / meta) * 100) };
+}
+
 /** Exposición al riesgo = Probabilidad x Impacto. */
 export function poaExposicion(row: PoaMatrizRiesgoRow): number {
   return poaNum(row.probabilidad) * poaNum(row.impacto);

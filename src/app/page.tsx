@@ -128,6 +128,7 @@ import {
   createPoaDoc,
   getPoaDocId,
   poaPercent,
+  poaEstadoActividad,
   poaExposicion,
   poaCategoria,
   POA_CATEGORIA_LABEL,
@@ -17457,14 +17458,33 @@ export default function Home() {
                   {poaTh("Estado", "w-[120px]")}
                   {poaTh("Acumulado", "w-[110px]")}
                   {poaTh("Medida", "w-[130px]")}
+                  {poaTh("Resultado", "w-[110px]")}
                 </tr>
               </thead>
               <tbody>
                 {poaDoc.actividades.map((group, gi) => (
                   <Fragment key={`sg-${gi}`}>
                     <tr className="poa-group-row">
-                      <td colSpan={9}>
-                        <span className="poa-group-label">Objetivo:</span> {group.objetivo}
+                      <td colSpan={10}>
+                        <div className="flex items-center justify-between gap-2">
+                          <span>
+                            <span className="poa-group-label">Objetivo:</span> {group.objetivo}
+                          </span>
+                          {(() => {
+                            const prog = group.rows.filter((r) => poaNum(r.trimestres[tIdx]?.prog) > 0);
+                            if (!prog.length) return null;
+                            const hechas = prog.filter((r) => poaNum(r.trimestres[tIdx].real) >= poaNum(r.trimestres[tIdx].prog)).length;
+                            return (
+                              <EstadoChip
+                                tono={hechas === prog.length ? "entregado" : "pendiente"}
+                                className="poa-estado-resumen"
+                                title={`${hechas} de ${prog.length} actividades programadas en el T${poaTrimestre} realizadas`}
+                              >
+                                {hechas}/{prog.length} realizadas en T{poaTrimestre}
+                              </EstadoChip>
+                            );
+                          })()}
+                        </div>
                       </td>
                     </tr>
                     {group.rows.map((row, ri) => {
@@ -17523,6 +17543,18 @@ export default function Home() {
                               )
                             ) : (
                               <span className="text-xs" style={{ color: "var(--text-muted)" }}>—</span>
+                            )}
+                          </td>
+                          <td className="poa-estado-cell">
+                            {poaNum(tri.prog) > 0 ? (
+                              <EstadoChip
+                                tono={poaNum(tri.real) >= poaNum(tri.prog) ? "entregado" : "pendiente"}
+                                title={`T${poaTrimestre}: realizado ${poaNum(tri.real)} de ${poaNum(tri.prog)} programado`}
+                              >
+                                {poaNum(tri.real) >= poaNum(tri.prog) ? "Realizado" : "Pendiente"}
+                              </EstadoChip>
+                            ) : (
+                              <span className="text-xs" style={{ color: "var(--text-muted)" }} title="Sin programación en este trimestre">—</span>
                             )}
                           </td>
                         </tr>
@@ -18306,7 +18338,8 @@ export default function Home() {
             {/* ---- 5. Programación de actividades ---- */}
             <h3 className="poa-h1">5. Programación de actividades de gestión</h3>
             <p className="poa-hint">
-              El porcentaje de cada trimestre se calcula con lo realizado sobre lo programado.
+              El porcentaje de cada trimestre se calcula con lo realizado sobre lo programado. El estado es
+              «Realizado» cuando lo realizado en el año (cada comprobante suma 1) alcanza la meta anual; si no, «Pendiente».
             </p>
             <div className="poa-table-wrap show-scrollbar">
               <table className="poa-table poa-table-wide poa-prog">
@@ -18320,6 +18353,7 @@ export default function Home() {
                       <th key={`th-t${t}`} className="poa-th" colSpan={3}>Trimestre {t}</th>
                     ))}
                     <th className="poa-th w-[110px]" rowSpan={2}>Supuestos externos</th>
+                    <th className="poa-th w-[104px]" rowSpan={2} title="Realizado cuando lo realizado en el año alcanza la meta anual">Estado</th>
                     {canEditPoa ? <th className="poa-th w-[46px]" rowSpan={2}></th> : null}
                   </tr>
                   <tr>
@@ -18336,10 +18370,25 @@ export default function Home() {
                   {poaDoc.actividades.map((group, gIndex) => (
                     <Fragment key={`grp-${gIndex}`}>
                       <tr className="poa-group-row">
-                        <td colSpan={canEditPoa ? 18 : 17}>
+                        <td colSpan={canEditPoa ? 19 : 18}>
                           <div className="poa-item-head">
                             <span className="poa-group-label">Objetivo:</span>
                             {poaCell(group.objetivo, (v) => updatePoa((d) => { d.actividades[gIndex].objetivo = v; }))}
+                            {(() => {
+                              const estados = group.rows.map(poaEstadoActividad).filter((e): e is NonNullable<typeof e> => !!e);
+                              if (!estados.length) return null;
+                              const hechas = estados.filter((e) => e.realizado).length;
+                              const todas = hechas === estados.length;
+                              return (
+                                <EstadoChip
+                                  tono={todas ? "entregado" : "pendiente"}
+                                  className="poa-estado-resumen"
+                                  title={`${hechas} de ${estados.length} actividades realizadas`}
+                                >
+                                  {hechas}/{estados.length} realizadas
+                                </EstadoChip>
+                              );
+                            })()}
                             {canEditPoa
                               ? poaMiniBtn("× Objetivo", () => updatePoa((d) => { d.actividades.splice(gIndex, 1); }), "del")
                               : null}
@@ -18367,6 +18416,23 @@ export default function Home() {
                             </Fragment>
                           ))}
                           <td>{poaCell(row.supuestos, (v) => updatePoa((d) => { d.actividades[gIndex].rows[rIndex].supuestos = v; }), { small: true })}</td>
+                          <td className="poa-estado-cell">
+                            {(() => {
+                              const e = poaEstadoActividad(row);
+                              if (!e) return <span className="poa-estado-meta">—</span>;
+                              return (
+                                <>
+                                  <EstadoChip
+                                    tono={e.realizado ? "entregado" : "pendiente"}
+                                    title={`Realizado ${e.real} de ${e.meta} (meta anual)`}
+                                  >
+                                    {e.realizado ? "Realizado" : "Pendiente"}
+                                  </EstadoChip>
+                                  <span className="poa-estado-meta">{e.real} de {e.meta} · {e.pct}%</span>
+                                </>
+                              );
+                            })()}
+                          </td>
                           {canEditPoa ? (
                             <td className="text-center">
                               {poaMiniBtn("×", () => updatePoa((d) => { d.actividades[gIndex].rows.splice(rIndex, 1); }), "del")}
@@ -18376,7 +18442,7 @@ export default function Home() {
                       ))}
                       {canEditPoa ? (
                         <tr>
-                          <td colSpan={canEditPoa ? 18 : 17} className="poa-add-row">
+                          <td colSpan={canEditPoa ? 19 : 18} className="poa-add-row">
                             {poaMiniBtn("+ Actividad", () => updatePoa((d) => {
                               d.actividades[gIndex].rows.push(JSON.parse(JSON.stringify(POA_EMPTY_ACTIVIDAD)));
                             }))}

@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-08 — Claude (POA: estado Realizado/Pendiente por actividad)
+- Cambio: sección 5 «Programación de actividades de gestión» con columna final «Estado»: Realizado cuando la suma de lo realizado en el año (cada comprobante suma 1) alcanza la meta anual (si la meta está vacía, la suma de lo programado); si no, Pendiente, con «X de Y · %». Resumen por objetivo («n/m realizadas»). En «Seguimiento trimestral», columna final «Resultado» (Realizado si real ≥ programado del trimestre) y resumen por objetivo del trimestre. Word y PDF del PAO llevan la columna «Estado» (verde/ámbar).
+- Archivos: src/lib/poa-template.ts (`poaEstadoActividad`), src/app/page.tsx, src/app/globals.css (.poa-estado-*), src/lib/poa-docx.ts, src/lib/poa-pdf.ts.
+- Notas: sin cambios en datos ni reglas; es solo cálculo.
+
 ### 2026-12-08 — Claude (C.E. Clínico: ocultar Personal desvinculado)
 - Cambio: a pedido del usuario (la función no se usa) se oculta TEMPORALMENTE el submenú C.E. Clínico > Personal desvinculado; C.E. Clínico vuelve a ser entrada directa al Comité. No se borró nada.
 - Archivos: src/app/page.tsx (constante `DESVINCULADOS_OCULTO = true`; condición del grupo `panel-cec-grupo` en el menú lateral).

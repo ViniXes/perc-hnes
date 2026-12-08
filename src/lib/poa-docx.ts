@@ -19,6 +19,7 @@ import {
   normalizePoaDoc,
   poaEsDivision,
   poaPercent,
+  poaEstadoActividad,
   poaExposicion,
   poaCategoria,
   POA_CATEGORIA_FILL,
@@ -34,6 +35,9 @@ export type PoaMedia = Record<string, string>;
 const FONT = "Arial";
 const HEAD_FILL = "D9E2F3";
 const GROUP_FILL = "DEEAF6";
+/** Estado anual de la actividad (sección V): verde = Realizado, ámbar = Pendiente. */
+const ESTADO_OK_FILL = "C6EFCE";
+const ESTADO_PEND_FILL = "FFEB9C";
 
 /** dataURL -> bytes, para incrustar la imagen en el Word. */
 function dataUrlToBytes(dataUrl: string): { bytes: Uint8Array; type: "png" | "jpg" } | null {
@@ -472,6 +476,7 @@ export async function downloadPoaDocx(input: PoaDoc, media: PoaMedia = {}): Prom
       cell("Trimestre 3", { bold: true, fill: HEAD_FILL, align: "center", span: 3, width: 9 }),
       cell("Trimestre 4", { bold: true, fill: HEAD_FILL, align: "center", span: 3, width: 9 }),
       cell("Supuestos Externos", { bold: true, fill: HEAD_FILL, align: "center", width: 8 }),
+      cell("Estado", { bold: true, fill: HEAD_FILL, align: "center", width: 7 }),
     ],
   });
   const progHeader2 = fila({
@@ -487,6 +492,7 @@ export async function downloadPoaDocx(input: PoaDoc, media: PoaMedia = {}): Prom
         cell("%", { bold: true, fill: HEAD_FILL, align: "center", size: 16 }),
       ]),
       cell("", { fill: HEAD_FILL }),
+      cell("", { fill: HEAD_FILL }),
     ],
   });
 
@@ -494,10 +500,11 @@ export async function downloadPoaDocx(input: PoaDoc, media: PoaMedia = {}): Prom
   for (const group of doc.actividades) {
     progRows.push(
       fila({
-        children: [cell(`Objetivo: ${group.objetivo}`, { bold: true, fill: GROUP_FILL, span: 17 })],
+        children: [cell(`Objetivo: ${group.objetivo}`, { bold: true, fill: GROUP_FILL, span: 18 })],
       }),
     );
     for (const row of group.rows) {
+      const estado = poaEstadoActividad(row);
       progRows.push(
         fila({
           children: [
@@ -511,6 +518,14 @@ export async function downloadPoaDocx(input: PoaDoc, media: PoaMedia = {}): Prom
               cell(poaPercent(t.prog, t.real), { align: "center", size: 16 }),
             ]),
             cell(row.supuestos),
+            estado
+              ? cell(`${estado.realizado ? "Realizado" : "Pendiente"}\n${estado.pct} %`, {
+                  align: "center",
+                  size: 16,
+                  bold: true,
+                  fill: estado.realizado ? ESTADO_OK_FILL : ESTADO_PEND_FILL,
+                })
+              : cell(""),
           ],
         }),
       );
@@ -554,8 +569,8 @@ export async function downloadPoaDocx(input: PoaDoc, media: PoaMedia = {}): Prom
     ),
     salto(),
     H1(secciones[4]),
-    // Ancho útil horizontal: 14140 twips (17 columnas).
-    table(progRows, [2500, 1800, 700, 1300, ...Array(12).fill(430), 2680]),
+    // Ancho útil horizontal: 14140 twips (18 columnas).
+    table(progRows, [2400, 1700, 700, 1250, ...Array(12).fill(430), 1880, 1050]),
     salto(),
     H1(secciones[5]),
     P(doc.seguimiento ?? "", { align: "justify" }),
