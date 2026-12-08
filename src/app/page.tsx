@@ -17267,8 +17267,6 @@ export default function Home() {
         </button>
       );
     };
-    /** Tono de la pastilla según el estado de la actividad: verde, azul o ámbar. */
-    const POA_ESTADO_TONO = { realizado: "entregado", avance: "cerrado", pendiente: "pendiente" } as const;
     const poaTh = (text: string, className = "") => (
       <th className={`poa-th ${className}`}>{text}</th>
     );
@@ -17479,13 +17477,12 @@ export default function Home() {
                             if (!prog.length) return null;
                             const hechas = prog.filter((r) => poaNum(r.trimestres[tIdx].real) >= poaNum(r.trimestres[tIdx].prog)).length;
                             return (
-                              <EstadoChip
-                                tono={hechas === prog.length ? "entregado" : "pendiente"}
-                                className="poa-estado-resumen"
+                              <span
+                                className={`poa-estado-resumen${hechas === prog.length ? " is-ok" : ""}`}
                                 title={`${hechas} de ${prog.length} actividades programadas en el T${poaTrimestre} realizadas`}
                               >
-                                {hechas}/{prog.length} realizadas en T{poaTrimestre}
-                              </EstadoChip>
+                                {hechas} de {prog.length} realizadas
+                              </span>
                             );
                           })()}
                         </div>
@@ -17518,17 +17515,17 @@ export default function Home() {
                                 placeholder="0"
                               />
                             ) : (
-                              <span className="text-xs" style={{ color: "var(--text-muted)" }}>—</span>
+                              <span className="poa-estado-vacio">—</span>
                             )}
                           </td>
-                          <td className="text-center">{poaCompBtn(gi, ri, tIdx, tri) ?? <span className="text-xs" style={{ color: "var(--text-muted)" }}>—</span>}</td>
+                          <td className="text-center">{poaCompBtn(gi, ri, tIdx, tri) ?? <span className="poa-estado-vacio">—</span>}</td>
                           <td className="poa-calc">{poaPercent(tri.prog, tri.real) || "—"}</td>
                           <td className="text-center">
                             <span className="inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold" style={poaSemaforoTone(sem)}>
                               {POA_SEMAFORO_LABEL[sem]}
                             </span>
                           </td>
-                          <td className="poa-calc">{pctAcum}</td>
+                          <td className="poa-calc">{pctAcum === "—" ? <span className="poa-estado-vacio">—</span> : pctAcum}</td>
                           <td className="text-center">
                             {sem === "rojo" ? (
                               conMedida ? (
@@ -17546,22 +17543,22 @@ export default function Home() {
                                 <span className="text-[11px] font-semibold" style={poaSemaforoTone("rojo")}>Sin medida</span>
                               )
                             ) : (
-                              <span className="text-xs" style={{ color: "var(--text-muted)" }}>—</span>
+                              <span className="poa-estado-vacio">—</span>
                             )}
                           </td>
                           <td className="poa-estado-cell">
                             {poaNum(tri.prog) > 0 ? (() => {
                               const est = poaEstadoClave(poaNum(tri.real), poaNum(tri.prog));
                               return (
-                                <EstadoChip
-                                  tono={POA_ESTADO_TONO[est]}
+                                <span
+                                  className={`poa-estado-txt is-${est}`}
                                   title={`T${poaTrimestre}: realizado ${poaNum(tri.real)} de ${poaNum(tri.prog)} programado`}
                                 >
                                   {POA_ESTADO_LABEL[est]}
-                                </EstadoChip>
+                                </span>
                               );
                             })() : (
-                              <span className="text-xs" style={{ color: "var(--text-muted)" }} title="Sin programación en este trimestre">—</span>
+                              <span className="poa-estado-vacio" title="Sin programación en este trimestre">—</span>
                             )}
                           </td>
                         </tr>
@@ -18388,13 +18385,12 @@ export default function Home() {
                               const hechas = estados.filter((e) => e.realizado).length;
                               const todas = hechas === estados.length;
                               return (
-                                <EstadoChip
-                                  tono={todas ? "entregado" : "pendiente"}
-                                  className="poa-estado-resumen"
+                                <span
+                                  className={`poa-estado-resumen${todas ? " is-ok" : ""}`}
                                   title={`${hechas} de ${estados.length} actividades realizadas`}
                                 >
-                                  {hechas}/{estados.length} realizadas
-                                </EstadoChip>
+                                  {hechas} de {estados.length} realizadas
+                                </span>
                               );
                             })()}
                             {canEditPoa
@@ -18427,15 +18423,15 @@ export default function Home() {
                           <td className="poa-estado-cell">
                             {(() => {
                               const e = poaEstadoActividad(row);
-                              if (!e) return <span className="poa-estado-meta">—</span>;
+                              if (!e) return <span className="poa-estado-vacio">—</span>;
                               return (
                                 <>
-                                  <EstadoChip
-                                    tono={POA_ESTADO_TONO[e.estado]}
+                                  <span
+                                    className={`poa-estado-txt is-${e.estado}`}
                                     title={`Realizado ${e.real} de ${e.meta} (meta anual)`}
                                   >
                                     {POA_ESTADO_LABEL[e.estado]}
-                                  </EstadoChip>
+                                  </span>
                                   <span className="poa-estado-meta">{e.real} de {e.meta} · {e.pct}%</span>
                                 </>
                               );

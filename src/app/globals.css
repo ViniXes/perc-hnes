@@ -892,11 +892,23 @@ body[data-panel-theme="light"] [class*="text-amber-"][class*="tracking-"] {
 }
 .poa-calc { font-weight: 700; }
 .poa-tri { width: 58px; }
-/* Estado anual de cada actividad (sección 5) y resumen por objetivo. */
-.poa-table td.poa-estado-cell { padding: 6px 4px; text-align: center; vertical-align: middle; }
-.poa-estado-cell .estado-chip { justify-content: center; }
-.poa-estado-meta { display: block; margin-top: 3px; font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.poa-estado-resumen { flex-shrink: 0; align-self: center; white-space: nowrap; }
+/* Estado de cada actividad (sección 5 y Seguimiento trimestral): texto sobrio
+   con punto de color, sin pastillas. Verde = Realizado, azul = En avance,
+   ámbar tenue = Pendiente. Resumen por objetivo en texto discreto. */
+.poa-table td.poa-estado-cell { padding: 6px 8px; text-align: left; vertical-align: middle; white-space: nowrap; }
+.poa-estado-txt { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.poa-estado-txt::before { content: ""; width: 7px; height: 7px; border-radius: 9999px; background: currentColor; flex-shrink: 0; }
+.poa-estado-txt.is-realizado { color: #6ee7b7; }
+.poa-estado-txt.is-avance { color: #9db4d3; }
+.poa-estado-txt.is-pendiente { color: var(--text-muted); }
+.poa-estado-txt.is-pendiente::before { background: #d9a93c; opacity: 0.75; }
+.poa-estado-vacio { font-size: 12px; color: var(--text-faint); opacity: 0.6; }
+.poa-estado-meta { display: block; margin-top: 2px; padding-left: 13px; font-size: 10.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.poa-estado-resumen { flex-shrink: 0; align-self: center; white-space: nowrap; font-size: 11px; font-weight: 500; color: var(--text-faint); }
+.poa-estado-resumen.is-ok { color: #6ee7b7; }
+.panel-shell.theme-light .poa-estado-txt.is-realizado,
+.panel-shell.theme-light .poa-estado-resumen.is-ok { color: #047857; }
+.panel-shell.theme-light .poa-estado-txt.is-avance { color: #2f6fb5; }
 .poa-group-row > td { background: color-mix(in srgb, var(--surface-3) 75%, transparent); }
 .poa-group-label {
   padding-top: 5px;

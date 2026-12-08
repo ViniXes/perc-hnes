@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-08 — Claude (POA: estados más sobrios)
+- Cambio: el usuario no quería el "desorden visual" de pastillas. Los estados de la sección 5 y de Seguimiento trimestral ahora son texto pequeño con punto de color (.poa-estado-txt), el resumen por objetivo es texto tenue «n de m realizadas» y los guiones sin dato van en gris tenue (.poa-estado-vacio).
+- Archivos: src/app/page.tsx, src/app/globals.css.
+
 ### 2026-12-08 — Claude (POA: estado intermedio «En avance»)
 - Cambio: a pedido del usuario, el estado de las actividades (sección 5 y Seguimiento trimestral) tiene tres valores: Realizado (verde), En avance (azul: hay algo realizado sin llegar a la meta/programado) y Pendiente (ámbar: nada realizado). El usuario pidió que los estados sean SOLO de vista en PULSO: se quitó la columna Estado del Word y del PDF (vuelven a la plantilla oficial).
 - Archivos: src/lib/poa-template.ts (`poaEstadoClave`, `POA_ESTADO_LABEL`), src/app/page.tsx; src/lib/poa-docx.ts y poa-pdf.ts restaurados a 7726cb3.
