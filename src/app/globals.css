@@ -294,17 +294,18 @@ html.forzar-escritorio body {
 }
 
 .panel-shell.theme-dark {
-  /* Paleta azul (oct 2026): #0F1B2D · #1B3A6B · #2F6FB5 · #9DB4D3 · #F5F7FA */
-  --bg: #0b1a33;            /* azul marino profundo */
-  --surface: #183460;       /* tarjeta principal (base del degradado azul) */
-  --surface-2: #142b50;     /* tarjeta interna / sidebar */
-  --surface-3: #1e4070;     /* inputs / elevado */
-  --chip: #234a80;          /* badges, avatar, chips neutros */
+  /* Dic 2026: fondo/tarjetas/menu 2 tonos mas claros (mismo azul).
+     Paleta azul (oct 2026): #0F1B2D · #1B3A6B · #2F6FB5 · #9DB4D3 · #F5F7FA */
+  --bg: #11284e;            /* azul marino profundo */
+  --surface: #1f427b;       /* tarjeta principal (base del degradado azul) */
+  --surface-2: #1b396b;     /* tarjeta interna / sidebar */
+  --surface-3: #254f8a;     /* inputs / elevado */
+  --chip: #2a599a;          /* badges, avatar, chips neutros */
   --border: rgba(255, 255, 255, 0.18);   /* orillas blancas sutiles */
   --border-strong: rgba(157, 180, 211, 0.55);
   --text: #f5f7fa;
   --text-muted: #c9d8ec;
-  --text-faint: #a3b9d8;
+  --text-faint: #b3c6e0;
   --accent: #b9d0f0;        /* azul claro: texto, bordes, detalles */
   --accent-btn: #3b7fd0;    /* azul lleno para botones (destaca sobre las tarjetas) */
   --accent-ink: #ffffff;    /* texto sobre acento lleno */
@@ -331,7 +332,7 @@ html.forzar-escritorio body {
   background-image:
     radial-gradient(circle at 12% -2%, rgba(47, 111, 181, 0.28), transparent 42%),
     radial-gradient(circle at 100% 100%, rgba(47, 111, 181, 0.14), transparent 45%),
-    linear-gradient(160deg, #0b1a33 0%, #0d2040 55%, #102a52 100%);
+    linear-gradient(160deg, #11284e 0%, #132e5c 55%, #15386e 100%);
   background-attachment: fixed;
 }
 
@@ -1655,7 +1656,7 @@ body[data-panel-theme="light"] [class*="text-amber-"][class*="tracking-"] {
   background-image:
     radial-gradient(circle at calc(100% - 70px) 10px, transparent 0 88px, rgba(255, 255, 255, 0.045) 89px 112px, transparent 113px),
     radial-gradient(circle at calc(100% - 240px) calc(100% + 60px), rgba(255, 255, 255, 0.03) 0 120px, transparent 121px),
-    linear-gradient(115deg, #142b50 0%, #1b3a6b 60%, #22487f 120%);
+    linear-gradient(115deg, #1b396b 0%, #224885 60%, #295799 120%);
   background-repeat: no-repeat;
 }
 
@@ -1706,12 +1707,12 @@ body[data-panel-theme="light"] [class*="text-amber-"][class*="tracking-"] {
 /* Modo oscuro: el menu lateral lleva el degradado azul de la tarjeta de
    bienvenida un tono mas oscuro, con circulos abstractos sutiles (aro arriba, disco abajo). */
 .panel-shell.theme-dark .pulso-sidebar {
-  background-color: #142b50;
+  background-color: #1b396b;
   background-image:
     radial-gradient(circle at calc(100% - 30px) 40px, transparent 0 70px, rgba(255, 255, 255, 0.05) 71px 92px, transparent 93px),
     radial-gradient(circle at 0% calc(100% - 40px), rgba(255, 255, 255, 0.035) 0 110px, transparent 111px),
     radial-gradient(circle at calc(100% + 20px) 55%, transparent 0 60px, rgba(255, 255, 255, 0.03) 61px 76px, transparent 77px),
-    linear-gradient(165deg, #142b50 0%, #1b3a6b 55%, #24508f 120%);
+    linear-gradient(165deg, #1b396b 0%, #224885 55%, #2b5fa9 120%);
   background-repeat: no-repeat;
   border-color: rgba(255, 255, 255, 0.18);
 }

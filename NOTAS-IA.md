@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-08 — Claude (vista)
+- Cambio: modo oscuro 2 tonos más claro, mismo azul (pedido del usuario, maqueta aprobada). Fondo #0B1A33→#11284E, tarjetas #142B50→#22487F pasan a #1B396B→#295799, menú lateral y superficies en proporción; texto tenue #A3B9D8→#B3C6E0 para contraste. Encabezado del saludo y botones sin cambio.
+- Archivos: `src/app/globals.css` (`.panel-shell.theme-dark`, tarjetas `.bg-[#202c41]` y `.pulso-sidebar`).
+
 ### 2026-12-08 — Claude (POA: tabla de la sección 5 a lo ancho de la pantalla)
 - Cambio: el usuario quería ver la tabla completa sin scroll y menos espacio muerto a los lados. Contenedor general de 1850 → 2400 px y padding lateral del main lg 40 → 24 px; hoja del POA con menos padding; tabla .poa-prog con table-layout fixed, anchos fijos por columna (trimestres 46 px por subcolumna) y min-width 1180 px (antes 1500).
 - Archivos: src/app/page.tsx (max-w-[2400px], anchos de th), src/app/globals.css (.poa-prog, .poa-sheet).
