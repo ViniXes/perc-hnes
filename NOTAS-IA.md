@@ -61,6 +61,10 @@ Entradas nuevas **arriba**. Formato:
 - Archivos: src/app/page.tsx (constante `DESVINCULADOS_OCULTO = true`; condición del grupo `panel-cec-grupo` en el menú lateral).
 - Notas: la cuenta de RRHH cuyo único acceso es ese reporte lo sigue viendo. Para reactivarlo, poner `DESVINCULADOS_OCULTO = false`. Sin cambios de reglas.
 
+### 2026-12-08 — Claude (Comité: manual del gestor y ajustes)
+- Cambio: manual PDF «Comité de Expediente Clínico: bloquear, desbloquear y cierre» (para el gestor, Ing. David Arteaga) en public/manuales/comite-control-captura.pdf; en «Manuales de uso» lo ven solo admins y gestores del comité (PerfilManuales.gestorComite). En la lista elegida, el gestor ve si está Abierta/Bloqueada aunque sea de solo lectura; interruptor con colores fijos (el tema oscuro remapeaba bg-white y sky-*).
+- Archivos: src/app/page.tsx, src/components/manuales-uso.tsx, public/manuales/comite-control-captura.pdf. Fuente del manual: /mnt/project-files/manuales/fuentes-comite/.
+
 ### 2026-12-08 — Claude (Comité: rediseño del módulo)
 - Cambio: rediseño aprobado por el usuario (maqueta en /mnt/project-files/maquetas/comite-expediente/). Encabezado azul con avance en anillo y estado de la captura; tarjetas de servicios con filtro Todas/Pendientes/Entregadas; panel «Control de captura» (admin y gestor) con interruptor Bloqueada/Abierta por lista, quién la abrió, «Abrir las pendientes» y «Bloquear todas»; un solo aviso de estado en la lista elegida y resumen de cumplimiento por tabla.
 - Archivos: src/app/page.tsx (sección panel-cec, cecFiltro, setCecDesbloqueoTodas con soloIds). Sin cambios en reglas ni en datos.

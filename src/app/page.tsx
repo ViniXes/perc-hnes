@@ -23684,23 +23684,31 @@ export default function Home() {
                 const chip = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold";
                 const chipOk = L ? "bg-emerald-100 text-emerald-700" : "bg-emerald-400/[0.14] text-emerald-300";
                 const chipPend = L ? "bg-amber-100 text-amber-700" : "bg-amber-400/[0.13] text-amber-300";
-                const colorAbierta = L ? "text-sky-700" : "text-sky-300";
+                const colorAbierta = L ? "text-[#1d5fa8]" : "text-[#7dd3fc]";
 
                 // Estado de la lista elegida: UN solo aviso, en vez de varios.
-                let estadoLista: { tono: "ok" | "info" | "alerta"; texto: ReactNode } | null = null;
+                let estadoLista: { tono: "ok" | "info" | "alerta"; abierto: boolean; texto: ReactNode } | null = null;
                 if (plantilla && !cecEsHistorial) {
                   if (!cecEditable) {
+                    const avisoGestor = puedeGestionarCec && !cecAbierto;
                     estadoLista = {
-                      tono: "info",
+                      tono: avisoGestor && cecListaDesbloqueada ? "ok" : "info",
+                      abierto: avisoGestor ? cecListaDesbloqueada : cecAbierto,
                       texto: (
                         <>
                           <b>Solo lectura.</b> Esta lista la llena el personal asignado a {plantilla.nombre}.
+                          {avisoGestor
+                            ? cecListaDesbloqueada
+                              ? ` Ahora está ABIERTA para el servicio${marcaDesbloqueo?.por ? ` (la abrió ${marcaDesbloqueo.por}${marcaDesbloqueo?.fecha ? ` el ${marcaDesbloqueo.fecha}` : ""})` : ""}.`
+                              : " Ahora está BLOQUEADA: el servicio no puede guardar. Para abrirla use «Control de captura»."
+                            : ""}
                         </>
                       ),
                     };
                   } else if (cecAbierto) {
                     estadoLista = {
                       tono: "info",
+                      abierto: true,
                       texto: (
                         <>
                           <b>Captura abierta.</b> Puede llenar y guardar hasta el {fechaCierre} a las 11:59 p. m.
@@ -23710,6 +23718,7 @@ export default function Home() {
                   } else if (cecListaDesbloqueada) {
                     estadoLista = {
                       tono: "ok",
+                      abierto: true,
                       texto: (
                         <>
                           <b>Abierta fuera de fecha</b>
@@ -23721,6 +23730,7 @@ export default function Home() {
                   } else if (isAdmin) {
                     estadoLista = {
                       tono: "info",
+                      abierto: false,
                       texto: (
                         <>
                           <b>Captura cerrada.</b> Como administrador puede editarla. Para que el servicio la llene,
@@ -23731,6 +23741,7 @@ export default function Home() {
                   } else {
                     estadoLista = {
                       tono: "alerta",
+                      abierto: false,
                       texto: (
                         <>
                           <b>Bloqueada.</b> La captura de {getPeriodLabel(cecPeriodo)} cerró el {fechaCierre} a las 11:59 p. m.
@@ -23998,8 +24009,9 @@ export default function Home() {
                                           >
                                             <span
                                               className={`absolute top-[3px] h-[18px] w-[18px] rounded-full shadow transition-all ${
-                                                abierta ? "left-[23px] bg-white" : "left-[3px] bg-slate-100"
+                                                abierta ? "left-[23px]" : "left-[3px]"
                                               }`}
+                                              style={{ backgroundColor: abierta ? "#ffffff" : "#cbd5e1" }}
                                             />
                                           </button>
                                         </div>
@@ -24090,7 +24102,7 @@ export default function Home() {
                             }`}
                           >
                             <span className="mt-0.5 shrink-0">
-                              {icoCandado(estadoLista.tono !== "alerta", 15)}
+                              {icoCandado(estadoLista.abierto, 15)}
                             </span>
                             <span>{estadoLista.texto}</span>
                           </div>
@@ -30903,6 +30915,7 @@ export default function Home() {
                 esAdminEsdomed: esAdminEsdomed && !ghostUid,
                 memosConsultaExterna: esJefaturaCEPerfil,
                 bandejaMemos: !!bandejaMemos,
+                gestorComite: puedeGestionarCec,
               }}
               onClose={() => setShowManuales(false)}
             />

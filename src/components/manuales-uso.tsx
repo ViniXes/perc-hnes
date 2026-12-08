@@ -26,6 +26,8 @@ export type PerfilManuales = {
   memosConsultaExterna: boolean;
   /** Cuenta con Bandeja de memos (ESDOMED, Consulta Externa o SIS). */
   bandejaMemos: boolean;
+  /** Administradores y gestores del Comité de Expediente Clínico (cecGestor). */
+  gestorComite: boolean;
 };
 
 type Manual = {
@@ -69,6 +71,13 @@ const MANUALES: Manual[] = [
     detalle: "Ver los memos recibidos, confirmar de recibido y revisar los enviados.",
     pdf: "/manuales/bandeja-de-memos.pdf",
     para: (p) => p.bandejaMemos,
+  },
+  {
+    id: "comite-control-captura",
+    titulo: "Comité de Expediente Clínico: bloquear, desbloquear y cierre",
+    detalle: "Cómo abrir y volver a bloquear las listas del comité en «Control de captura» y cómo funciona el cierre del 5to día hábil a las 11:59 p. m.",
+    pdf: "/manuales/comite-control-captura.pdf",
+    para: (p) => p.gestorComite,
   },
   {
     id: "hospitales-monitoreo",
