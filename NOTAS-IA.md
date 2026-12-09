@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-09 — Claude (POA: Archivo digital del personal)
+- Cambio: nuevo submenú POA › «Archivo digital del personal» (solo admins). Documentos del personal de ESDOMED (diplomas, certificados, nombramientos…) guardados en Google Drive por un Apps Script; PULSO NO guarda archivos en Firestore. El navegador llama a /api/archivo-personal, que verifica rol admin y agrega el token; subidas y descargas en partes de 3 MB (límite de Vercel). Para admins, POA pasa a ser grupo con «Plan Anual Operativo» y el archivo; los no admin con permiso de POA lo ven igual que antes.
+- Archivos: apps-script/archivo-personal/ (Code.gs, Index.html, INSTALACION.md), src/app/api/archivo-personal/route.ts, src/components/archivo-personal.tsx, src/app/page.tsx (menú y montaje).
+- Notas: requiere variables ARCHIVO_PERSONAL_URL y ARCHIVO_PERSONAL_TOKEN en Vercel (servidor, nunca NEXT_PUBLIC_*). Sin ellas la pantalla muestra «Falta configurar». El Apps Script lo instala el usuario en su cuenta Google.
+
 ### 2026-12-08 — Claude (vista)
 - Cambio: modo oscuro 2 tonos más claro, mismo azul (pedido del usuario, maqueta aprobada). Fondo #0B1A33→#11284E, tarjetas #142B50→#22487F pasan a #1B396B→#295799, menú lateral y superficies en proporción; texto tenue #A3B9D8→#B3C6E0 para contraste. Encabezado del saludo y botones sin cambio.
 - Archivos: `src/app/globals.css` (`.panel-shell.theme-dark`, tarjetas `.bg-[#202c41]` y `.pulso-sidebar`).

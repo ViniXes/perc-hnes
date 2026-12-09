@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* ===== Paleta PULSO (modo oscuro azul, dic 2026) ===== */
+:root{
+  --fondo-a:#11284E; --fondo-b:#15386E;
+  --tarjeta-a:#1B396B; --tarjeta-m:#224885; --tarjeta-b:#295799;
+  --surface:#1F427B; --surface-2:#1B396B; --surface-3:#254F8A; --chip:#2A599A;
+  --texto:#F5F7FA; --tenue:#B3C6E0; --linea:rgba(255,255,255,.10);
+  --hero:linear-gradient(115deg,#1b3a6b 0%,#24508f 50%,#2f6fb5 115%);
+  --acento:#3987e5; --ok:#1baf7a; --alerta:#c98500; --peligro:#e66767;
+  --guardar:#1f6f68;
+}
+body.claro{
+  --fondo-a:#dfe5ed; --fondo-b:#e8edf4;
+  --tarjeta-a:#ffffff; --tarjeta-m:#ffffff; --tarjeta-b:#f4f7fb;
+  --surface:#ffffff; --surface-2:#f1f5fa; --surface-3:#e6edf6; --chip:#dce7f5;
+  --texto:#0f1b2d; --tenue:#52627a; --linea:rgba(15,27,45,.12);
+  --hero:linear-gradient(115deg,#2c5ea3 0%,#3672bd 55%,#4a8ad6 115%);
+  --acento:#2a78d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;color:var(--texto);
+  background:linear-gradient(160deg,var(--fondo-a),var(--fondo-b));background-attachment:fixed;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+.envoltura{max-width:1400px;margin:0 auto;padding:24px}
+/* Tarjeta PULSO: degradado azul + círculos abstractos sutiles */
+.tarjeta{position:relative;overflow:hidden;border-radius:24px;padding:20px;
+  background:linear-gradient(135deg,var(--tarjeta-a),var(--tarjeta-m) 55%,var(--tarjeta-b));
+  border:1px solid var(--linea);box-shadow:0 18px 40px rgba(3,7,18,.25)}
+body.claro .tarjeta{box-shadow:0 10px 28px rgba(15,40,80,.10)}
+.tarjeta::before{content:"";position:absolute;width:260px;height:260px;right:-80px;top:-110px;border-radius:50%;
+  border:28px solid rgba(255,255,255,.045);pointer-events:none}
+.tarjeta::after{content:"";position:absolute;width:180px;height:180px;left:-60px;bottom:-90px;border-radius:50%;
+  background:rgba(255,255,255,.035);pointer-events:none}
+body.claro .tarjeta::before{border-color:rgba(42,120,214,.05)} body.claro .tarjeta::after{background:rgba(42,120,214,.04)}
+.tarjeta>*{position:relative;z-index:1}
+.hero{background:var(--hero);color:#fff}
+.hero .tag{color:#c2d3ea;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+.hero h1{margin:6px 0 4px;font-size:26px;font-weight:700}
+.hero p{margin:0;color:rgba(255,255,255,.8)}
+.chip-h{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:600}
+.fila{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.entre{justify-content:space-between}
+.rejilla{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.graficas{grid-template-columns:1.1fr 1fr 1fr}
+.principal{grid-template-columns:360px 1fr}
+@media (max-width:1100px){.graficas{grid-template-columns:1fr}.principal{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+.etq{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+.kpi .num{font-size:30px;font-weight:700;margin-top:6px}
+.kpi .sub{color:var(--tenue);font-size:12px}
+h2{font-size:17px;margin:4px 0 12px;font-weight:600}
+.tenue{color:var(--tenue)}
+input,select,textarea{width:100%;border-radius:12px;padding:9px 12px;outline:none;
+  background:rgba(255,255,255,.05);border:1px solid var(--linea)}
+body.claro input,body.claro select,body.claro textarea{background:#fff}
+select option{background:#22487f;color:#fff} body.claro select option{background:#fff;color:#0f1b2d}
+input:focus,select:focus,textarea:focus{border-color:var(--acento)}
+label span{display:block;margin-bottom:4px}
+.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:600;cursor:pointer;transition:.15s}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-ok{background:var(--guardar);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)} .btn-ok:hover{background:#25807a}
+.btn-sec{background:rgba(255,255,255,.06);border:1px solid var(--linea)} .btn-sec:hover{background:rgba(255,255,255,.12)}
+body.claro .btn-sec{background:#fff} body.claro .btn-sec:hover{background:#f1f5fa}
+.btn-mini{padding:5px 10px;font-size:12px;border-radius:9px}
+.btn-peligro{color:#ffb4b4} body.claro .btn-peligro{color:#c0392b}
+.lista{max-height:560px;overflow:auto;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.persona{padding:10px 12px;border-radius:14px;cursor:pointer;border:1px solid transparent;background:rgba(255,255,255,.03)}
+.persona:hover{background:rgba(255,255,255,.07)}
+.persona.activa{border-color:rgba(57,135,229,.6);background:rgba(57,135,229,.16)}
+body.claro .persona{background:#f6f8fb} body.claro .persona.activa{background:#e3eefc}
+.persona b{display:block;font-weight:600}
+.persona small{color:var(--tenue)}
+.contador{float:right;background:var(--chip);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+.cat{margin-top:16px}
+.cat-tit{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}
+.punto{width:10px;height:10px;border-radius:50%;flex:none}
+.doc{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid var(--linea);margin-bottom:6px}
+body.claro .doc{background:#f8fafc}
+.doc .meta{font-size:12px;color:var(--tenue)}
+.estado{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600}
+.estado::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.est-ok{color:#5fd3a5} .est-alerta{color:#f2bd4b} .est-mal{color:#ff8c8c}
+body.claro .est-ok{color:#13855c} body.claro .est-alerta{color:#a86d00} body.claro .est-mal{color:#c0392b}
+.caja{border-radius:16px;padding:14px;border:1px dashed var(--linea);background:rgba(255,255,255,.03);margin-top:14px}
+.form{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.form .ancho{grid-column:1/-1}
+@media (max-width:700px){.form{grid-template-columns:1fr}.envoltura{padding:12px}}
+.aviso{margin:12px 0 0;padding:9px 12px;border-radius:12px;font-size:13px}
+.aviso.ok{background:rgba(27,175,122,.14);border:1px solid rgba(27,175,122,.4)}
+.aviso.mal{background:rgba(230,103,103,.14);border:1px solid rgba(230,103,103,.4)}
+.leyenda{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.leyenda div{display:flex;align-items:center;gap:8px}
+.leyenda .v{margin-left:auto;font-weight:600}
+.barra{height:10px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+body.claro .barra{background:#e6edf6}
+.barra i{display:block;height:100%;border-radius:999px;background:var(--acento)}
+.vacio{padding:24px;text-align:center;color:var(--tenue)}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#login .tarjeta{width:100%;max-width:420px}
+.oculto{display:none!important}
+.ekg{height:28px;width:120px}
+.ekg path{fill:none;stroke:#9DB4D3;stroke-width:2;stroke-dasharray:260;stroke-dashoffset:260;animation:ekg 2.2s linear infinite}
+@keyframes ekg{to{stroke-dashoffset:0}}
+.carga{position:fixed;inset:auto 20px 20px auto;padding:10px 14px;border-radius:14px;background:var(--surface-3);border:1px solid var(--linea);font-size:13px;z-index:9}
+</style>
+</head>
+<body>
+
+<!-- ============ ACCESO ============ -->
+<div id="login">
+  <div class="tarjeta hero">
+    <div class="tag">PULSO · ESDOMED</div>
+    <h1>Archivo digital del personal</h1>
+    <p>Hospital Nacional El Salvador</p>
+    <svg class="ekg" viewBox="0 0 120 28"><path d="M0 14h30l6-10 8 20 6-14 4 4h66"/></svg>
+    <form id="fLogin" style="margin-top:14px">
+      <label><span class="etq" style="color:#c2d3ea">Clave de acceso</span>
+        <input id="clave" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-ok" style="margin-top:12px;width:100%">Entrar</button>
+      <div id="loginErr" class="aviso mal oculto"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="envoltura oculto">
+  <div class="tarjeta hero">
+    <div class="fila entre">
+      <div>
+        <div class="tag">ESDOMED · Archivo digital</div>
+        <h1>Documentos del personal</h1>
+        <p>Diplomas, certificados, nombramientos y más. Los archivos se guardan en Google Drive.</p>
+      </div>
+      <div class="fila">
+        <span class="chip-h" id="chipAct">—</span>
+        <button class="chip-h" style="cursor:pointer" id="btnTema">Tema claro / oscuro</button>
+        <button class="chip-h" style="cursor:pointer" id="btnSalir">Salir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rejilla kpis" style="margin-top:16px">
+    <div class="tarjeta kpi"><div class="etq">Personal</div><div class="num" id="kPer">0</div><div class="sub" id="kPerSub"></div></div>
+    <div class="tarjeta kpi"><div class="etq">Documentos</div><div class="num" id="kDoc">0</div><div class="sub" id="kDocSub"></div></div>
+    <div class="tarjeta kpi"><div class="etq">Por vencer (60 días)</div><div class="num" id="kVen">0</div><div class="sub" id="kVenSub"></div></div>
+    <div class="tarjeta kpi"><div class="etq">Espacio en Drive</div><div class="num" id="kEsp">0</div><div class="sub">Sin cargar PULSO</div></div>
+  </div>
+
+  <div class="rejilla graficas" style="margin-top:16px">
+    <div class="tarjeta"><div class="etq">Distribución</div><h2>Documentos por categoría</h2>
+      <div class="fila" style="align-items:center;flex-wrap:nowrap"><svg id="dona" width="170" height="170" viewBox="0 0 170 170"></svg><div class="leyenda" id="leyDona" style="flex:1"></div></div></div>
+    <div class="tarjeta"><div class="etq">Por área</div><h2>Documentos por área</h2><div id="barArea" class="leyenda"></div></div>
+    <div class="tarjeta"><div class="etq">Últimos 12 meses</div><h2>Documentos cargados</h2><svg id="colMes" width="100%" height="170" viewBox="0 0 360 170" preserveAspectRatio="none"></svg></div>
+  </div>
+
+  <div class="rejilla principal" style="margin-top:16px">
+    <!-- Personal -->
+    <div class="tarjeta">
+      <div class="fila entre"><div><div class="etq">Personal de ESDOMED</div><h2 style="margin-bottom:0">Expedientes</h2></div>
+        <button class="btn btn-ok btn-mini" id="btnNueva">+ Persona</button></div>
+      <input id="buscar" placeholder="Buscar por nombre, DUI o cargo" style="margin-top:12px">
+      <div class="lista" id="listaPersonal"></div>
+    </div>
+
+    <!-- Detalle -->
+    <div class="tarjeta" id="detalle">
+      <div class="vacio">Elija una persona para ver sus documentos.</div>
+    </div>
+  </div>
+</div>
+
+<div id="carga" class="carga oculto">Procesando…</div>
+
+<script>
+var PALETA = ['#3987e5','#d95926','#199e70','#c98500','#d55181','#008300','#9085e9','#e66767'];
+var PALETA_CLARO = ['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#6250d6','#e34948'];
+var S = { ses: sessionStorage.getItem('ad_ses') || '', categorias: [], maxBytes: 15728640, personal: [], sel: null, docs: [], resumen: null };
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pal(){ return document.body.classList.contains('claro') ? PALETA_CLARO : PALETA; }
+function colorCat(c){ var i = S.categorias.indexOf(c); return pal()[(i < 0 ? 7 : i) % 8]; }
+function tam(b){ b = Number(b)||0; return b > 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB'; }
+function fechaLarga(s){ if(!s) return ''; var p = s.slice(0,10).split('-'); var m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']; return Number(p[2])+' '+m[Number(p[1])-1]+' '+p[0]; }
+function carga(on, txt){ $('carga').textContent = txt || 'Procesando…'; $('carga').classList.toggle('oculto', !on); }
+
+function llamar(accion, datos){
+  return new Promise(function(ok, mal){
+    google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){
+      if (String(e && e.message).indexOf('SESION') >= 0) { salir(); mal(new Error('La sesión venció. Entre de nuevo.')); }
+      else mal(e);
+    }).uiAccion(S.ses, accion, datos || {});
+  });
+}
+
+// ---------- Acceso ----------
+$('fLogin').onsubmit = function(ev){
+  ev.preventDefault();
+  $('loginErr').classList.add('oculto');
+  google.script.run.withSuccessHandler(function(r){
+    S.ses = r.sesion; S.categorias = r.categorias; S.maxBytes = r.maxBytes;
+    sessionStorage.setItem('ad_ses', r.sesion); sessionStorage.setItem('ad_cat', JSON.stringify(r.categorias));
+    entrar();
+  }).withFailureHandler(function(e){ $('loginErr').textContent = e.message; $('loginErr').classList.remove('oculto'); })
+    .uiEntrar($('clave').value);
+};
+function entrar(){ $('login').classList.add('oculto'); $('app').classList.remove('oculto'); recargar(); }
+function salir(){ if (S.ses) google.script.run.uiSalir(S.ses); S.ses=''; sessionStorage.removeItem('ad_ses'); $('app').classList.add('oculto'); $('login').classList.remove('oculto'); }
+$('btnSalir').onclick = salir;
+$('btnTema').onclick = function(){ document.body.classList.toggle('claro'); localStorage.setItem('ad_tema', document.body.classList.contains('claro') ? 'claro' : 'oscuro'); pintarResumen(); pintarDetalle(); };
+if (localStorage.getItem('ad_tema') === 'claro') document.body.classList.add('claro');
+if (S.ses) { try { S.categorias = JSON.parse(sessionStorage.getItem('ad_cat')||'[]'); } catch(e){} entrar(); }
+
+// ---------- Carga ----------
+function recargar(){
+  carga(true, 'Cargando…');
+  return Promise.all([llamar('resumen'), llamar('personal')]).then(function(r){
+    S.resumen = r[0]; S.personal = r[1]; if (r[0].categorias) S.categorias = r[0].categorias;
+    pintarResumen(); pintarPersonal();
+    if (S.sel) return verPersona(S.sel);
+  }).catch(function(e){ alerta(e.message); }).finally(function(){ carga(false); });
+}
+
+function pintarResumen(){
+  var r = S.resumen; if (!r) return;
+  $('kPer').textContent = r.personas; $('kPerSub').textContent = r.sinDocumentos + ' sin documentos';
+  $('kDoc').textContent = r.documentos; $('kDocSub').textContent = r.vencidos ? r.vencidos + (r.vencidos === 1 ? ' vencido' : ' vencidos') : 'Ninguno vencido';
+  $('kVen').textContent = r.porVencer.length; $('kVenSub').textContent = r.porVencer[0] ? r.porVencer[0].persona + ' · ' + fechaLarga(r.porVencer[0].vence) : 'Sin vencimientos próximos';
+  $('kEsp').textContent = tam(r.bytes);
+  $('chipAct').textContent = 'Actualizado ' + fechaLarga(r.actualizado) + ' ' + r.actualizado.slice(11);
+  // Dona por categoría
+  var tot = 0, cats = S.categorias.map(function(c){ var v = r.porCategoria[c]||0; tot += v; return {c:c, v:v}; });
+  var svg = '', a0 = -Math.PI/2, R = 78, r0 = 52, cx = 85, cy = 85;
+  if (!tot) svg = '<circle cx="85" cy="85" r="65" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="26"/>';
+  cats.forEach(function(x){
+    if (!x.v) return;
+    var a1 = a0 + (x.v/tot)*Math.PI*2 - (x.v === tot ? 0.0001 : 0);
+    var g = a1 - a0 > Math.PI ? 1 : 0;
+    var p = function(rr,a){ return (cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2); };
+    svg += '<path d="M'+p(R,a0)+' A'+R+' '+R+' 0 '+g+' 1 '+p(R,a1)+' L'+p(r0,a1)+' A'+r0+' '+r0+' 0 '+g+' 0 '+p(r0,a0)+'Z" fill="'+colorCat(x.c)+'" stroke="rgba(0,0,0,.15)" stroke-width="1"><title>'+esc(x.c)+': '+x.v+'</title></path>';
+    a0 = a1;
+  });
+  svg += '<text x="85" y="84" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor">'+tot+'</text><text x="85" y="102" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">documentos</text>';
+  $('dona').innerHTML = svg;
+  $('leyDona').innerHTML = cats.map(function(x){ return '<div><span class="punto" style="background:'+colorCat(x.c)+'"></span>'+esc(x.c)+'<span class="v">'+x.v+'</span></div>'; }).join('');
+  // Barras por área
+  var areas = Object.keys(r.porArea).map(function(k){ return {k:k, v:r.porArea[k]}; }).sort(function(a,b){ return b.v-a.v; }).slice(0,7);
+  var max = areas.reduce(function(m,x){ return Math.max(m,x.v); }, 1);
+  $('barArea').innerHTML = areas.length ? areas.map(function(x){ return '<div style="display:block"><div class="fila entre" style="margin-bottom:4px"><span>'+esc(x.k)+'</span><b>'+x.v+'</b></div><div class="barra"><i style="width:'+(x.v/max*100)+'%"></i></div></div>'; }).join('') : '<div class="vacio">Sin datos todavía</div>';
+  // Columnas por mes
+  var meses = [], d = new Date(); d.setDate(1);
+  for (var i = 11; i >= 0; i--) { var t = new Date(d.getFullYear(), d.getMonth()-i, 1); meses.push(t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)); }
+  var mm = meses.map(function(m){ return r.porMes[m]||0; }), mx = Math.max.apply(null, mm.concat([1]));
+  var ini = ['E','F','M','A','M','J','J','A','S','O','N','D'], col = '';
+  mm.forEach(function(v,i){ var h = v/mx*120, x = 8+i*29.5;
+    col += '<rect x="'+x+'" y="'+(140-h)+'" width="20" height="'+Math.max(h,2)+'" rx="5" fill="'+pal()[0]+'" opacity="'+(v?1:.25)+'"><title>'+meses[i]+': '+v+'</title></rect>';
+    if (v) col += '<text x="'+(x+10)+'" y="'+(134-h)+'" text-anchor="middle" font-size="10" fill="currentColor">'+v+'</text>';
+    col += '<text x="'+(x+10)+'" y="160" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">'+ini[Number(meses[i].slice(5))-1]+'</text>'; });
+  $('colMes').innerHTML = col;
+}
+
+// ---------- Personal ----------
+$('buscar').oninput = pintarPersonal;
+function pintarPersonal(){
+  var q = $('buscar').value.trim().toLowerCase();
+  var l = S.personal.filter(function(p){ return !q || (p.nombre+' '+p.dui+' '+p.cargo+' '+p.area).toLowerCase().indexOf(q) >= 0; });
+  $('listaPersonal').innerHTML = l.length ? l.map(function(p){
+    return '<div class="persona'+(S.sel===p.id?' activa':'')+'" data-id="'+esc(p.id)+'"><span class="contador">'+p.documentos+'</span><b>'+esc(p.nombre)+'</b><small>'+esc([p.cargo,p.area].filter(Boolean).join(' · ') || 'Sin cargo')+(p.activo?'':' · inactivo')+'</small></div>';
+  }).join('') : '<div class="vacio">'+(S.personal.length ? 'Sin resultados' : 'Agregue a la primera persona con «+ Persona».')+'</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('.persona'), function(el){ el.onclick = function(){ verPersona(el.getAttribute('data-id')); }; });
+}
+
+function verPersona(id){
+  S.sel = id; pintarPersonal(); carga(true, 'Cargando documentos…');
+  return llamar('documentos', { personaId: id }).then(function(d){ S.docs = d; pintarDetalle(); })
+    .catch(function(e){ alerta(e.message); }).finally(function(){ carga(false); });
+}
+
+function estadoDoc(d){
+  if (!d.vence) return '';
+  var hoy = new Date().toISOString().slice(0,10), en60 = new Date(Date.now()+60*864e5).toISOString().slice(0,10);
+  if (d.vence < hoy) return '<span class="estado est-mal">Vencido '+fechaLarga(d.vence)+'</span>';
+  if (d.vence <= en60) return '<span class="estado est-alerta">Vence '+fechaLarga(d.vence)+'</span>';
+  return '<span class="estado est-ok">Vigente hasta '+fechaLarga(d.vence)+'</span>';
+}
+
+function pintarDetalle(){
+  var p = S.personal.filter(function(x){ return x.id === S.sel; })[0];
+  if (!p) { $('detalle').innerHTML = '<div class="vacio">Elija una persona para ver sus documentos.</div>'; return; }
+  var html = '<div class="fila entre"><div><div class="etq">Expediente</div><h2 style="margin:4px 0 2px">'+esc(p.nombre)+'</h2><div class="tenue">'+esc([p.dui ? 'DUI '+p.dui : '', p.cargo, p.area].filter(Boolean).join(' · '))+'</div></div>'
+    + '<button class="btn btn-sec btn-mini" id="btnEditar">Editar datos</button></div>';
+  html += '<div class="caja"><b>Adjuntar documento</b><div class="form" style="margin-top:10px">'
+    + '<label class="ancho"><span class="etq">Archivo (PDF, imagen o Word, máx. 15 MB)</span><input type="file" id="fArchivo" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"></label>'
+    + '<label><span class="etq">Categoría</span><select id="fCat">'+S.categorias.map(function(c){ return '<option>'+esc(c)+'</option>'; }).join('')+'</select></label>'
+    + '<label><span class="etq">Título</span><input id="fTit" placeholder="Ej.: Licenciatura en Estadística"></label>'
+    + '<label><span class="etq">Fecha del documento</span><input type="date" id="fFecha"></label>'
+    + '<label><span class="etq">Vence (opcional)</span><input type="date" id="fVence"></label>'
+    + '<label class="ancho" style="grid-column:span 2"><span class="etq">Notas (opcional)</span><input id="fNotas" placeholder="Institución, número de registro…"></label>'
+    + '</div><div style="text-align:right;margin-top:10px"><button class="btn btn-ok" id="btnSubir">Guardar documento</button></div></div>';
+  var porCat = {}; S.docs.forEach(function(d){ (porCat[d.categoria] = porCat[d.categoria] || []).push(d); });
+  if (!S.docs.length) html += '<div class="vacio">Todavía no hay documentos en este expediente.</div>';
+  S.categorias.forEach(function(c){
+    var l = porCat[c]; if (!l) return;
+    html += '<div class="cat"><div class="cat-tit"><span class="punto" style="background:'+colorCat(c)+'"></span>'+esc(c)+' <span class="tenue">('+l.length+')</span></div>';
+    l.forEach(function(d){
+      html += '<div class="doc"><div><b>'+esc(d.titulo)+'</b><div class="meta">'+esc([d.fecha ? fechaLarga(d.fecha) : '', d.nombre, tam(d.tamano), d.notas].filter(Boolean).join(' · '))+'</div>'+estadoDoc(d)+'</div>'
+        + '<div class="fila"><button class="btn btn-sec btn-mini" data-ver="'+esc(d.id)+'">Ver</button><button class="btn btn-sec btn-mini" data-bajar="'+esc(d.id)+'">Descargar</button><button class="btn btn-sec btn-mini btn-peligro" data-borrar="'+esc(d.id)+'">Eliminar</button></div></div>';
+    });
+    html += '</div>';
+  });
+  $('detalle').innerHTML = html;
+  $('btnEditar').onclick = function(){ formPersona(p); };
+  $('btnSubir').onclick = subir;
+  $('fArchivo').onchange = function(){ var f = this.files[0]; if (f && !$('fTit').value) $('fTit').value = f.name.replace(/\.[^.]+$/, ''); };
+  document.querySelectorAll('[data-ver]').forEach(function(b){ b.onclick = function(){ abrir(b.getAttribute('data-ver'), false); }; });
+  document.querySelectorAll('[data-bajar]').forEach(function(b){ b.onclick = function(){ abrir(b.getAttribute('data-bajar'), true); }; });
+  document.querySelectorAll('[data-borrar]').forEach(function(b){ b.onclick = function(){ borrar(b.getAttribute('data-borrar')); }; });
+}
+
+function subir(){
+  var f = $('fArchivo').files[0];
+  if (!f) return alerta('Elija un archivo.');
+  if (f.size > S.maxBytes) return alerta('El archivo pasa de 15 MB.');
+  var lector = new FileReader();
+  lector.onload = function(){
+    var b64 = String(lector.result).split(',')[1] || '';
+    carga(true, 'Guardando en Drive…');
+    llamar('subir', { ficha: { personaId: S.sel, categoria: $('fCat').value, titulo: $('fTit').value, fecha: $('fFecha').value, vence: $('fVence').value, notas: $('fNotas').value, nombre: f.name, mime: f.type }, datos: b64 })
+      .then(function(){ return recargar(); }).catch(function(e){ alerta(e.message); }).finally(function(){ carga(false); });
+  };
+  lector.readAsDataURL(f);
+}
+
+function abrir(id, descargar){
+  var tab = descargar ? null : window.open('', '_blank');
+  carga(true, 'Abriendo…');
+  var partes = [];
+  function pedir(inicio){
+    return llamar('archivoParte', { documentoId: id, inicio: inicio }).then(function(r){
+      partes.push(r.datos);
+      if (inicio + r.datos.length < r.total) return pedir(inicio + r.datos.length);
+      var bin = atob(partes.join('')), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([u8], { type: r.mime }));
+      if (tab) tab.location.href = url; else { var a = document.createElement('a'); a.href = url; a.download = r.nombre; document.body.appendChild(a); a.click(); a.remove(); }
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    });
+  }
+  pedir(0).catch(function(e){ if (tab) tab.close(); alerta(e.message); }).finally(function(){ carga(false); });
+}
+
+function borrar(id){
+  var d = S.docs.filter(function(x){ return x.id === id; })[0];
+  if (!d || !confirm('¿Eliminar «'+d.titulo+'»? El archivo queda 30 días en la papelera de Drive.')) return;
+  carga(true, 'Eliminando…');
+  llamar('borrarDocumento', { documentoId: id }).then(function(){ return recargar(); }).catch(function(e){ alerta(e.message); }).finally(function(){ carga(false); });
+}
+
+$('btnNueva').onclick = function(){ formPersona(null); };
+function formPersona(p){
+  var nuevo = !p; p = p || { nombre:'', dui:'', cargo:'', area:'ESDOMED', activo:true };
+  $('detalle').innerHTML = '<div class="etq">'+(nuevo?'Nuevo expediente':'Editar datos')+'</div><h2>'+(nuevo?'Agregar persona':esc(p.nombre))+'</h2>'
+    + '<div class="form"><label class="ancho"><span class="etq">Nombre completo</span><input id="pNom" value="'+esc(p.nombre)+'"></label>'
+    + '<label><span class="etq">DUI</span><input id="pDui" placeholder="00000000-0" value="'+esc(p.dui)+'"></label>'
+    + '<label><span class="etq">Cargo</span><input id="pCar" placeholder="Ej.: Técnico de archivo" value="'+esc(p.cargo)+'"></label>'
+    + '<label><span class="etq">Área</span><input id="pArea" placeholder="Ej.: Emergencia" value="'+esc(p.area)+'"></label>'
+    + (nuevo ? '' : '<label><span class="etq">Estado</span><select id="pAct"><option value="1"'+(p.activo?' selected':'')+'>Activo</option><option value="0"'+(p.activo?'':' selected')+'>Inactivo</option></select></label>')
+    + '</div><div class="fila" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-sec" id="pCancelar">Cancelar</button><button class="btn btn-ok" id="pGuardar">Guardar</button></div>';
+  $('pCancelar').onclick = pintarDetalle;
+  $('pGuardar').onclick = function(){
+    var datos = { id: p.id, nombre: $('pNom').value, dui: $('pDui').value, cargo: $('pCar').value, area: $('pArea').value };
+    if (!nuevo) datos.activo = $('pAct').value === '1';
+    carga(true, 'Guardando…');
+    llamar(nuevo ? 'crearPersona' : 'editarPersona', { persona: datos })
+      .then(function(r){ S.sel = r.id; return recargar(); }).catch(function(e){ alerta(e.message); }).finally(function(){ carga(false); });
+  };
+}
+
+function alerta(m){ var el = document.createElement('div'); el.className = 'aviso mal carga'; el.style.bottom = '70px'; el.textContent = m; document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 5000); }
+</script>
+</body>
+</html>

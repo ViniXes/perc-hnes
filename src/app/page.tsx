@@ -17,6 +17,7 @@ import {
 } from "@/lib/memos-internos";
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
+import { ArchivoPersonal } from "@/components/archivo-personal";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
 const ManualesUso = dynamic(() => import("@/components/manuales-uso"), { ssr: false });
@@ -281,7 +282,7 @@ function grupoMenuLateral(id: string): string {
   if (["panel-monitor-general", "panel-tendencias", "panel-monitor-horas", "panel-hospitales"].includes(id)) {
     return "Monitoreo";
   }
-  if (["panel-docs", "panel-poa", "panel-memos", "panel-memos-bandeja"].includes(id)) return "Documentos";
+  if (["panel-docs", "panel-poa", "panel-poa-grupo", "panel-memos", "panel-memos-bandeja"].includes(id)) return "Documentos";
   if (
     [
       "panel-config",
@@ -20186,16 +20187,43 @@ export default function Home() {
         detail: "Control de entregas a Calidad",
         badge: "DO",
       },
-      ...(canViewPoa
+      // POA: los admins ven un submenu con el Archivo digital del personal
+      // (documentos en Google Drive via Apps Script, no en Firestore).
+      ...(canViewPoa && isAdmin
         ? [
             {
-              id: "panel-poa",
+              id: "panel-poa-grupo",
               label: "POA",
-              detail: "Plan Anual Operativo por año",
+              detail: "Plan Anual Operativo y archivo digital",
               badge: "PO",
+              children: [
+                {
+                  id: "panel-poa",
+                  label: "Plan Anual Operativo",
+                  detail: "Plan Anual Operativo por año",
+                  badge: "PO",
+                  icon: "consolidado",
+                },
+                {
+                  id: "panel-archivo-personal",
+                  label: "Archivo digital del personal",
+                  detail: "Diplomas y documentos del personal de ESDOMED (Google Drive)",
+                  badge: "AD",
+                  icon: "memo",
+                },
+              ],
             },
           ]
-        : []),
+        : canViewPoa
+          ? [
+              {
+                id: "panel-poa",
+                label: "POA",
+                detail: "Plan Anual Operativo por año",
+                badge: "PO",
+              },
+            ]
+          : []),
       // Bandeja de la Dra. Katherinne Gil (SIS): solo los memos que la nombran.
       ...(bandejaMemos === "sis" && !isAdmin
         ? [
@@ -21428,7 +21456,9 @@ export default function Home() {
                                       ? "Bandeja de memos"
                                       : mobileView === "panel-desvinculados"
                                         ? "Personal desvinculado"
-                                        : ""}
+                                        : mobileView === "panel-archivo-personal"
+                                          ? "Archivo digital del personal"
+                                          : ""}
               </span>
             </div>
 
@@ -25991,6 +26021,12 @@ export default function Home() {
                 puedeEnviar={esAdminEsdomed || esRrhhDesvinculados}
                 blockedDates={currentBlockedDates}
               />
+            </div>
+          ) : null}
+          {isAdmin &&
+          (activeSidebarSection === "panel-archivo-personal" || mobileView === "panel-archivo-personal") ? (
+            <div data-view="panel-archivo-personal">
+              <ArchivoPersonal isLight={isLightPanelTheme} />
             </div>
           ) : null}
           {isAdmin &&
