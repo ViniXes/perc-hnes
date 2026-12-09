@@ -47,14 +47,45 @@ export async function POST(req: NextRequest) {
   }
 
   let uid = "";
+  let email = "";
   try {
-    uid = (await adminAuth.verifyIdToken(idToken)).uid;
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    uid = decoded.uid;
+    email = decoded.email || "";
   } catch {
     return NextResponse.json({ ok: false, error: "Sesión inválida. Vuelva a entrar." }, { status: 401 });
   }
   const perfil = await adminDb.collection("serviceUsers").doc(uid).get();
   if (!perfil.exists || perfil.data()?.role !== "admin") {
     return NextResponse.json({ ok: false, error: "Solo administradores." }, { status: 403 });
+  }
+
+  // Guardar celdas del plan de trabajo (solo admins, igual que la lectura).
+  if (body.accion === "guardarPlan") {
+    const p = perfil.data() ?? {};
+    const usuario =
+      [p.displayName, p.name, p.nombre, p.username, email, uid].find((v) => typeof v === "string" && v.trim()) || uid;
+    const cambios = Array.isArray(body.cambios) ? body.cambios : [];
+    const observaciones = Array.isArray(body.observaciones) ? body.observaciones : [];
+    try {
+      const r = await fetch(`${base}/api/integraciones/administrativo/plan`, {
+        method: "POST",
+        headers: { "x-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({ mes, area, usuario, cambios, observaciones }),
+        cache: "no-store",
+      });
+      const j = (await r.json().catch(() => null)) as Record<string, unknown> | null;
+      if (r.status === 409) {
+        return NextResponse.json({ ok: false, conflicto: true, error: j?.error, choques: j?.choques ?? [] }, { status: 409 });
+      }
+      if (!r.ok || !j?.ok) {
+        const motivo = r.status === 404 && !j?.error ? "ESDOMED services aún no tiene la API de edición desplegada" : (j?.error as string) || `HTTP ${r.status}`;
+        return NextResponse.json({ ok: false, error: motivo }, { status: r.status === 404 || r.status === 400 ? r.status : 502 });
+      }
+      return NextResponse.json({ ok: true, actualizadoEn: j.actualizadoEn });
+    } catch {
+      return NextResponse.json({ ok: false, error: "No se pudo conectar con ESDOMED services." }, { status: 502 });
+    }
   }
 
   const url = new URL(`${base}/api/integraciones/administrativo`);

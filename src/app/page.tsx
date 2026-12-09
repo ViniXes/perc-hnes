@@ -19,6 +19,7 @@ import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
 import { ArchivoPersonal } from "@/components/archivo-personal";
 import { ServicesAdministrativo } from "@/components/services-administrativo";
+import { PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, ServicesEmbebido } from "@/components/services-embebido";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
 const ManualesUso = dynamic(() => import("@/components/manuales-uso"), { ssr: false });
@@ -280,10 +281,11 @@ import {
 // Grupo de cada opcion del menu lateral (rotulos solo en escritorio).
 function grupoMenuLateral(id: string): string {
   if (id === "panel-overview") return "";
+  if (id === "panel-services-administrativo" || id.startsWith("panel-svc-")) return "ESDOMED Services";
   if (["panel-monitor-general", "panel-tendencias", "panel-monitor-horas", "panel-hospitales"].includes(id)) {
     return "Monitoreo";
   }
-  if (["panel-docs", "panel-poa", "panel-poa-grupo", "panel-services-administrativo", "panel-memos", "panel-memos-bandeja"].includes(id)) return "Documentos";
+  if (["panel-docs", "panel-poa", "panel-poa-grupo", "panel-memos", "panel-memos-bandeja"].includes(id)) return "Documentos";
   if (
     [
       "panel-config",
@@ -20075,6 +20077,32 @@ export default function Home() {
         detail: isAdmin ? "Resumen general" : "Estado del periodo",
         badge: "IN",
       },
+      // ESDOMED services (sistema hermano): planes de trabajo y lo administrativo,
+      // via /api/services/administrativo. Solo admins. Menu principal propio,
+      // justo despues de Inicio (pedido del usuario, 2026-12-09).
+      ...(isAdmin
+        ? [
+            {
+              id: "panel-services-administrativo",
+              label: "Plan de trabajo y resumen",
+              detail: "Editar el plan del mes, trámites, vacaciones y marcación",
+              badge: "PT",
+            },
+            ...(["Administración", "Mi área"] as const).map((seccion) => ({
+              id: seccion === "Administración" ? "panel-svc-grupo-admin" : "panel-svc-grupo-mi-area",
+              label: seccion,
+              detail: `ESDOMED Services · ${seccion}`,
+              badge: seccion === "Administración" ? "AD" : "MA",
+              children: PANTALLAS_SERVICES.filter((p) => p.seccion === seccion).map((p) => ({
+                id: p.id,
+                label: p.label,
+                detail: p.detail,
+                badge: "ES",
+                icon: seccion === "Administración" ? "consolidado" : "memo",
+              })),
+            })),
+          ]
+        : []),
       // Monitoreo General: PERC + SEPS + Horas en una sola pantalla. Lo ven los
       // administradores y tambien Direccion y Subdireccion Medica, que monitorean
       // todo el hospital sin capturar nada.
@@ -20225,18 +20253,6 @@ export default function Home() {
               },
             ]
           : []),
-      // ESDOMED services (sistema hermano): planes de trabajo y lo administrativo,
-      // solo lectura via /api/services/administrativo. Solo admins.
-      ...(isAdmin
-        ? [
-            {
-              id: "panel-services-administrativo",
-              label: "ESDOMED services",
-              detail: "Planes de trabajo, trámites, vacaciones y marcación",
-              badge: "ES",
-            },
-          ]
-        : []),
       // Bandeja de la Dra. Katherinne Gil (SIS): solo los memos que la nombran.
       ...(bandejaMemos === "sis" && !isAdmin
         ? [
@@ -21472,8 +21488,8 @@ export default function Home() {
                                         : mobileView === "panel-archivo-personal"
                                           ? "Archivo digital del personal"
                                           : mobileView === "panel-services-administrativo"
-                                            ? "ESDOMED services"
-                                            : ""}
+                                            ? "ESDOMED Services"
+                                            : PANTALLA_SERVICES_POR_ID.get(mobileView)?.label ?? ""}
               </span>
             </div>
 
@@ -26050,6 +26066,14 @@ export default function Home() {
               <ServicesAdministrativo isLight={isLightPanelTheme} />
             </div>
           ) : null}
+          {(() => {
+            const pantallaSvc = PANTALLA_SERVICES_POR_ID.get(activeSidebarSection) ?? PANTALLA_SERVICES_POR_ID.get(mobileView);
+            return isAdmin && pantallaSvc ? (
+              <div data-view={pantallaSvc.id}>
+                <ServicesEmbebido pantalla={pantallaSvc} isLight={isLightPanelTheme} />
+              </div>
+            ) : null;
+          })()}
           {isAdmin &&
           (activeSidebarSection === "panel-memos-planificacion-docs" ||
             mobileView === "panel-memos-planificacion-docs") ? (

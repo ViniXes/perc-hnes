@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-09 — Claude (ESDOMED Services: menú principal, plan editable y pantallas embebidas)
+- Cambio: «ESDOMED Services» es ahora menú principal propio (debajo de Inicio, solo admins) con: «Plan de trabajo y resumen» (nativo, ahora con edición de celdas) y los submenús «Administración» y «Mi área», que muestran las 14 pantallas de Services (Usuarios, Gestión de trámites, Personal, Mis marcaciones, etc.) editables dentro de un iframe.
+- Archivos: src/components/services-embebido.tsx (lista de pantallas y rutas), src/components/services-administrativo.tsx (modo edición), src/app/api/services/administrativo/route.ts (accion guardarPlan), src/app/page.tsx (menú, panel, título móvil, grupoMenuLateral).
+- Notas: Services (commit 8ea292c) agrega POST /api/integraciones/administrativo/plan (control de concurrencia por celda), oculta su Sidebar cuando va en iframe y solo deja embeberse desde perc-hnes.vercel.app (CSP frame-ancestors). Si PULSO cambia de dominio, actualizar ese CSP en esdomed-services/next.config.ts. Las pantallas embebidas usan la sesión de Services (login propio dentro del iframe).
+
 ### 2026-12-09 — Claude (ESDOMED services: planes de trabajo y administrativo)
 - Cambio: nuevo menú «ESDOMED services» (solo admins, grupo Documentos) de solo lectura: plan de trabajo del mes (ESDOMED u otras áreas, con fila de cobertura 24 h de emergencia), trámites de personal, vacaciones programadas e inconsistencias de marcación, traídos en vivo de ESDOMED services.
 - Archivos: src/components/services-administrativo.tsx, src/app/api/services/administrativo/route.ts, src/app/page.tsx (import, menú, título móvil, panel, grupoMenuLateral).

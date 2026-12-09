@@ -7,7 +7,9 @@
  * plan de trabajo del mes (ESDOMED u otras áreas), trámites de personal,
  * vacaciones programadas e inconsistencias de marcación. Los datos se piden a
  * /api/services/administrativo, que verifica que quien llama sea admin y agrega
- * la llave de integración en el servidor. Para editar, se usa ESDOMED services.
+ * la llave de integración en el servidor. Las celdas del plan se pueden editar
+ * (accion "guardarPlan"): cada cambio viaja con lo que había, y si otra persona
+ * cambió la celda, Services no guarda nada y avisa.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -69,6 +71,28 @@ type Datos = {
 };
 
 type Pestana = "plan" | "tramites" | "vacaciones" | "marcacion";
+type CambioCelda = { codigoMarcacion: string; nombre: string; dia: number; antes: string; despues: string };
+const claveFila = (f: { codigoMarcacion: string; nombre: string }) => f.codigoMarcacion || `n:${f.nombre}`;
+
+async function guardarPlan(
+  mes: string,
+  area: string,
+  cambios: CambioCelda[],
+): Promise<{ ok: boolean; error?: string; choques?: { nombre: string; dia: number | null; ahora: string }[] }> {
+  const idToken = await auth.currentUser?.getIdToken();
+  if (!idToken) return { ok: false, error: "Sesión vencida. Vuelva a entrar." };
+  const r = await fetch("/api/services/administrativo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken, accion: "guardarPlan", mes, area, cambios }),
+  });
+  const j = (await r.json().catch(() => ({}))) as {
+    ok?: boolean;
+    error?: string;
+    choques?: { nombre: string; dia: number | null; ahora: string }[];
+  };
+  return { ok: Boolean(j.ok), error: j.error, choques: j.choques };
+}
 
 const GRUPOS = [
   "Administrativo",
@@ -134,10 +158,18 @@ export function ServicesAdministrativo({ isLight }: { isLight: boolean }) {
   const [grupo, setGrupo] = useState("");
   const [buscar, setBuscar] = useState("");
   const [estadoTram, setEstadoTram] = useState("");
+  const [editando, setEditando] = useState(false);
+  const [pendientes, setPendientes] = useState<Record<string, CambioCelda>>({});
+  const [celdaSel, setCeldaSel] = useState<{ fila: Fila; dia: number } | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const nPendientes = Object.keys(pendientes).length;
 
   const cargar = useCallback(async () => {
     setCargando(true);
     setError("");
+    setPendientes({});
+    setCeldaSel(null);
     try {
       setDatos(await pedir(mes, area));
     } catch (e) {
@@ -178,6 +210,10 @@ export function ServicesAdministrativo({ isLight }: { isLight: boolean }) {
   // ── Catálogo de horarios ──
   const mapaHorarios = useMemo(() => new Map((datos?.horarios ?? []).map((h) => [h.codigo, h])), [datos]);
   const mapaMarcas = useMemo(() => new Map((datos?.marcas ?? []).map((m) => [m.codigo, m])), [datos]);
+  const valorCelda = useCallback(
+    (f: Fila, dia: number) => pendientes[`${claveFila(f)}|${dia}`]?.despues ?? f.asignaciones[dia - 1] ?? "",
+    [pendientes],
+  );
 
   const colorCelda = useCallback(
     (c: string): string => {
@@ -233,17 +269,58 @@ export function ServicesAdministrativo({ isLight }: { isLight: boolean }) {
     const equipo = plan.filas.filter((f) => GRUPOS_EMERGENCIA.has(f.grupo ?? ""));
     if (!equipo.length) return null;
     return diasInfo.map(({ dia }) => {
-      const codigos = equipo.map((f) => mapaHorarios.get((f.asignaciones[dia - 1] ?? "").trim().toUpperCase())).filter(Boolean) as Horario[];
+      const codigos = equipo.map((f) => mapaHorarios.get(valorCelda(f, dia).trim().toUpperCase())).filter(Boolean) as Horario[];
       const personas = codigos.length;
       const completo = codigos.some((h) => h.horas >= 24);
       const noche = codigos.some((h) => h.entrada === "3:00 pm" && h.salida === "7:00 am");
       const dia7 = codigos.some((h) => h.entrada === "7:00 am" && h.horas >= 8 && h.horas < 24);
       return { dia, personas, cubierto: completo || (noche && dia7) };
     });
-  }, [datos, diasInfo, mapaHorarios, esEsdomed]);
+  }, [datos, diasInfo, mapaHorarios, esEsdomed, valorCelda]);
 
   const totalHoras = useMemo(() => (datos?.plan?.filas ?? []).reduce((s, f) => s + f.totalHoras, 0), [datos]);
+
   const diasSinCobertura = cobertura?.filter((c) => !c.cubierto).length ?? 0;
+
+  // ── Edición ──
+  const poner = useCallback((f: Fila, dia: number, despues: string) => {
+    const k = `${claveFila(f)}|${dia}`;
+    const antes = (f.asignaciones[dia - 1] ?? "").trim().toUpperCase();
+    const nuevo = despues.trim().toUpperCase();
+    setPendientes((p) => {
+      const sig = { ...p };
+      if (nuevo === antes) delete sig[k];
+      else sig[k] = { codigoMarcacion: f.codigoMarcacion, nombre: f.nombre, dia, antes, despues: nuevo };
+      return sig;
+    });
+  }, []);
+  const horasFila = useCallback(
+    (f: Fila) => f.asignaciones.reduce((acc, _c, i) => acc + (mapaHorarios.get(valorCelda(f, i + 1).trim().toUpperCase())?.horas ?? 0), 0),
+    [mapaHorarios, valorCelda],
+  );
+  const guardar = async () => {
+    if (!nPendientes) return;
+    setGuardando(true);
+    setError("");
+    setAviso("");
+    const r = await guardarPlan(mes, area, Object.values(pendientes));
+    setGuardando(false);
+    if (r.ok) {
+      setAviso(`Se guardaron ${nPendientes} ${nPendientes === 1 ? "cambio" : "cambios"} en ESDOMED services.`);
+      setEditando(false);
+      await cargar();
+      return;
+    }
+    if (r.choques?.length) {
+      setError(
+        `${r.error || "Otra persona cambió el plan"}. No se guardó nada. Celdas en conflicto: ` +
+          r.choques.map((c) => `${c.nombre}${c.dia ? ` día ${c.dia}` : ""} (ahora: ${c.ahora})`).join("; ") +
+          '. Pulse "Actualizar" para ver la versión actual (sus cambios se perderán).',
+      );
+      return;
+    }
+    setError(r.error || "No se pudo guardar.");
+  };
 
   const tramites = useMemo(
     () => (datos?.tramites ?? []).filter((t) => !estadoTram || t.estado === estadoTram),
@@ -313,6 +390,9 @@ export function ServicesAdministrativo({ isLight }: { isLight: boolean }) {
         {error ? (
           <p className="mt-4 rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-500">{error}</p>
         ) : null}
+        {aviso && !error ? (
+          <p className="mt-4 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-500">{aviso}</p>
+        ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
           {pestanas.map((p) => (
             <button
@@ -367,7 +447,59 @@ export function ServicesAdministrativo({ isLight }: { isLight: boolean }) {
                   ))}
                 </select>
                 <input className={input} placeholder="Buscar nombre o código" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+                {!editando ? (
+                  <button type="button" className={btnSec} onClick={() => { setEditando(true); setAviso(""); }}>
+                    Editar plan
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className={btnSec}
+                      disabled={guardando}
+                      onClick={() => {
+                        setPendientes({});
+                        setCeldaSel(null);
+                        setEditando(false);
+                      }}
+                    >
+                      {nPendientes ? "Descartar cambios" : "Salir de edición"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!nPendientes || guardando}
+                      onClick={() => void guardar()}
+                      className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+                    >
+                      {guardando ? "Guardando…" : `Guardar cambios${nPendientes ? ` (${nPendientes})` : ""}`}
+                    </button>
+                  </>
+                )}
               </div>
+              {editando ? (
+                <p className={`mb-3 rounded-xl px-3 py-2 text-xs ${isLight ? "bg-sky-50 text-sky-800" : "bg-sky-500/10 text-sky-200"}`}>
+                  Modo edición: toque una celda para cambiar el turno. Los cambios quedan resaltados hasta que pulse «Guardar cambios».
+                  Crear el mes, cambiar grupos o metas se sigue haciendo en ESDOMED services.
+                </p>
+              ) : null}
+              {editando && celdaSel ? (
+                <SelectorCelda
+                  fila={celdaSel.fila}
+                  dia={celdaSel.dia}
+                  mes={datos.mes}
+                  actual={valorCelda(celdaSel.fila, celdaSel.dia)}
+                  original={celdaSel.fila.asignaciones[celdaSel.dia - 1] ?? ""}
+                  horarios={datos.horarios}
+                  marcas={datos.marcas}
+                  isLight={isLight}
+                  onElegir={(v) => {
+                    poner(celdaSel.fila, celdaSel.dia, v);
+                    const sig = celdaSel.dia < datos.diasMes ? celdaSel.dia + 1 : celdaSel.dia;
+                    setCeldaSel({ fila: celdaSel.fila, dia: sig });
+                  }}
+                  onCerrar={() => setCeldaSel(null)}
+                />
+              ) : null}
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-[11px]">
                   <thead>
@@ -397,6 +529,11 @@ export function ServicesAdministrativo({ isLight }: { isLight: boolean }) {
                           sub={sub}
                           isLight={isLight}
                           colorCelda={colorCelda}
+                          valor={(dia) => valorCelda(f, dia)}
+                          cambiada={(dia) => Boolean(pendientes[`${claveFila(f)}|${dia}`])}
+                          horas={horasFila(f)}
+                          seleccionado={celdaSel && claveFila(celdaSel.fila) === claveFila(f) ? celdaSel.dia : null}
+                          onCelda={editando ? (dia) => setCeldaSel({ fila: f, dia }) : undefined}
                           titulo={(c) => {
                             const v = c.trim().toUpperCase();
                             const h = mapaHorarios.get(v);
@@ -580,6 +717,11 @@ function FilaPlan({
   isLight,
   colorCelda,
   titulo,
+  valor,
+  cambiada,
+  horas,
+  seleccionado,
+  onCelda,
 }: {
   f: Fila;
   nuevoGrupo: boolean;
@@ -589,6 +731,11 @@ function FilaPlan({
   isLight: boolean;
   colorCelda: (c: string) => string;
   titulo: (c: string) => string;
+  valor: (dia: number) => string;
+  cambiada: (dia: number) => boolean;
+  horas: number;
+  seleccionado: number | null;
+  onCelda?: (dia: number) => void;
 }) {
   const fondo = isLight ? "bg-white" : "bg-[#202c41]";
   return (
@@ -608,13 +755,132 @@ function FilaPlan({
             {f.puesto ? ` · ${f.puesto}` : ""}
           </div>
         </td>
-        {f.asignaciones.map((c, i) => (
-          <td key={i} title={titulo(c)} className={`border-b ${borde} px-0.5 py-1 text-center ${colorCelda(c)}`}>
-            {c.trim() || "·"}
-          </td>
-        ))}
-        <td className={`border-b ${borde} px-2 py-1 text-right font-semibold`}>{f.totalHoras}</td>
+        {f.asignaciones.map((_orig, i) => {
+          const c = valor(i + 1);
+          const marcada = cambiada(i + 1);
+          return (
+            <td
+              key={i}
+              title={titulo(c)}
+              onClick={onCelda ? () => onCelda(i + 1) : undefined}
+              className={`border-b ${borde} px-0.5 py-1 text-center ${colorCelda(c)} ${onCelda ? "cursor-pointer hover:ring-2 hover:ring-inset hover:ring-sky-400" : ""} ${
+                marcada ? "outline outline-2 -outline-offset-2 outline-emerald-500" : ""
+              } ${seleccionado === i + 1 ? "ring-2 ring-inset ring-sky-500" : ""}`}
+            >
+              {c.trim() || "·"}
+            </td>
+          );
+        })}
+        <td className={`border-b ${borde} px-2 py-1 text-right font-semibold`}>{horas}</td>
       </tr>
     </>
+  );
+}
+
+function SelectorCelda({
+  fila,
+  dia,
+  mes,
+  actual,
+  original,
+  horarios,
+  marcas,
+  isLight,
+  onElegir,
+  onCerrar,
+}: {
+  fila: Fila;
+  dia: number;
+  mes: string;
+  actual: string;
+  original: string;
+  horarios: Horario[];
+  marcas: Marca[];
+  isLight: boolean;
+  onElegir: (v: string) => void;
+  onCerrar: () => void;
+}) {
+  const [filtro, setFiltro] = useState("");
+  const tipos = useMemo(() => {
+    const q = filtro.trim().toUpperCase();
+    const m = new Map<string, Horario[]>();
+    horarios
+      .filter((h) => !q || h.codigo.includes(q) || `${h.entrada} ${h.salida}`.toUpperCase().includes(q))
+      .forEach((h) => m.set(h.tipo, [...(m.get(h.tipo) ?? []), h]));
+    return [...m.entries()];
+  }, [horarios, filtro]);
+  const [a, mm] = mes.split("-").map(Number);
+  const fecha = new Date(a, mm - 1, dia).toLocaleDateString("es-SV", { weekday: "long", day: "numeric", month: "long" });
+  const chip = (activo: boolean) =>
+    `rounded-lg px-2 py-1 text-xs font-semibold transition ${
+      activo
+        ? "bg-sky-600 text-white"
+        : isLight
+          ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+          : "border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.1]"
+    }`;
+  const act = actual.trim().toUpperCase();
+  return (
+    <div className={`mb-3 rounded-2xl border p-3 ${isLight ? "border-sky-200 bg-sky-50/60" : "border-sky-400/30 bg-sky-500/[0.06]"}`}>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <p className="mr-auto text-sm">
+          <span className="font-semibold">{fila.nombre}</span> · {fecha}
+          {original.trim().toUpperCase() !== act ? (
+            <span className="ml-2 text-xs text-emerald-600">antes: {original.trim() || "descanso"}</span>
+          ) : null}
+        </p>
+        <input
+          autoFocus
+          className={`w-40 rounded-lg px-2 py-1 text-xs outline-none ${isLight ? "border border-slate-200 bg-white" : "border border-white/10 bg-white/[0.04] text-white"}`}
+          placeholder="Buscar código u hora"
+          value={filtro}
+          onChange={(e) => setFiltro(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onCerrar();
+            if (e.key === "Enter") {
+              const exacto = horarios.find((h) => h.codigo === filtro.trim().toUpperCase()) ?? marcas.find((x) => x.codigo === filtro.trim().toUpperCase());
+              if (exacto) {
+                onElegir(exacto.codigo);
+                setFiltro("");
+              }
+            }
+          }}
+        />
+        <button type="button" className={chip(false)} onClick={onCerrar}>
+          Cerrar
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" className={chip(act === "")} onClick={() => onElegir("")}>
+          Descanso
+        </button>
+        {marcas.map((m) => (
+          <button key={m.codigo} type="button" title={m.descripcion} className={chip(act === m.codigo)} onClick={() => onElegir(m.codigo)}>
+            {m.codigo} · {m.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 max-h-56 space-y-2 overflow-y-auto pr-1">
+        {tipos.map(([tipo, lista]) => (
+          <div key={tipo}>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.12em] opacity-60">{tipo}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {lista.map((h) => (
+                <button
+                  key={h.codigo}
+                  type="button"
+                  title={`${h.entrada} – ${h.salida} (${h.horas} h)`}
+                  className={chip(act === h.codigo)}
+                  onClick={() => onElegir(h.codigo)}
+                >
+                  {h.codigo} <span className="font-normal opacity-70">{h.entrada}–{h.salida}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] opacity-70">Al elegir, pasa solo al día siguiente para seguir llenando.</p>
+    </div>
   );
 }
