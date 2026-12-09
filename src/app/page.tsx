@@ -18,7 +18,6 @@ import {
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
 import { ArchivoPersonal } from "@/components/archivo-personal";
-import { ServicesAdministrativo } from "@/components/services-administrativo";
 import { PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, ServicesEmbebido } from "@/components/services-embebido";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
@@ -281,7 +280,7 @@ import {
 // Grupo de cada opcion del menu lateral (rotulos solo en escritorio).
 function grupoMenuLateral(id: string): string {
   if (id === "panel-overview") return "";
-  if (id === "panel-services-administrativo" || id.startsWith("panel-svc-")) return "ESDOMED Services";
+  if (id.startsWith("panel-svc-")) return "ESDOMED Services";
   if (["panel-monitor-general", "panel-tendencias", "panel-monitor-horas", "panel-hospitales"].includes(id)) {
     return "Monitoreo";
   }
@@ -484,6 +483,9 @@ const ESDOMED_ADMIN_EMAILS = [
   "jhernandez@perc-hnes.app",
   "vhernandez@perc-hnes.app",
 ].map((e) => e.toLowerCase());
+
+// Admins que NO ven el menu «ESDOMED Services» (Flor Fuentes y Dr. Centeno).
+const SIN_ESDOMED_SERVICES = ["ffuentes", "rcenteno"];
 
 // Cuentas de supervisor fijas en codigo (mismo modelo que el admin). Su unica
 // potestad es habilitar/deshabilitar tableros de los modulos indicados. La cuenta
@@ -5024,6 +5026,9 @@ export default function Home() {
   const puedeVerHospitales = isMinsal || ((isAdmin || isDirector) && !hospitalesOculto);
   // Monitor de RRHH (aamaya): SOLO monitorea horas y descarga; no habilita tableros.
   const isHorasMonitor = normalizeKey(serviceProfile?.username || "") === normalizeKey("aamaya");
+  // Menu ESDOMED Services: todos los admins MENOS estas cuentas (pedido del usuario, 2026-12-09).
+  const veEsdomedServices =
+    isAdmin && !SIN_ESDOMED_SERVICES.includes(normalizeKey(serviceProfile?.username || user?.email?.split("@")[0] || ""));
   // Jefe de division que ADEMAS captura su propio servicio (p. ej. Enfermeria):
   // el admin le asigna una division a MONITOREAR y con eso ve el "Monitoreo general"
   // limitado a los servicios de esa division. Es solo lectura: no habilita tableros
@@ -20077,17 +20082,11 @@ export default function Home() {
         detail: isAdmin ? "Resumen general" : "Estado del periodo",
         badge: "IN",
       },
-      // ESDOMED services (sistema hermano): planes de trabajo y lo administrativo,
-      // via /api/services/administrativo. Solo admins. Menu principal propio,
-      // justo despues de Inicio (pedido del usuario, 2026-12-09).
-      ...(isAdmin
+      // ESDOMED Services (sistema hermano): Administracion y Mi area de services
+      // dentro de PULSO. Menu principal propio, justo despues de Inicio. Solo
+      // admins, menos Flor Fuentes y el Dr. Centeno (pedido del usuario, 2026-12-09).
+      ...(veEsdomedServices
         ? [
-            {
-              id: "panel-services-administrativo",
-              label: "Plan de trabajo y resumen",
-              detail: "Editar el plan del mes, trámites, vacaciones y marcación",
-              badge: "PT",
-            },
             ...(["Administración", "Mi área"] as const).map((seccion) => ({
               id: seccion === "Administración" ? "panel-svc-grupo-admin" : "panel-svc-grupo-mi-area",
               label: seccion,
@@ -21487,9 +21486,7 @@ export default function Home() {
                                         ? "Personal desvinculado"
                                         : mobileView === "panel-archivo-personal"
                                           ? "Archivo digital del personal"
-                                          : mobileView === "panel-services-administrativo"
-                                            ? "ESDOMED Services"
-                                            : PANTALLA_SERVICES_POR_ID.get(mobileView)?.label ?? ""}
+                                          : PANTALLA_SERVICES_POR_ID.get(mobileView)?.label ?? ""}
               </span>
             </div>
 
@@ -26060,15 +26057,9 @@ export default function Home() {
               <ArchivoPersonal isLight={isLightPanelTheme} />
             </div>
           ) : null}
-          {isAdmin &&
-          (activeSidebarSection === "panel-services-administrativo" || mobileView === "panel-services-administrativo") ? (
-            <div data-view="panel-services-administrativo">
-              <ServicesAdministrativo isLight={isLightPanelTheme} />
-            </div>
-          ) : null}
           {(() => {
             const pantallaSvc = PANTALLA_SERVICES_POR_ID.get(activeSidebarSection) ?? PANTALLA_SERVICES_POR_ID.get(mobileView);
-            return isAdmin && pantallaSvc ? (
+            return veEsdomedServices && pantallaSvc ? (
               <div data-view={pantallaSvc.id}>
                 <ServicesEmbebido pantalla={pantallaSvc} isLight={isLightPanelTheme} />
               </div>

@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-09 — Claude (ESDOMED Services: sin «Plan de trabajo y resumen», acceso restringido)
+- Cambio: se quitó la entrada nativa «Plan de trabajo y resumen» (el plan ya está en Mi área); se borraron src/components/services-administrativo.tsx y src/app/api/services/administrativo/route.ts. El menú «ESDOMED Services» lo ven solo los admins MENOS ffuentes y rcenteno (`SIN_ESDOMED_SERVICES` / `veEsdomedServices` en page.tsx).
+- Notas: las APIs /api/integraciones/administrativo(/plan) de Services quedan sin uso por ahora.
+
 ### 2026-12-09 — Claude (ESDOMED Services: menú principal, plan editable y pantallas embebidas)
 - Cambio: «ESDOMED Services» es ahora menú principal propio (debajo de Inicio, solo admins) con: «Plan de trabajo y resumen» (nativo, ahora con edición de celdas) y los submenús «Administración» y «Mi área», que muestran las 14 pantallas de Services (Usuarios, Gestión de trámites, Personal, Mis marcaciones, etc.) editables dentro de un iframe.
 - Archivos: src/components/services-embebido.tsx (lista de pantallas y rutas), src/components/services-administrativo.tsx (modo edición), src/app/api/services/administrativo/route.ts (accion guardarPlan), src/app/page.tsx (menú, panel, título móvil, grupoMenuLateral).
