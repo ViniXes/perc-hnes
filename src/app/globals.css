@@ -124,6 +124,21 @@ body {
   }
 }
 
+/* ESDOMED Services (iframe): en PC y movil, con una de sus pantallas abierta
+   solo se ve esa pantalla; los demas paneles de PULSO se ocultan. */
+[data-svc-activo] > [data-view]:not([data-svc-panel]),
+[data-svc-activo] > [data-home] {
+  display: none !important;
+}
+[data-svc-activo] > [data-svc-panel] {
+  display: block !important;
+}
+/* En PC el body va con zoom 0.92: se compensa para que el iframe llene la ventana. */
+@media (min-width: 1280px) {
+  .svc-iframe { height: calc(100dvh / 0.92 - 5.5rem); }
+}
+html.forzar-escritorio .svc-iframe { height: calc(100dvh / 0.92 - 5.5rem); }
+
 /* Con la vista de escritorio forzada no hace falta ninguna regla extra: al quedar
    excluida del bloque de arriba, ya no se oculta nada y cada elemento conserva lo
    que dice su propia clase. (Antes se forzaba display:block y eso hacia aparecer

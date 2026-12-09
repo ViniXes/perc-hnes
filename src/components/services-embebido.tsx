@@ -53,11 +53,12 @@ export function ServicesEmbebido({ pantalla, isLight }: { pantalla: PantallaServ
       : "border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]"
   }`;
   return (
-    <section ref={seccionRef} className="flex scroll-mt-4 flex-col gap-3">
+    <section ref={seccionRef} className="flex scroll-mt-2 flex-col gap-2">
       <div
         className={`flex flex-wrap items-center gap-2 rounded-2xl px-4 py-3 ${
           isLight ? "border border-slate-200 bg-white text-slate-900" : "border border-white/10 bg-[#202c41] text-slate-100"
         }`}
+        title="Se usa la sesión de ESDOMED services: si pide iniciar sesión, entre con su usuario de services. Los cambios se guardan directo en ESDOMED services."
       >
         <div className="mr-auto">
           <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${isLight ? "text-slate-500" : "text-slate-400"}`}>
@@ -72,17 +73,14 @@ export function ServicesEmbebido({ pantalla, isLight }: { pantalla: PantallaServ
           Abrir en pestaña nueva
         </a>
       </div>
+      {/* Casi toda la ventana: solo descuenta la barra de arriba (pedido del usuario, 2026-12-09). */}
       <iframe
         key={`${pantalla.id}-${clave}`}
         src={url}
         title={`ESDOMED Services · ${pantalla.label}`}
-        className={`h-[calc(100vh-11rem)] min-h-[560px] w-full rounded-2xl border ${isLight ? "border-slate-200 bg-white" : "border-white/10 bg-[#0e1626]"}`}
+        className={`svc-iframe h-[calc(100dvh-5.5rem)] min-h-[560px] w-full rounded-xl border ${isLight ? "border-slate-200 bg-white" : "border-white/10 bg-[#0e1626]"}`}
         allow="clipboard-write"
       />
-      <p className={`text-xs ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-        Se usa la sesión de ESDOMED services: si pide iniciar sesión, entre con su usuario de services. Los cambios se guardan
-        directo en ESDOMED services.
-      </p>
     </section>
   );
 }

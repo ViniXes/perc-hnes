@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-09 — Claude (ESDOMED Services: solo la pantalla de services, más alta)
+- Cambio: con una pantalla de ESDOMED Services abierta, #contenido lleva `data-svc-activo` y globals.css oculta los demás paneles ([data-view]/[data-home]) en PC y móvil; el iframe ocupa casi toda la ventana (`.svc-iframe`, compensa el zoom 0.92 de PC).
+- Archivos: src/app/page.tsx, src/app/globals.css, src/components/services-embebido.tsx.
+
 ### 2026-12-09 — Claude (ESDOMED Services: desplazar hasta la pantalla)
 - Cambio: al elegir una entrada del menú ESDOMED Services, la vista baja sola hasta la pantalla de services (scrollIntoView en ServicesEmbebido).
 - Archivos: src/components/services-embebido.tsx.

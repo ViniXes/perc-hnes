@@ -21276,6 +21276,14 @@ export default function Home() {
             id="contenido"
             tabIndex={-1}
             data-mview={mobileView}
+            // Con una pantalla de ESDOMED Services abierta solo se ve esa pantalla
+            // (globals.css oculta los demas paneles; pedido del usuario, 2026-12-09).
+            data-svc-activo={
+              veEsdomedServices &&
+              (PANTALLA_SERVICES_POR_ID.has(activeSidebarSection) || PANTALLA_SERVICES_POR_ID.has(mobileView))
+                ? "1"
+                : undefined
+            }
             className="min-w-0 space-y-6 pb-28 focus:outline-none desk:pb-0"
           >
             {/* Boton de menu (hamburguesa) PEGAJOSO: solo PC (en movil se usa la casita inferior). */}
@@ -26060,7 +26068,7 @@ export default function Home() {
           {(() => {
             const pantallaSvc = PANTALLA_SERVICES_POR_ID.get(activeSidebarSection) ?? PANTALLA_SERVICES_POR_ID.get(mobileView);
             return veEsdomedServices && pantallaSvc ? (
-              <div data-view={pantallaSvc.id}>
+              <div data-view={pantallaSvc.id} data-svc-panel="1">
                 <ServicesEmbebido pantalla={pantallaSvc} isLight={isLightPanelTheme} />
               </div>
             ) : null;
