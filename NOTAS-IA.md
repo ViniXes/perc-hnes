@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-09 — Claude (ESDOMED services: planes de trabajo y administrativo)
+- Cambio: nuevo menú «ESDOMED services» (solo admins, grupo Documentos) de solo lectura: plan de trabajo del mes (ESDOMED u otras áreas, con fila de cobertura 24 h de emergencia), trámites de personal, vacaciones programadas e inconsistencias de marcación, traídos en vivo de ESDOMED services.
+- Archivos: src/components/services-administrativo.tsx, src/app/api/services/administrativo/route.ts, src/app/page.tsx (import, menú, título móvil, panel, grupoMenuLateral).
+- Notas: la ruta verifica role admin en serviceUsers y llama a Services `/api/integraciones/administrativo` (repo esdomed-services, commit 6b3f7ce) con las MISMAS variables del consolidado (SERVICES_API_URL, SERVICES_API_KEY); no hay variables nuevas. Para editar planes se sigue usando Services.
+
 ### 2026-12-09 — Claude (Archivo digital: conexión con Apps Script)
 - Cambio: PULSO mostraba «Apps Script no respondió JSON». /api/archivo-personal ahora sigue a mano el 302 de Apps Script (POST → GET a script.googleusercontent.com) y, si no llega JSON, dice la causa: pide inicio de sesión (acceso mal configurado), 404 (URL /exec equivocada), falta doPost (versión vieja) o HTTP/título de la página recibida.
 - Archivos: src/app/api/archivo-personal/route.ts.

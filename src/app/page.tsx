@@ -18,6 +18,7 @@ import {
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
 import { ArchivoPersonal } from "@/components/archivo-personal";
+import { ServicesAdministrativo } from "@/components/services-administrativo";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
 const ManualesUso = dynamic(() => import("@/components/manuales-uso"), { ssr: false });
@@ -282,7 +283,7 @@ function grupoMenuLateral(id: string): string {
   if (["panel-monitor-general", "panel-tendencias", "panel-monitor-horas", "panel-hospitales"].includes(id)) {
     return "Monitoreo";
   }
-  if (["panel-docs", "panel-poa", "panel-poa-grupo", "panel-memos", "panel-memos-bandeja"].includes(id)) return "Documentos";
+  if (["panel-docs", "panel-poa", "panel-poa-grupo", "panel-services-administrativo", "panel-memos", "panel-memos-bandeja"].includes(id)) return "Documentos";
   if (
     [
       "panel-config",
@@ -20224,6 +20225,18 @@ export default function Home() {
               },
             ]
           : []),
+      // ESDOMED services (sistema hermano): planes de trabajo y lo administrativo,
+      // solo lectura via /api/services/administrativo. Solo admins.
+      ...(isAdmin
+        ? [
+            {
+              id: "panel-services-administrativo",
+              label: "ESDOMED services",
+              detail: "Planes de trabajo, trámites, vacaciones y marcación",
+              badge: "ES",
+            },
+          ]
+        : []),
       // Bandeja de la Dra. Katherinne Gil (SIS): solo los memos que la nombran.
       ...(bandejaMemos === "sis" && !isAdmin
         ? [
@@ -21458,7 +21471,9 @@ export default function Home() {
                                         ? "Personal desvinculado"
                                         : mobileView === "panel-archivo-personal"
                                           ? "Archivo digital del personal"
-                                          : ""}
+                                          : mobileView === "panel-services-administrativo"
+                                            ? "ESDOMED services"
+                                            : ""}
               </span>
             </div>
 
@@ -26027,6 +26042,12 @@ export default function Home() {
           (activeSidebarSection === "panel-archivo-personal" || mobileView === "panel-archivo-personal") ? (
             <div data-view="panel-archivo-personal">
               <ArchivoPersonal isLight={isLightPanelTheme} />
+            </div>
+          ) : null}
+          {isAdmin &&
+          (activeSidebarSection === "panel-services-administrativo" || mobileView === "panel-services-administrativo") ? (
+            <div data-view="panel-services-administrativo">
+              <ServicesAdministrativo isLight={isLightPanelTheme} />
             </div>
           ) : null}
           {isAdmin &&
