@@ -10,7 +10,7 @@
  * ESDOMED services: la primera vez se inicia sesión ahí dentro.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const SERVICES_URL = "https://esdomed-services.vercel.app";
 
@@ -37,6 +37,15 @@ export const PANTALLA_SERVICES_POR_ID = new Map(PANTALLAS_SERVICES.map((p) => [p
 
 export function ServicesEmbebido({ pantalla, isLight }: { pantalla: PantallaServices; isLight: boolean }) {
   const [clave, setClave] = useState(0);
+  const seccionRef = useRef<HTMLElement>(null);
+  // Al elegir una entrada del menú, llevar la vista hasta la pantalla de
+  // services (si no, queda arriba y confunde; pedido del usuario 2026-12-09).
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      seccionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [pantalla.id]);
   const url = `${SERVICES_URL}${pantalla.ruta}`;
   const btn = `rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
     isLight
@@ -44,7 +53,7 @@ export function ServicesEmbebido({ pantalla, isLight }: { pantalla: PantallaServ
       : "border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]"
   }`;
   return (
-    <section className="flex flex-col gap-3">
+    <section ref={seccionRef} className="flex scroll-mt-4 flex-col gap-3">
       <div
         className={`flex flex-wrap items-center gap-2 rounded-2xl px-4 py-3 ${
           isLight ? "border border-slate-200 bg-white text-slate-900" : "border border-white/10 bg-[#202c41] text-slate-100"

@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-09 — Claude (ESDOMED Services: desplazar hasta la pantalla)
+- Cambio: al elegir una entrada del menú ESDOMED Services, la vista baja sola hasta la pantalla de services (scrollIntoView en ServicesEmbebido).
+- Archivos: src/components/services-embebido.tsx.
+
 ### 2026-12-09 — Claude (ESDOMED Services: sin «Plan de trabajo y resumen», acceso restringido)
 - Cambio: se quitó la entrada nativa «Plan de trabajo y resumen» (el plan ya está en Mi área); se borraron src/components/services-administrativo.tsx y src/app/api/services/administrativo/route.ts. El menú «ESDOMED Services» lo ven solo los admins MENOS ffuentes y rcenteno (`SIN_ESDOMED_SERVICES` / `veEsdomedServices` en page.tsx).
 - Notas: las APIs /api/integraciones/administrativo(/plan) de Services quedan sin uso por ahora.
