@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-09 — Claude (Archivo digital: conexión con Apps Script)
+- Cambio: PULSO mostraba «Apps Script no respondió JSON». /api/archivo-personal ahora sigue a mano el 302 de Apps Script (POST → GET a script.googleusercontent.com) y, si no llega JSON, dice la causa: pide inicio de sesión (acceso mal configurado), 404 (URL /exec equivocada), falta doPost (versión vieja) o HTTP/título de la página recibida.
+- Archivos: src/app/api/archivo-personal/route.ts.
+
 ### 2026-12-09 — Claude (POA: Archivo digital del personal)
 - Cambio: nuevo submenú POA › «Archivo digital del personal» (solo admins). Documentos del personal de ESDOMED (diplomas, certificados, nombramientos…) guardados en Google Drive por un Apps Script; PULSO NO guarda archivos en Firestore. El navegador llama a /api/archivo-personal, que verifica rol admin y agrega el token; subidas y descargas en partes de 3 MB (límite de Vercel). Para admins, POA pasa a ser grupo con «Plan Anual Operativo» y el archivo; los no admin con permiso de POA lo ven igual que antes.
 - Archivos: apps-script/archivo-personal/ (Code.gs, Index.html, INSTALACION.md), src/app/api/archivo-personal/route.ts, src/components/archivo-personal.tsx, src/app/page.tsx (menú y montaje).

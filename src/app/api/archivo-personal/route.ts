@@ -73,26 +73,62 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // Apps Script responde POST con un 302 a googleusercontent; fetch lo sigue.
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(reenviar),
-      redirect: "follow",
-      cache: "no-store",
-    });
-    const texto = await r.text();
+    const r = await llamarAppsScript(url, JSON.stringify(reenviar));
     let json: unknown;
     try {
-      json = JSON.parse(texto);
+      json = JSON.parse(r.texto);
     } catch {
-      return NextResponse.json(
-        { ok: false, error: "Apps Script no respondió JSON. Revise que la web app esté desplegada con acceso «Cualquier persona»." },
-        { status: 502 },
-      );
+      return NextResponse.json({ ok: false, error: diagnostico(r) }, { status: 502 });
     }
     return NextResponse.json(json);
-  } catch {
-    return NextResponse.json({ ok: false, error: "No se pudo conectar con Apps Script." }, { status: 502 });
+  } catch (e) {
+    return NextResponse.json(
+      { ok: false, error: `No se pudo conectar con Apps Script (${(e as Error)?.message || "error de red"}).` },
+      { status: 502 },
+    );
   }
+}
+
+type Respuesta = { status: number; final: string; tipo: string; texto: string };
+
+// Apps Script responde el POST con un 302 hacia script.googleusercontent.com,
+// donde se recoge la salida con GET. Se sigue a mano (hasta 5 saltos) para no
+// depender de cómo el runtime convierte POST→GET y para poder diagnosticar.
+async function llamarAppsScript(url: string, cuerpo: string): Promise<Respuesta> {
+  let r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: cuerpo,
+    redirect: "manual",
+    cache: "no-store",
+  });
+  let actual = url;
+  for (let i = 0; i < 5 && r.status >= 300 && r.status < 400; i++) {
+    const destino = r.headers.get("location");
+    if (!destino) break;
+    actual = new URL(destino, actual).toString();
+    r = await fetch(actual, { method: "GET", redirect: "manual", cache: "no-store" });
+  }
+  return { status: r.status, final: actual, tipo: r.headers.get("content-type") || "", texto: await r.text() };
+}
+
+function diagnostico(r: Respuesta): string {
+  const host = (() => {
+    try {
+      return new URL(r.final).host;
+    } catch {
+      return "";
+    }
+  })();
+  const titulo = (r.texto.match(/<title>([^<]{0,120})<\/title>/i)?.[1] || "").trim();
+  if (host.includes("accounts.google.com") || /sign in|iniciar sesi/i.test(titulo)) {
+    return "Apps Script pide iniciar sesión: en Implementar › Gestionar implementaciones, «Quién tiene acceso» debe ser «Cualquier persona» (no «Cualquier persona con cuenta de Google») y «Ejecutar como: Yo».";
+  }
+  if (r.status === 404) {
+    return "Apps Script respondió 404: la URL /exec no corresponde a una implementación activa. Copie de nuevo la URL de la aplicación web.";
+  }
+  if (/doPost|no se ha encontrado la función|function not found/i.test(r.texto)) {
+    return "La implementación publicada no tiene doPost: pegue el Code.gs completo y publique una versión nueva (Gestionar implementaciones › Nueva versión).";
+  }
+  return `Apps Script no respondió JSON (HTTP ${r.status}${host ? `, ${host}` : ""}${titulo ? `: «${titulo}»` : ""}). Revise que la web app esté desplegada con «Ejecutar como: Yo» y acceso «Cualquier persona», y que tenga la última versión del código.`;
 }
