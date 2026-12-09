@@ -18,7 +18,7 @@ import {
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
 import { ArchivoPersonal } from "@/components/archivo-personal";
-import { PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, ServicesEmbebido } from "@/components/services-embebido";
+import { PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, SECCIONES_SERVICES, ServicesEmbebido } from "@/components/services-embebido";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
 const ManualesUso = dynamic(() => import("@/components/manuales-uso"), { ssr: false });
@@ -20082,22 +20082,29 @@ export default function Home() {
         detail: isAdmin ? "Resumen general" : "Estado del periodo",
         badge: "IN",
       },
-      // ESDOMED Services (sistema hermano): Administracion y Mi area de services
-      // dentro de PULSO. Menu principal propio, justo despues de Inicio. Solo
+      // ESDOMED Services (sistema hermano): TODO el menu de services dentro de
+      // PULSO (pedido del usuario, 2026-12-09). Menu principal propio, justo despues de Inicio. Solo
       // admins, menos Flor Fuentes y el Dr. Centeno (pedido del usuario, 2026-12-09).
       ...(veEsdomedServices
         ? [
-            ...(["Administración", "Mi área"] as const).map((seccion) => ({
-              id: seccion === "Administración" ? "panel-svc-grupo-admin" : "panel-svc-grupo-mi-area",
+            // Secciones con varias pantallas: un padre con sus hijos. "Inicio" va suelto.
+            ...PANTALLAS_SERVICES.filter((p) => p.seccion === "Inicio").map((p) => ({
+              id: p.id,
+              label: p.label,
+              detail: p.detail,
+              badge: "ES",
+            })),
+            ...SECCIONES_SERVICES.filter((seccion) => seccion !== "Inicio").map((seccion) => ({
+              id: `panel-svc-grupo-${seccion.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase()}`,
               label: seccion,
               detail: `ESDOMED Services · ${seccion}`,
-              badge: seccion === "Administración" ? "AD" : "MA",
+              badge: seccion.slice(0, 2).toUpperCase(),
               children: PANTALLAS_SERVICES.filter((p) => p.seccion === seccion).map((p) => ({
                 id: p.id,
                 label: p.label,
                 detail: p.detail,
                 badge: "ES",
-                icon: seccion === "Administración" ? "consolidado" : "memo",
+                icon: seccion === "Administración" || seccion === "Reportes" ? "consolidado" : "memo",
               })),
             })),
           ]
