@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-10 — Claude (ESDOMED Services: un solo menú «Services»)
+- Cambio: todas las pantallas de services quedan bajo un solo menú desplegable «Services» (id `panel-svc-grupo`), con rótulos por sección dentro del submenú (campo opcional `seccion` en los hijos del menú lateral).
+- Archivos: src/app/page.tsx.
+
 ### 2026-12-09 — Claude (ESDOMED Services: todo el menú de services)
 - Cambio: el menú «ESDOMED Services» trae TODAS las secciones del menú de services (Inicio, Pacientes, Solicitudes y avisos, Documentos, Emergencia, Cuidados críticos, Trabajo Social, Reportes, Mi área, SIS, Administración, Auditoría), cada pantalla embebida. Lista en `PANTALLAS_SERVICES` / `SECCIONES_SERVICES` (src/components/services-embebido.tsx); si Services agrega pantallas, sumarlas ahí.
 - Notas: en services (commit siguiente a 8ea292c) el Sidebar solo se oculta embebido en /dashboard; Consulta Externa, Mi horario y Horarios por área conservan su menú propio.

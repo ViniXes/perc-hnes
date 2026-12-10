@@ -18,7 +18,7 @@ import {
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
 import { ArchivoPersonal } from "@/components/archivo-personal";
-import { PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, SECCIONES_SERVICES, ServicesEmbebido } from "@/components/services-embebido";
+import { PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, ServicesEmbebido } from "@/components/services-embebido";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
 const ManualesUso = dynamic(() => import("@/components/manuales-uso"), { ssr: false });
@@ -20087,26 +20087,23 @@ export default function Home() {
       // admins, menos Flor Fuentes y el Dr. Centeno (pedido del usuario, 2026-12-09).
       ...(veEsdomedServices
         ? [
-            // Secciones con varias pantallas: un padre con sus hijos. "Inicio" va suelto.
-            ...PANTALLAS_SERVICES.filter((p) => p.seccion === "Inicio").map((p) => ({
-              id: p.id,
-              label: p.label,
-              detail: p.detail,
+            // Un solo menu "Services" que se despliega con todas las pantallas,
+            // rotuladas por seccion (pedido del usuario, 2026-12-10: el menu
+            // quedaba demasiado largo con una entrada por seccion).
+            {
+              id: "panel-svc-grupo",
+              label: "Services",
+              detail: "Todo ESDOMED Services",
               badge: "ES",
-            })),
-            ...SECCIONES_SERVICES.filter((seccion) => seccion !== "Inicio").map((seccion) => ({
-              id: `panel-svc-grupo-${seccion.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase()}`,
-              label: seccion,
-              detail: `ESDOMED Services · ${seccion}`,
-              badge: seccion.slice(0, 2).toUpperCase(),
-              children: PANTALLAS_SERVICES.filter((p) => p.seccion === seccion).map((p) => ({
+              children: PANTALLAS_SERVICES.map((p) => ({
                 id: p.id,
                 label: p.label,
                 detail: p.detail,
                 badge: "ES",
-                icon: seccion === "Administración" || seccion === "Reportes" ? "consolidado" : "memo",
+                icon: p.seccion === "Administración" || p.seccion === "Reportes" ? "consolidado" : "memo",
+                seccion: p.seccion === "Inicio" ? undefined : p.seccion,
               })),
-            })),
+            },
           ]
         : []),
       // Monitoreo General: PERC + SEPS + Horas en una sola pantalla. Lo ven los
@@ -20738,7 +20735,7 @@ export default function Home() {
                     : solicitudesBadgeCount;
                 const tileGradient =
                   SIDEBAR_TILE_GRADIENT[item.id] ?? "from-cyan-500 to-blue-600";
-                const itemChildren = (item as { children?: { id: string; label: string; detail: string; badge: string; icon?: string }[] }).children;
+                const itemChildren = (item as { children?: { id: string; label: string; detail: string; badge: string; icon?: string; seccion?: string }[] }).children;
                 const hasChildren = Array.isArray(itemChildren) && itemChildren.length > 0;
                 const isExpanded = expandedMenu === item.id;
 
@@ -20853,11 +20850,24 @@ export default function Home() {
                         isLightPanelTheme ? "desk:border-slate-200" : "desk:border-white/10"
                       }`}
                     >
-                      {itemChildren!.map((child) => {
+                      {itemChildren!.map((child, childIndex) => {
                         const childActive = activeSidebarSection === child.id;
                         const childTint =
                           SUBMENU_ICON_TINT[child.icon ?? ""] ?? "bg-slate-500/15 text-slate-300";
+                        // Rotulo de seccion dentro de un submenu largo (Services).
+                        const rotuloSeccion =
+                          child.seccion && child.seccion !== itemChildren![childIndex - 1]?.seccion ? child.seccion : "";
                         return (
+                          <Fragment key={child.id}>
+                          {rotuloSeccion ? (
+                            <p
+                              className={`px-2 pb-0.5 pt-2.5 text-[9.5px] font-bold uppercase tracking-[0.18em] ${
+                                isLightPanelTheme ? "text-slate-500" : "text-[#dde7f5]/55"
+                              }`}
+                            >
+                              {rotuloSeccion}
+                            </p>
+                          ) : null}
                           <button
                             key={child.id}
                             type="button"
@@ -20906,6 +20916,7 @@ export default function Home() {
                               {child.label}
                             </span>
                           </button>
+                          </Fragment>
                         );
                       })}
                     </div>
