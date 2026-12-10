@@ -47,9 +47,20 @@ export async function POST(req: NextRequest) {
   const ref = adminDb.collection(DOC[0]).doc(DOC[1]);
 
   if (accion === "mio") {
+    // Modo verificación de PULSO: el admin mira la app como otra cuenta y pide
+    // el acceso de ESA cuenta (solo un admin puede preguntar por otro uid).
+    let quien = uid;
+    const otro = typeof body.uid === "string" ? body.uid.trim() : "";
+    if (otro && otro !== uid && /^[\w-]{6,128}$/.test(otro)) {
+      const yoPerfil = await adminDb.collection("serviceUsers").doc(uid).get();
+      if (yoPerfil.data()?.role !== "admin") {
+        return NextResponse.json({ ok: false, error: "Solo administradores." }, { status: 403 });
+      }
+      quien = otro;
+    }
     const snap = await ref.get();
     const h = (snap.data()?.habilitados ?? {}) as Record<string, Habilitado>;
-    return NextResponse.json({ ok: true, acceso: Boolean(h[uid]), rol: h[uid]?.rol ?? "" });
+    return NextResponse.json({ ok: true, acceso: Boolean(h[quien]), rol: h[quien]?.rol ?? "" });
   }
 
   const perfil = await adminDb.collection("serviceUsers").doc(uid).get();

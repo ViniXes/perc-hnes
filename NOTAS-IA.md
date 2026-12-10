@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-10 — Claude (Services: modo verificación y refresco)
+- Cambio: en modo verificación («fantasma») la entrada «Services» no salía porque `mio` preguntaba por el admin. Ahora el cliente manda `uid: ghostUid` y la API lo acepta solo si quien pregunta es admin. Además se vuelve a consultar al regresar a la pestaña, así quien ya tenía PULSO abierto lo ve sin cerrar sesión.
+- Archivos: src/app/api/services/accesos/route.ts, src/app/page.tsx.
+
 ### 2026-12-10 — Claude (Services para usuarios que no son admin)
 - Pedido del usuario: emparejar usuarios de PULSO con los de ESDOMED services y darles el menú «Services» en PULSO, manteniendo las restricciones de services por usuario.
 - `src/lib/services-accesos.ts` (`emparejar()`: DUI, correo, usuario, nombre completo, nombre parecido). `/api/services/accesos` (POST con idToken): `mio` (cualquiera), `listar` y `guardar` (solo admins con el menú). Lo habilitado vive en `serviceConfig/servicesAccesos` (Admin SDK). Usa la API nueva de services `/api/integraciones/usuarios` (misma `SERVICES_API_KEY`).

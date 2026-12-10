@@ -5034,30 +5034,39 @@ export default function Home() {
   // Services > Acceso por usuario: ve el menu «Services» con SU cuenta de services
   // (services le aplica sus propias restricciones; pedido del usuario, 2026-12-10).
   const [servicesPropio, setServicesPropio] = useState(false);
+  // Se consulta al entrar y cada vez que la ventana vuelve a tener el foco, para
+  // que quien ya tenia PULSO abierto vea el menu en cuanto un admin lo habilita.
+  // En modo verificacion pregunta por la cuenta que se esta mirando (ghostUid).
   useEffect(() => {
     if (!user || veEsdomedServices) {
       setServicesPropio(false);
       return;
     }
     let vivo = true;
-    void (async () => {
+    const consultar = async () => {
       try {
         const idToken = await user.getIdToken();
         const r = await fetch("/api/services/accesos", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ idToken, accion: "mio" }),
+          body: JSON.stringify({ idToken, accion: "mio", uid: ghostUid || undefined }),
         });
         const j = await r.json().catch(() => ({}));
         if (vivo) setServicesPropio(Boolean(r.ok && j.ok && j.acceso));
       } catch {
-        if (vivo) setServicesPropio(false);
+        // Sin red: se conserva lo que habia.
       }
-    })();
+    };
+    void consultar();
+    const alVolver = () => {
+      if (document.visibilityState === "visible") void consultar();
+    };
+    document.addEventListener("visibilitychange", alVolver);
     return () => {
       vivo = false;
+      document.removeEventListener("visibilitychange", alVolver);
     };
-  }, [user, veEsdomedServices]);
+  }, [user, veEsdomedServices, ghostUid]);
   const veServicesPropio = !veEsdomedServices && servicesPropio;
   // Jefe de division que ADEMAS captura su propio servicio (p. ej. Enfermeria):
   // el admin le asigna una division a MONITOREAR y con eso ve el "Monitoreo general"
