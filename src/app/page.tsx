@@ -18,7 +18,7 @@ import {
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
 import { ArchivoPersonal } from "@/components/archivo-personal";
-import { PANTALLA_SERVICES_PROPIA, PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, ServicesEmbebido } from "@/components/services-embebido";
+import { PANTALLA_SERVICES_PROPIA, PANTALLA_SERVICES_POR_ID, ServicesEmbebido } from "@/components/services-embebido";
 import { ServicesAccesos } from "@/components/services-accesos";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
@@ -20124,45 +20124,20 @@ export default function Home() {
       // ESDOMED Services (sistema hermano): TODO el menu de services dentro de
       // PULSO (pedido del usuario, 2026-12-09). Menu principal propio, justo despues de Inicio. Solo
       // admins, menos Flor Fuentes y el Dr. Centeno (pedido del usuario, 2026-12-09).
-      ...(veEsdomedServices
+      // Una sola entrada «Services», sin submenu: al abrirla, services muestra
+      // SU propio menu dentro (pedido del usuario, 2026-12-10: no queria menu
+      // dentro de menu). Admins (menos SIN_ESDOMED_SERVICES) y quienes un admin
+      // habilito en «Acceso por usuario».
+      ...(veEsdomedServices || veServicesPropio
         ? [
-            // Un solo menu "Services" que se despliega con todas las pantallas,
-            // rotuladas por seccion (pedido del usuario, 2026-12-10: el menu
-            // quedaba demasiado largo con una entrada por seccion).
             {
-              id: "panel-svc-grupo",
-              label: "Services",
-              detail: "Todo ESDOMED Services",
+              id: PANTALLA_SERVICES_PROPIA.id,
+              label: PANTALLA_SERVICES_PROPIA.label,
+              detail: veEsdomedServices ? "Todo ESDOMED services" : PANTALLA_SERVICES_PROPIA.detail,
               badge: "ES",
-              children: PANTALLAS_SERVICES.map((p) => ({
-                id: p.id,
-                label: p.label,
-                detail: p.detail,
-                badge: "ES",
-                icon: p.seccion === "Administración" || p.seccion === "Reportes" ? "consolidado" : "memo",
-                seccion: p.seccion === "Inicio" ? undefined : p.seccion,
-              })).concat([
-                {
-                  id: "panel-svc-accesos",
-                  label: "Acceso por usuario",
-                  detail: "Quién ve Services en PULSO",
-                  badge: "ES",
-                  icon: "consolidado",
-                  seccion: "Accesos desde PULSO",
-                },
-              ]),
             },
           ]
-        : veServicesPropio
-          ? [
-              {
-                id: PANTALLA_SERVICES_PROPIA.id,
-                label: PANTALLA_SERVICES_PROPIA.label,
-                detail: PANTALLA_SERVICES_PROPIA.detail,
-                badge: "ES",
-              },
-            ]
-          : []),
+        : []),
       // Monitoreo General: PERC + SEPS + Horas en una sola pantalla. Lo ven los
       // administradores y tambien Direccion y Subdireccion Medica, que monitorean
       // todo el hospital sin capturar nada.
@@ -21356,7 +21331,7 @@ export default function Home() {
             data-svc-activo={
               (veEsdomedServices &&
                 (PANTALLA_SERVICES_POR_ID.has(activeSidebarSection) || PANTALLA_SERVICES_POR_ID.has(mobileView))) ||
-              (veServicesPropio &&
+              ((veEsdomedServices || veServicesPropio) &&
                 (activeSidebarSection === PANTALLA_SERVICES_PROPIA.id || mobileView === PANTALLA_SERVICES_PROPIA.id))
                 ? "1"
                 : undefined
@@ -26145,15 +26120,27 @@ export default function Home() {
           {veEsdomedServices &&
           (activeSidebarSection === "panel-svc-accesos" || mobileView === "panel-svc-accesos") ? (
             <div data-view="panel-svc-accesos">
-              <ServicesAccesos isLight={isLightPanelTheme} />
+              <ServicesAccesos
+                isLight={isLightPanelTheme}
+                onVolver={() => {
+                  handleSidebarNavigation(PANTALLA_SERVICES_PROPIA.id);
+                  if (mobileView !== "home") setMobileView(PANTALLA_SERVICES_PROPIA.id);
+                }}
+              />
             </div>
           ) : null}
           {(() => {
             const pantallaSvc = PANTALLA_SERVICES_POR_ID.get(activeSidebarSection) ?? PANTALLA_SERVICES_POR_ID.get(mobileView);
             const puede = veEsdomedServices || (veServicesPropio && pantallaSvc?.id === PANTALLA_SERVICES_PROPIA.id);
+            const abrirAccesos = veEsdomedServices
+              ? () => {
+                  handleSidebarNavigation("panel-svc-accesos");
+                  if (mobileView !== "home") setMobileView("panel-svc-accesos");
+                }
+              : undefined;
             return puede && pantallaSvc ? (
               <div data-view={pantallaSvc.id} data-svc-panel="1">
-                <ServicesEmbebido pantalla={pantallaSvc} isLight={isLightPanelTheme} />
+                <ServicesEmbebido pantalla={pantallaSvc} isLight={isLightPanelTheme} onAccesos={abrirAccesos} />
               </div>
             ) : null;
           })()}

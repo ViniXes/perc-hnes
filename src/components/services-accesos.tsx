@@ -42,7 +42,7 @@ async function llamar(cuerpo: Record<string, unknown>) {
   return j;
 }
 
-export function ServicesAccesos({ isLight }: { isLight: boolean }) {
+export function ServicesAccesos({ isLight, onVolver }: { isLight: boolean; onVolver?: () => void }) {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [marcados, setMarcados] = useState<Record<string, Habilitado>>({});
   // Parejas hechas a mano para quien no coincidió solo: uid PULSO -> uid services.
@@ -159,6 +159,11 @@ export function ServicesAccesos({ isLight }: { isLight: boolean }) {
             </p>
           </div>
           <div className="flex gap-2">
+            {onVolver ? (
+              <button type="button" className={btnSec} onClick={onVolver}>
+                Volver a Services
+              </button>
+            ) : null}
             <button type="button" className={btnSec} onClick={() => void cargar()} disabled={!!ocupado}>
               {ocupado === "cargar" ? "Cargando…" : "Actualizar"}
             </button>

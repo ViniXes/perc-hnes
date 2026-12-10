@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-10 — Claude (Services: una sola entrada, con el menú propio de services)
+- Cambio: el usuario no quería menú dentro de menú. El menú lateral ya no despliega las 53 pantallas: admins y habilitados tienen una sola entrada «Services» (`panel-svc-propio`) que abre services en «/» con `?pulsoMenu=0`, y services muestra su propio menú en el iframe. «Acceso por usuario» pasó a un botón en la barra de Services (solo admins), con «Volver a Services». `PANTALLAS_SERVICES` queda en services-embebido.tsx sin uso en el menú.
+- Archivos: src/app/page.tsx, src/components/services-embebido.tsx, src/components/services-accesos.tsx.
+
 ### 2026-12-10 — Claude (Services: modo verificación y refresco)
 - Cambio: en modo verificación («fantasma») la entrada «Services» no salía porque `mio` preguntaba por el admin. Ahora el cliente manda `uid: ghostUid` y la API lo acepta solo si quien pregunta es admin. Además se vuelve a consultar al regresar a la pestaña, así quien ya tenía PULSO abierto lo ve sin cerrar sesión.
 - Archivos: src/app/api/services/accesos/route.ts, src/app/page.tsx.

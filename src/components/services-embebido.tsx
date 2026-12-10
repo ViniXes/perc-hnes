@@ -84,14 +84,23 @@ export const PANTALLA_SERVICES_PROPIA: PantallaServices = {
   label: "Services",
   detail: "ESDOMED services con tu cuenta",
   ruta: "/",
-  seccion: "Mi cuenta",
+  seccion: "Con tu usuario",
 };
 
 export const PANTALLA_SERVICES_POR_ID = new Map(
   [...PANTALLAS_SERVICES, PANTALLA_SERVICES_PROPIA].map((p) => [p.id, p]),
 );
 
-export function ServicesEmbebido({ pantalla, isLight }: { pantalla: PantallaServices; isLight: boolean }) {
+export function ServicesEmbebido({
+  pantalla,
+  isLight,
+  onAccesos,
+}: {
+  pantalla: PantallaServices;
+  isLight: boolean;
+  /** Solo admins: abre «Acceso por usuario» (ya no está en el menú lateral). */
+  onAccesos?: () => void;
+}) {
   const [clave, setClave] = useState(0);
   const seccionRef = useRef<HTMLElement>(null);
   // Al elegir una entrada del menú, llevar la vista hasta la pantalla de
@@ -124,6 +133,11 @@ export function ServicesEmbebido({ pantalla, isLight }: { pantalla: PantallaServ
           </p>
           <p className="font-semibold">{pantalla.label}</p>
         </div>
+        {onAccesos ? (
+          <button type="button" className={btn} onClick={onAccesos}>
+            Acceso por usuario
+          </button>
+        ) : null}
         <button type="button" className={btn} onClick={() => setClave((k) => k + 1)}>
           Recargar
         </button>
