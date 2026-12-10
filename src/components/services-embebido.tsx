@@ -76,7 +76,20 @@ export const PANTALLAS_SERVICES: PantallaServices[] = [
   { id: "panel-svc-historial-consultas", label: "Historial de consultas", detail: "Historial de consultas", ruta: "/dashboard/historial-consultas", seccion: "Auditoría" },
 ];
 
-export const PANTALLA_SERVICES_POR_ID = new Map(PANTALLAS_SERVICES.map((p) => [p.id, p]));
+// Para quien no es admin pero tiene cuenta en services (habilitado en «Acceso por
+// usuario»): abre services en su inicio y services le muestra SU menú, con las
+// restricciones de su rol (pedido del usuario, 2026-12-10).
+export const PANTALLA_SERVICES_PROPIA: PantallaServices = {
+  id: "panel-svc-propio",
+  label: "Services",
+  detail: "ESDOMED services con tu cuenta",
+  ruta: "/",
+  seccion: "Mi cuenta",
+};
+
+export const PANTALLA_SERVICES_POR_ID = new Map(
+  [...PANTALLAS_SERVICES, PANTALLA_SERVICES_PROPIA].map((p) => [p.id, p]),
+);
 
 export function ServicesEmbebido({ pantalla, isLight }: { pantalla: PantallaServices; isLight: boolean }) {
   const [clave, setClave] = useState(0);
@@ -89,7 +102,9 @@ export function ServicesEmbebido({ pantalla, isLight }: { pantalla: PantallaServ
     }, 60);
     return () => window.clearTimeout(t);
   }, [pantalla.id]);
-  const url = `${SERVICES_URL}${pantalla.ruta}`;
+  // pulsoMenu=1: PULSO pone el menú y services oculta el suyo en /dashboard.
+  // pulsoMenu=0: services muestra su propio menú (cuentas no admin).
+  const url = `${SERVICES_URL}${pantalla.ruta}?pulsoMenu=${pantalla.id === PANTALLA_SERVICES_PROPIA.id ? 0 : 1}`;
   const btn = `rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
     isLight
       ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"

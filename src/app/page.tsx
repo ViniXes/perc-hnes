@@ -18,7 +18,8 @@ import {
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
 import { ArchivoPersonal } from "@/components/archivo-personal";
-import { PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, ServicesEmbebido } from "@/components/services-embebido";
+import { PANTALLA_SERVICES_PROPIA, PANTALLAS_SERVICES, PANTALLA_SERVICES_POR_ID, ServicesEmbebido } from "@/components/services-embebido";
+import { ServicesAccesos } from "@/components/services-accesos";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
 const ManualesUso = dynamic(() => import("@/components/manuales-uso"), { ssr: false });
@@ -5029,6 +5030,35 @@ export default function Home() {
   // Menu ESDOMED Services: todos los admins MENOS estas cuentas (pedido del usuario, 2026-12-09).
   const veEsdomedServices =
     isAdmin && !SIN_ESDOMED_SERVICES.includes(normalizeKey(serviceProfile?.username || user?.email?.split("@")[0] || ""));
+  // Quien no es admin pero tiene cuenta en services y un admin lo habilito en
+  // Services > Acceso por usuario: ve el menu «Services» con SU cuenta de services
+  // (services le aplica sus propias restricciones; pedido del usuario, 2026-12-10).
+  const [servicesPropio, setServicesPropio] = useState(false);
+  useEffect(() => {
+    if (!user || veEsdomedServices) {
+      setServicesPropio(false);
+      return;
+    }
+    let vivo = true;
+    void (async () => {
+      try {
+        const idToken = await user.getIdToken();
+        const r = await fetch("/api/services/accesos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken, accion: "mio" }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (vivo) setServicesPropio(Boolean(r.ok && j.ok && j.acceso));
+      } catch {
+        if (vivo) setServicesPropio(false);
+      }
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, [user, veEsdomedServices]);
+  const veServicesPropio = !veEsdomedServices && servicesPropio;
   // Jefe de division que ADEMAS captura su propio servicio (p. ej. Enfermeria):
   // el admin le asigna una division a MONITOREAR y con eso ve el "Monitoreo general"
   // limitado a los servicios de esa division. Es solo lectura: no habilita tableros
@@ -20102,10 +20132,28 @@ export default function Home() {
                 badge: "ES",
                 icon: p.seccion === "Administración" || p.seccion === "Reportes" ? "consolidado" : "memo",
                 seccion: p.seccion === "Inicio" ? undefined : p.seccion,
-              })),
+              })).concat([
+                {
+                  id: "panel-svc-accesos",
+                  label: "Acceso por usuario",
+                  detail: "Quién ve Services en PULSO",
+                  badge: "ES",
+                  icon: "consolidado",
+                  seccion: "Accesos desde PULSO",
+                },
+              ]),
             },
           ]
-        : []),
+        : veServicesPropio
+          ? [
+              {
+                id: PANTALLA_SERVICES_PROPIA.id,
+                label: PANTALLA_SERVICES_PROPIA.label,
+                detail: PANTALLA_SERVICES_PROPIA.detail,
+                badge: "ES",
+              },
+            ]
+          : []),
       // Monitoreo General: PERC + SEPS + Horas en una sola pantalla. Lo ven los
       // administradores y tambien Direccion y Subdireccion Medica, que monitorean
       // todo el hospital sin capturar nada.
@@ -21297,8 +21345,10 @@ export default function Home() {
             // Con una pantalla de ESDOMED Services abierta solo se ve esa pantalla
             // (globals.css oculta los demas paneles; pedido del usuario, 2026-12-09).
             data-svc-activo={
-              veEsdomedServices &&
-              (PANTALLA_SERVICES_POR_ID.has(activeSidebarSection) || PANTALLA_SERVICES_POR_ID.has(mobileView))
+              (veEsdomedServices &&
+                (PANTALLA_SERVICES_POR_ID.has(activeSidebarSection) || PANTALLA_SERVICES_POR_ID.has(mobileView))) ||
+              (veServicesPropio &&
+                (activeSidebarSection === PANTALLA_SERVICES_PROPIA.id || mobileView === PANTALLA_SERVICES_PROPIA.id))
                 ? "1"
                 : undefined
             }
@@ -21512,7 +21562,7 @@ export default function Home() {
                                         ? "Personal desvinculado"
                                         : mobileView === "panel-archivo-personal"
                                           ? "Archivo digital del personal"
-                                          : PANTALLA_SERVICES_POR_ID.get(mobileView)?.label ?? ""}
+                                          : PANTALLA_SERVICES_POR_ID.get(mobileView)?.label ?? (mobileView === "panel-svc-accesos" ? "Acceso por usuario" : "")}
               </span>
             </div>
 
@@ -26083,9 +26133,16 @@ export default function Home() {
               <ArchivoPersonal isLight={isLightPanelTheme} />
             </div>
           ) : null}
+          {veEsdomedServices &&
+          (activeSidebarSection === "panel-svc-accesos" || mobileView === "panel-svc-accesos") ? (
+            <div data-view="panel-svc-accesos">
+              <ServicesAccesos isLight={isLightPanelTheme} />
+            </div>
+          ) : null}
           {(() => {
             const pantallaSvc = PANTALLA_SERVICES_POR_ID.get(activeSidebarSection) ?? PANTALLA_SERVICES_POR_ID.get(mobileView);
-            return veEsdomedServices && pantallaSvc ? (
+            const puede = veEsdomedServices || (veServicesPropio && pantallaSvc?.id === PANTALLA_SERVICES_PROPIA.id);
+            return puede && pantallaSvc ? (
               <div data-view={pantallaSvc.id} data-svc-panel="1">
                 <ServicesEmbebido pantalla={pantallaSvc} isLight={isLightPanelTheme} />
               </div>

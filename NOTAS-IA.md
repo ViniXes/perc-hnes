@@ -56,6 +56,12 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-10 — Claude (Services para usuarios que no son admin)
+- Pedido del usuario: emparejar usuarios de PULSO con los de ESDOMED services y darles el menú «Services» en PULSO, manteniendo las restricciones de services por usuario.
+- `src/lib/services-accesos.ts` (`emparejar()`: DUI, correo, usuario, nombre completo, nombre parecido). `/api/services/accesos` (POST con idToken): `mio` (cualquiera), `listar` y `guardar` (solo admins con el menú). Lo habilitado vive en `serviceConfig/servicesAccesos` (Admin SDK). Usa la API nueva de services `/api/integraciones/usuarios` (misma `SERVICES_API_KEY`).
+- Pantalla Services › «Acceso por usuario» (`src/components/services-accesos.tsx`): coinciden / solo en PULSO (pareja a mano) / solo en Services; nada se habilita hasta que un admin marca y guarda.
+- Quien está habilitado y no es admin ve una entrada «Services» (`panel-svc-propio`) que abre services en «/» con `?pulsoMenu=0`: services muestra SU menú según su rol. Los admins abren con `?pulsoMenu=1` (services oculta su menú en /dashboard).
+
 ### 2026-12-10 — Claude (ESDOMED Services: un solo menú «Services»)
 - Cambio: todas las pantallas de services quedan bajo un solo menú desplegable «Services» (id `panel-svc-grupo`), con rótulos por sección dentro del submenú (campo opcional `seccion` en los hijos del menú lateral).
 - Archivos: src/app/page.tsx.
