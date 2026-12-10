@@ -87,6 +87,21 @@ export const PANTALLA_SERVICES_PROPIA: PantallaServices = {
   seccion: "Con tu usuario",
 };
 
+/** Menú de services de una persona (lo arma services según su rol) -> pantallas de PULSO. */
+export type EntradaMenuServices = { href: string; label: string; seccion: string };
+export function pantallasDesdeMenu(menu: EntradaMenuServices[]): PantallaServices[] {
+  const vistos = new Set<string>();
+  const out: PantallaServices[] = [];
+  for (const e of menu) {
+    const slug = e.href.replace(/^\/+/, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/-+$/, "") || "raiz";
+    const id = `panel-svc-m-${slug}`;
+    if (vistos.has(id)) continue;
+    vistos.add(id);
+    out.push({ id, label: e.label, detail: e.label, ruta: e.href, seccion: e.seccion || "Inicio" });
+  }
+  return out;
+}
+
 export const PANTALLA_SERVICES_POR_ID = new Map(
   [...PANTALLAS_SERVICES, PANTALLA_SERVICES_PROPIA].map((p) => [p.id, p]),
 );

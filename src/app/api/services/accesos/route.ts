@@ -22,6 +22,20 @@ const SIN_ESDOMED_SERVICES = ["ffuentes", "rcenteno"];
 
 type Habilitado = { servicesUid: string; servicesNombre: string; rol: string; nombre: string };
 
+function aUsuarioPulso(uid: string, x: Record<string, unknown>): UsuarioPulso {
+  const nombre =
+    String(x.name || "").trim() || `${String(x.firstName || "").trim()} ${String(x.lastName || "").trim()}`.trim();
+  return {
+    uid,
+    nombre: nombre || String(x.username || x.email || uid),
+    username: String(x.username || ""),
+    email: String(x.email || ""),
+    dui: String(x.dui || ""),
+    servicio: String(x.serviceName || ""),
+    role: String(x.role || ""),
+  };
+}
+
 export async function POST(req: NextRequest) {
   const adminAuth = getAdminAuth();
   const adminDb = getAdminDb();
@@ -60,7 +74,42 @@ export async function POST(req: NextRequest) {
     }
     const snap = await ref.get();
     const h = (snap.data()?.habilitados ?? {}) as Record<string, Habilitado>;
-    return NextResponse.json({ ok: true, acceso: Boolean(h[quien]), rol: h[quien]?.rol ?? "" });
+    const quienPerfil = await adminDb.collection("serviceUsers").doc(quien).get();
+    const qd = quienPerfil.data() ?? {};
+    const esAdmin =
+      qd.role === "admin" && !SIN_ESDOMED_SERVICES.includes(String(qd.username || "").toLowerCase());
+    let servicesUid = h[quien]?.servicesUid || "";
+    if (!servicesUid && !esAdmin) return NextResponse.json({ ok: true, acceso: false, menu: null });
+
+    // El menú lo arma services con la cuenta de esa persona: así PULSO muestra
+    // solo lo que su rol permite (pedido del usuario, 2026-12-10).
+    const base = (process.env.SERVICES_API_URL || "").trim().replace(/\/+$/, "");
+    const key = (process.env.SERVICES_API_KEY || "").trim();
+    let menu: { href: string; label: string; seccion: string }[] | null = null;
+    if (base && key) {
+      try {
+        if (!servicesUid) {
+          // Admin sin pareja guardada: se le busca su cuenta de services.
+          const r = await fetch(`${base}/api/integraciones/usuarios`, { headers: { "x-api-key": key }, cache: "no-store" });
+          const j = (await r.json().catch(() => null)) as { usuarios?: UsuarioServices[] } | null;
+          if (r.ok && j?.usuarios) {
+            const yoPulso = aUsuarioPulso(quien, qd);
+            servicesUid = emparejar([yoPulso], j.usuarios).coincidencias[0]?.services.uid || "";
+          }
+        }
+        if (servicesUid) {
+          const r = await fetch(`${base}/api/integraciones/menu?uid=${encodeURIComponent(servicesUid)}`, {
+            headers: { "x-api-key": key },
+            cache: "no-store",
+          });
+          const j = (await r.json().catch(() => null)) as { menu?: { href: string; label: string; seccion: string }[] } | null;
+          if (r.ok && Array.isArray(j?.menu)) menu = j.menu;
+        }
+      } catch {
+        menu = null;
+      }
+    }
+    return NextResponse.json({ ok: true, acceso: true, admin: esAdmin, rol: h[quien]?.rol ?? "", menu });
   }
 
   const perfil = await adminDb.collection("serviceUsers").doc(uid).get();
@@ -110,23 +159,9 @@ export async function POST(req: NextRequest) {
 
   const pulsoSnap = await adminDb.collection("serviceUsers").get();
   const pulso: UsuarioPulso[] = pulsoSnap.docs
-    .map((d) => {
-      const x = d.data();
-      const nombre =
-        String(x.name || "").trim() || `${String(x.firstName || "").trim()} ${String(x.lastName || "").trim()}`.trim();
-      return {
-        uid: d.id,
-        nombre: nombre || String(x.username || x.email || d.id),
-        username: String(x.username || ""),
-        email: String(x.email || ""),
-        dui: String(x.dui || ""),
-        servicio: String(x.serviceName || ""),
-        role: String(x.role || ""),
-        activo: x.isActive !== false,
-      };
-    })
-    .filter((u) => u.activo && !SIN_ESDOMED_SERVICES.includes(u.username.toLowerCase()))
-    .map(({ activo: _a, ...u }) => u)
+    .filter((d) => d.data().isActive !== false)
+    .map((d) => aUsuarioPulso(d.id, d.data()))
+    .filter((u) => !SIN_ESDOMED_SERVICES.includes(u.username.toLowerCase()))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
   const r = emparejar(pulso, services);

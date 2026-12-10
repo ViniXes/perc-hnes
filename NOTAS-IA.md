@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-10 — Claude (Services: el menú de services va dentro del menú de PULSO)
+- Cambio: el usuario quiere manejar services desde el menú de PULSO, sin el menú propio de services dentro de la pantalla. Vuelve el desplegable «Services» (`panel-svc-grupo`), pero ahora sus opciones son el menú de services DE ESA PERSONA: `/api/services/accesos` (`mio`) pide a services `/api/integraciones/menu?uid=` (lo arma services con sus registros de navegación, incluidos Consulta Externa y Mi horario) y PULSO lo pinta con rótulos de sección. Todas las pantallas abren con `?pulsoMenu=1` y services oculta su lateral en todas las rutas. Admin sin pareja guardada: se le busca su cuenta de services por DUI/correo/usuario/nombre; si no hay, lista fija `PANTALLAS_SERVICES`. «Acceso por usuario» vuelve al final del desplegable.
+- Archivos: src/app/page.tsx, src/app/api/services/accesos/route.ts, src/components/services-embebido.tsx. En esdomed-services: src/lib/integraciones/menuPulso.ts, src/app/api/integraciones/menu/route.ts, Sidebar.tsx.
+
 ### 2026-12-10 — Claude (Services: una sola entrada, con el menú propio de services)
 - Cambio: el usuario no quería menú dentro de menú. El menú lateral ya no despliega las 53 pantallas: admins y habilitados tienen una sola entrada «Services» (`panel-svc-propio`) que abre services en «/» con `?pulsoMenu=0`, y services muestra su propio menú en el iframe. «Acceso por usuario» pasó a un botón en la barra de Services (solo admins), con «Volver a Services». `PANTALLAS_SERVICES` queda en services-embebido.tsx sin uso en el menú.
 - Archivos: src/app/page.tsx, src/components/services-embebido.tsx, src/components/services-accesos.tsx.
