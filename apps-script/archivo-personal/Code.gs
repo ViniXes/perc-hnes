@@ -112,8 +112,15 @@ function doPost(e) {
   try {
     return json_(ejecutar_(String(body.accion || ''), body, 'PULSO · ' + usuario));
   } catch (err) {
-    return json_({ ok: false, error: String(err && err.message || err) });
+    return json_({ ok: false, error: traducirError_(err) });
   }
+}
+
+function traducirError_(err) {
+  var m = String(err && err.message || err);
+  if (/Service invoked too many times|demasiadas veces|Límite|quota/i.test(m)) return 'Google alcanzó un límite diario del Apps Script (' + m + '). Intente de nuevo más tarde o mañana.';
+  if (/storage|almacenamiento|insufficient/i.test(m)) return 'La cuenta de Google del archivo no tiene espacio (' + m + ').';
+  return m;
 }
 
 function json_(o) {
@@ -130,7 +137,7 @@ function ejecutar_(accion, d, por) {
     case 'editarPersona': return { ok: true, datos: editarPersona_(d.persona || {}, por) };
     case 'subir': return { ok: true, datos: guardarArchivo_(d.ficha || {}, String(d.datos || ''), por) };
     case 'subirParte': return { ok: true, datos: subirParte_(d.subidaId, d.n, d.datos) };
-    case 'subirFin': return { ok: true, datos: subirFin_(d.subidaId, d.partes, d.ficha || {}, por) };
+    case 'subirFin': return { ok: true, datos: subirFin_(d.subidaId, d.partes, d.ficha || {}, por, d.ids) };
     case 'borrarDocumento': return { ok: true, datos: borrarDocumento_(d.documentoId, por) };
     case 'archivoParte': return { ok: true, datos: archivoParte_(d.documentoId, d.inicio, d.largo) };
     default: return { ok: false, error: 'Acción desconocida.' };
@@ -245,8 +252,13 @@ function resumen_() {
     personas: personal.length, documentos: docs.length, bytes: bytes, vencidos: vencidos,
     sinDocumentos: sinDocs, porVencer: porVencer.slice(0, 10),
     porCategoria: porCategoria, porArea: porArea, porMes: porMes, categorias: CATEGORIAS,
-    actualizado: ahora_()
+    actualizado: ahora_(),
+    cuenta: espacioCuenta_()
   };
+}
+
+function espacioCuenta_() {
+  try { return { usado: DriveApp.getStorageUsed(), limite: DriveApp.getStorageLimit() }; } catch (e) { return null; }
 }
 
 function crearPersona_(p, por) {
@@ -292,19 +304,25 @@ function subirParte_(subidaId, n, datos) {
   if (!(n >= 0 && n < 40)) throw new Error('Parte inválida.');
   var s = String(datos || '');
   if (!/^[A-Za-z0-9+/=]*$/.test(s)) throw new Error('Datos inválidos.');
-  tmp_().createFile(subidaId + '__' + n, s, 'text/plain');
-  return { n: n };
+  var f = tmp_().createFile(subidaId + '__' + n, s, 'text/plain');
+  return { n: n, id: f.getId() };
 }
 
-function subirFin_(subidaId, partes, f, por) {
+function subirFin_(subidaId, partes, f, por, ids) {
   if (!/^[a-zA-Z0-9_-]{8,64}$/.test(String(subidaId || ''))) throw new Error('Subida inválida.');
   partes = Number(partes);
   var carpetaTmp = tmp_();
   var trozos = [], temporales = [];
   for (var n = 0; n < partes; n++) {
-    var it = carpetaTmp.getFilesByName(subidaId + '__' + n);
-    if (!it.hasNext()) throw new Error('Falta una parte del archivo. Intente de nuevo.');
-    var file = it.next();
+    var file = null;
+    // Preferir el id que devolvió subirParte: la búsqueda por nombre de Drive
+    // puede tardar en "ver" un archivo recién creado.
+    if (ids && ids[n]) { try { file = DriveApp.getFileById(String(ids[n])); } catch (e) { file = null; } }
+    for (var intento = 0; !file && intento < 4; intento++) {
+      var it = carpetaTmp.getFilesByName(subidaId + '__' + n);
+      if (it.hasNext()) file = it.next(); else Utilities.sleep(1500);
+    }
+    if (!file || file.getName() !== subidaId + '__' + n) throw new Error('Falta la parte ' + (n + 1) + ' de ' + partes + ' del archivo. Intente de nuevo.');
     temporales.push(file);
     trozos.push(file.getBlob().getDataAsString());
   }
@@ -315,17 +333,40 @@ function subirFin_(subidaId, partes, f, por) {
   }
 }
 
+/** Tipo MIME por extensión cuando el navegador no lo manda (pasa con .docx, .jpg de algunos equipos). */
+function mimePorNombre_(nombre, mime) {
+  if (mime && TIPOS_PERMITIDOS.indexOf(mime) >= 0) return mime;
+  var ext = String(nombre || '').toLowerCase().split('.').pop();
+  var mapa = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+    doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  return mapa[ext] || String(mime || '');
+}
+
+/** Carpeta de la persona; si la borraron o movieron en Drive, la vuelve a crear. */
+function carpetaPersona_(persona) {
+  try {
+    var c = DriveApp.getFolderById(persona.carpetaId);
+    if (!c.isTrashed()) return c;
+  } catch (e) {}
+  var raiz = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('CARPETA_RAIZ'));
+  var base = raiz.getFoldersByName('Personal').hasNext() ? raiz.getFoldersByName('Personal').next() : raiz.createFolder('Personal');
+  var nueva = base.createFolder(persona.nombre + (persona.dui ? ' · ' + persona.dui : ''));
+  hoja_(HOJA_PERSONAL).getRange(persona._fila, COLS_PERSONAL.indexOf('carpetaId') + 1).setValue(nueva.getId());
+  return nueva;
+}
+
 function guardarArchivo_(f, base64, por) {
   var persona = filas_(HOJA_PERSONAL, COLS_PERSONAL).filter(function (x) { return x.id === f.personaId; })[0];
   if (!persona) throw new Error('No existe esa persona.');
   var categoria = CATEGORIAS.indexOf(f.categoria) >= 0 ? f.categoria : 'Otros';
-  var mime = String(f.mime || '');
+  var mime = mimePorNombre_(f.nombre, String(f.mime || ''));
   if (TIPOS_PERMITIDOS.indexOf(mime) < 0) throw new Error('Tipo de archivo no permitido (PDF, imagen o Word).');
   var bytes = Utilities.base64Decode(base64);
   if (!bytes.length) throw new Error('El archivo está vacío.');
   if (bytes.length > MAX_BYTES) throw new Error('El archivo pasa de 15 MB.');
+  verificarEspacio_(bytes.length);
   var nombre = texto_(f.nombre, 150).replace(/[\\/:*?"<>|]/g, '_') || 'documento';
-  var carpeta = DriveApp.getFolderById(persona.carpetaId);
+  var carpeta = carpetaPersona_(persona);
   var sub = carpeta.getFoldersByName(categoria).hasNext() ? carpeta.getFoldersByName(categoria).next() : carpeta.createFolder(categoria);
   var archivo = sub.createFile(Utilities.newBlob(bytes, mime, nombre));
   var id = Utilities.getUuid();
@@ -355,6 +396,16 @@ function archivoParte_(documentoId, inicio, largo) {
   inicio = Math.max(0, Number(inicio) || 0);
   largo = Math.min(Number(largo) || 3000000, 3000000);
   return { nombre: d.nombre, mime: d.mime, total: b64.length, inicio: inicio, datos: b64.substr(inicio, largo) };
+}
+
+/** Si la cuenta de Google no tiene espacio, lo dice claro (Drive + Gmail + Fotos comparten los 15 GB). */
+function verificarEspacio_(necesita) {
+  try {
+    var limite = DriveApp.getStorageLimit(), usado = DriveApp.getStorageUsed();
+    if (limite > 0 && usado + necesita > limite) {
+      throw new Error('La cuenta de Google del archivo está llena (' + (usado / 1073741824).toFixed(2) + ' de ' + (limite / 1073741824).toFixed(0) + ' GB). Vacíe la papelera de Drive o libere espacio.');
+    }
+  } catch (e) { if (String(e.message).indexOf('está llena') >= 0) throw e; }
 }
 
 function tmp_() {

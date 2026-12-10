@@ -86,6 +86,11 @@ Entradas nuevas **arriba**. Formato:
 - Archivos: src/components/services-administrativo.tsx, src/app/api/services/administrativo/route.ts, src/app/page.tsx (import, menú, título móvil, panel, grupoMenuLateral).
 - Notas: la ruta verifica role admin en serviceUsers y llama a Services `/api/integraciones/administrativo` (repo esdomed-services, commit 6b3f7ce) con las MISMAS variables del consolidado (SERVICES_API_URL, SERVICES_API_KEY); no hay variables nuevas. Para editar planes se sigue usando Services.
 
+### 2026-12-10 — Claude (Archivo digital: subidas que fallaban)
+- Cambio: el usuario no podía seguir guardando documentos desde PULSO. Code.gs: subirFin usa los ids de las partes (antes buscaba por nombre en Drive, que tarda en ver archivos nuevos), tipo MIME por extensión si el navegador no lo manda, recrea la carpeta de la persona si se borró, avisa si la cuenta Google está llena y traduce errores de cuota. PULSO: manda los ids, muestra el error junto al botón Guardar (antes solo arriba), errores HTTP 413/504 explicados y espacio de la cuenta Google en la tarjeta «Espacio en Drive».
+- Archivos: apps-script/archivo-personal/Code.gs, src/components/archivo-personal.tsx, src/app/api/archivo-personal/route.ts.
+- Notas: el usuario debe pegar el Code.gs nuevo y publicar «Nueva versión» de la implementación.
+
 ### 2026-12-09 — Claude (Archivo digital: conexión con Apps Script)
 - Cambio: PULSO mostraba «Apps Script no respondió JSON». /api/archivo-personal ahora sigue a mano el 302 de Apps Script (POST → GET a script.googleusercontent.com) y, si no llega JSON, dice la causa: pide inicio de sesión (acceso mal configurado), 404 (URL /exec equivocada), falta doPost (versión vieja) o HTTP/título de la página recibida.
 - Archivos: src/app/api/archivo-personal/route.ts.

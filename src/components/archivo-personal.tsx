@@ -49,6 +49,7 @@ type Resumen = {
   porArea: Record<string, number>;
   categorias: string[];
   actualizado: string;
+  cuenta?: { usado: number; limite: number } | null;
 };
 
 const PALETA = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
@@ -67,7 +68,12 @@ async function api<T>(accion: string, datos: Record<string, unknown> = {}): Prom
     body: JSON.stringify({ idToken, accion, ...datos }),
   });
   const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; datos?: T };
-  if (!j.ok) throw new Error(j.error || "No se pudo completar la acción.");
+  if (!j.ok) {
+    if (j.error) throw new Error(j.error);
+    if (r.status === 413) throw new Error("La parte enviada es demasiado grande para el servidor de PULSO (413).");
+    if (r.status === 504) throw new Error("Apps Script tardó más de 60 s en responder (504). Intente de nuevo; si se repite, pruebe con un archivo más liviano.");
+    throw new Error(`No se pudo completar la acción (HTTP ${r.status}).`);
+  }
   return j.datos as T;
 }
 
@@ -174,16 +180,22 @@ export function ArchivoPersonal({ isLight }: { isLight: boolean }) {
     if (archivo.size > MAX_BYTES) return setError("El archivo pasa de 15 MB.");
     setOcupado("subir");
     setError("");
+    setAviso("");
     try {
       const b64 = await leerBase64(archivo);
       const subidaId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
       const partes = Math.max(1, Math.ceil(b64.length / PARTE));
+      const ids: string[] = [];
       for (let n = 0; n < partes; n++) {
-        await api("subirParte", { subidaId, n, datos: b64.slice(n * PARTE, (n + 1) * PARTE) });
+        setAviso(partes > 1 ? `Enviando parte ${n + 1} de ${partes}…` : "Enviando…");
+        const r = await api<{ id?: string }>("subirParte", { subidaId, n, datos: b64.slice(n * PARTE, (n + 1) * PARTE) });
+        ids.push(r?.id || "");
       }
+      setAviso("Guardando en Drive…");
       await api("subirFin", {
         subidaId,
         partes,
+        ids,
         ficha: {
           ...ficha,
           categoria: ficha.categoria || categorias[0],
@@ -404,7 +416,13 @@ export function ArchivoPersonal({ isLight }: { isLight: boolean }) {
             resumen?.porVencer.length ?? "—",
             resumen?.porVencer[0] ? `${resumen.porVencer[0].persona} · ${fechaLarga(resumen.porVencer[0].vence)}` : "Sin vencimientos próximos",
           ],
-          ["Espacio en Drive", resumen ? tamano(resumen.bytes) : "—", "Fuera de PULSO"],
+          [
+            "Espacio en Drive",
+            resumen ? tamano(resumen.bytes) : "—",
+            resumen?.cuenta?.limite
+              ? `Cuenta Google: ${(resumen.cuenta.usado / 1073741824).toFixed(2)} de ${(resumen.cuenta.limite / 1073741824).toFixed(0)} GB`
+              : "Fuera de PULSO",
+          ],
         ].map(([t, v, s]) => (
           <div key={String(t)} className={`rounded-[20px] p-4 ${tarjeta}`}>
             {circulos}
@@ -646,6 +664,15 @@ export function ArchivoPersonal({ isLight }: { isLight: boolean }) {
                       />
                     </label>
                   </div>
+                  {error ? (
+                    <p className="mt-3 rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-500">
+                      {error}
+                    </p>
+                  ) : aviso ? (
+                    <p className="mt-3 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-500">
+                      {aviso}
+                    </p>
+                  ) : null}
                   <div className="mt-3 flex justify-end">
                     <button
                       type="button"

@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
 
   // Solo se reenvían los campos conocidos; el token se agrega aquí.
   const reenviar: Record<string, unknown> = { token, accion, usuario: email || uid };
-  for (const k of ["personaId", "persona", "subidaId", "n", "datos", "partes", "ficha", "documentoId", "inicio", "largo"]) {
+  for (const k of ["personaId", "persona", "subidaId", "n", "datos", "partes", "ficha", "documentoId", "inicio", "largo", "ids"]) {
     if (k in body) reenviar[k] = body[k];
   }
 
