@@ -61,6 +61,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-11 — Claude (Agenda C. Externa: botones sin rojo y modo claro menos blanco)
+- Cambio: el usuario pidió NO usar rojos en botones (no se ven en oscuro ni en claro). Botones de la agenda: principal sólido (claro #1B3A6B/blanco; oscuro #F5F7FA/#1B3A6B) y contorno. En modo claro la agenda ya no usa blanco puro (tarjeta #e9eef5, cajas #e1e8f1, campos #f1f4f8). Solo en este componente; el resto de PULSO no cambia.
+- Archivos: src/components/agenda-consulta-externa.tsx, public/manuales/agenda-consulta-externa.pdf.
+
 ### 2026-12-11 — Claude (Agenda C. Externa: colores en azul)
 - Cambio: al usuario no le gustó el verde; «Abierta» ahora es azul de PULSO (#4A8AD4/#B3C6E0 en oscuro, #DCE8F7/#1B3A6B en claro) y «Apertura extra» lavanda (#8B7BE0). Leyenda con cuadritos del mismo color, botón Abrir y mes abierto en azul. Manual actualizado.
 - Archivos: src/components/agenda-consulta-externa.tsx, public/manuales/agenda-consulta-externa.pdf.
