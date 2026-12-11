@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-11 — Claude (Agenda C. Externa: colores en azul)
+- Cambio: al usuario no le gustó el verde; «Abierta» ahora es azul de PULSO (#4A8AD4/#B3C6E0 en oscuro, #DCE8F7/#1B3A6B en claro) y «Apertura extra» lavanda (#8B7BE0). Leyenda con cuadritos del mismo color, botón Abrir y mes abierto en azul. Manual actualizado.
+- Archivos: src/components/agenda-consulta-externa.tsx, public/manuales/agenda-consulta-externa.pdf.
+
 ### 2026-12-11 — Claude (Agenda C. Externa: horas de 6:00 a. m. a 7:00 p. m.)
 - Cambio: el bloqueo por horas acepta solo de 6:00 a. m. a 7:00 p. m. (HORA_MIN/HORA_MAX; hay médicos que dan consulta desde las 6). Manual actualizado.
 - Archivos: src/components/agenda-consulta-externa.tsx, public/manuales/agenda-consulta-externa.pdf.

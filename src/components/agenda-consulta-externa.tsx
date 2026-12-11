@@ -602,9 +602,15 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
   const colorDia: Record<EstadoDia, string> = {
     feriado: isLight ? "border-slate-200 bg-slate-100 text-slate-400" : "border-white/[0.05] bg-white/[0.02] text-slate-500",
     noatiende: isLight ? "border-slate-200 bg-white text-slate-400" : "border-white/[0.06] bg-transparent text-slate-500",
-    abierto: `border-emerald-500/40 bg-emerald-500/10 ${isLight ? "text-emerald-700" : "text-emerald-100"}`,
+    // Abierta: azul de PULSO (#2F6FB5 / #9DB4D3), en armonía con el fondo azul.
+    abierto: isLight
+      ? "border-[#2F6FB5]/40 bg-[#DCE8F7] text-[#1B3A6B]"
+      : "border-[#B3C6E0]/60 bg-[#4A8AD4]/40 text-[#F5F7FA]",
     bloqueado: `border-rose-500/50 bg-rose-500/15 ${isLight ? "text-rose-600" : "text-rose-100"}`,
-    extra: `border-sky-500/50 bg-sky-500/15 ${isLight ? "text-sky-600" : "text-sky-100"}`,
+    // Apertura extra: lavanda, para distinguirla de la apertura normal.
+    extra: isLight
+      ? "border-[#8B7BE0]/60 bg-[#ECE8FD] text-[#4C3D9E]"
+      : "border-[#B8A9F0]/60 bg-[#8B7BE0]/30 text-[#F1EEFF]",
   };
   const textoEstado: Record<EstadoDia, string> = {
     feriado: "No laborable",
@@ -617,11 +623,11 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
     isLight
       ? ""
       : e === "abierto"
-        ? "text-emerald-200"
+        ? "text-[#D6E4F5]"
         : e === "bloqueado"
           ? "text-rose-200"
           : e === "extra"
-            ? "text-sky-200"
+            ? "text-[#E2DCFF]"
             : "";
 
   // --- Conteos -------------------------------------------------------------------
@@ -779,7 +785,9 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                           }}
                           className={`w-full rounded-lg border px-1 py-1.5 text-center text-[11px] font-semibold ${
                             abierta
-                              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600"
+                              ? isLight
+                                ? "border-[#2F6FB5]/40 bg-[#DCE8F7] text-[#1B3A6B]"
+                                : "border-[#B3C6E0]/60 bg-[#4A8AD4]/40 text-[#F5F7FA]"
                               : isLight
                                 ? "border-slate-200 bg-slate-50 text-slate-500"
                                 : "border-white/10 bg-white/[0.03] text-slate-400"
@@ -950,7 +958,11 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      mesMarcado?.abierta ? "bg-emerald-500/15 text-emerald-600" : "bg-amber-500/15 text-amber-600"
+                      mesMarcado?.abierta
+                        ? isLight
+                          ? "bg-[#DCE8F7] text-[#1B3A6B]"
+                          : "bg-[#2F6FB5]/40 text-[#F5F7FA]"
+                        : "bg-amber-500/15 text-amber-600"
                     }`}
                     title={mesMarcado?.abierta ? `Marcada por ${mesMarcado.porNombre || mesMarcado.por}` : ""}
                   >
@@ -1006,12 +1018,12 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                       className={`min-h-[72px] rounded-xl border p-1.5 text-left transition ${colorDia[e]} ${
                         rangos.length > 0 ? "border-amber-400/70" : ""
                       } ${
-                        sel ? "ring-2 ring-teal-400 ring-offset-1 ring-offset-transparent" : ""
+                        sel ? (isLight ? "ring-2 ring-[#1B3A6B]" : "ring-2 ring-[#F5F7FA]") : ""
                       } ${tocable ? "hover:brightness-110" : "cursor-default"} ${f === hoyKey ? "outline outline-1 outline-amber-400" : ""}`}
                     >
                       <span className="flex items-center justify-between">
                         <span className="text-sm font-bold">{Number(f.slice(8))}</span>
-                        {sel ? <span className="text-[10px] font-bold text-teal-500">✓</span> : null}
+                        {sel ? <span className="text-[11px] font-bold">✓</span> : null}
                       </span>
                       <span className={`mt-0.5 block text-[10px] font-semibold leading-tight ${tonoTexto(e)}`}>
                         {e === "feriado" ? noLab.get(f) : textoEstado[e]}
@@ -1038,11 +1050,20 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                 })}
               </div>
               <div className={`flex flex-wrap gap-3 text-[11px] ${sub}`}>
-                <span>🟩 Abierta (día que atiende)</span>
-                <span>🟥 Bloqueada</span>
-                <span>🟦 Apertura extra</span>
+                {(
+                  [
+                    ["abierto", "Abierta (día que atiende)"],
+                    ["bloqueado", "Bloqueada"],
+                    ["extra", "Apertura extra"],
+                    ["noatiende", "No atiende / no laborable"],
+                  ] as [EstadoDia, string][]
+                ).map(([e, t]) => (
+                  <span key={e} className="inline-flex items-center gap-1.5">
+                    <span className={`inline-block h-3 w-3 rounded border ${colorDia[e]}`} />
+                    {t}
+                  </span>
+                ))}
                 <span>⏱ Horas bloqueadas (el resto del día sigue abierto)</span>
-                <span>⬜ No atiende / no laborable</span>
               </div>
 
               {/* Acciones */}
@@ -1129,7 +1150,11 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                       type="button"
                       disabled={!!ocupado || seleccion.length === 0}
                       onClick={() => void aplicar("abrir")}
-                      className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-600 transition hover:bg-emerald-500/25 disabled:opacity-50"
+                      className={`rounded-xl border px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${
+                        isLight
+                          ? "border-[#2F6FB5]/40 bg-[#DCE8F7] text-[#1B3A6B] hover:bg-[#cddff4]"
+                          : "border-[#9DB4D3]/45 bg-[#2F6FB5]/35 text-[#F5F7FA] hover:bg-[#4A8AD4]/55"
+                      }`}
                     >
                       {ocupado === "abrir" ? "Guardando…" : "Abrir"}
                     </button>
@@ -1154,7 +1179,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                       return (
                         <li key={f} className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-sm ${caja}`}>
                           <span>
-                            <span className={d.estado === "bloqueado" ? "font-semibold text-rose-500" : "font-semibold text-sky-500"}>
+                            <span className={d.estado === "bloqueado" ? "font-semibold text-rose-500" : isLight ? "font-semibold text-[#4C3D9E]" : "font-semibold text-[#C9BEF7]"}>
                               {d.estado === "bloqueado" ? "Bloqueado" : "Apertura extra"}
                             </span>{" "}
                             · {NOMBRES_DIA[diaSemana(f)]} {dd}/{mm}/{y} · {d.motivo}
