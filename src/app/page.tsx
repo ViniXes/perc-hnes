@@ -20767,7 +20767,7 @@ export default function Home() {
               menuOpen ? "translate-y-0" : "translate-y-full desk:hidden"
             } ${
               isLightPanelTheme
-                ? "border border-slate-200 bg-[#eef2fb] text-slate-900"
+                ? "pulso-sidebar pulso-sidebar-claro border border-white/20 text-slate-900"
                 : "pulso-sidebar border border-white/10 bg-[#1b2537] text-slate-100"
             }`}
           >
@@ -20799,7 +20799,8 @@ export default function Home() {
                   <span className={`block h-0.5 w-4 rounded-full ${isLightPanelTheme ? "bg-[#2F6FB5]" : "bg-sky-300"}`} />
                 </span>
               </button>
-              <LogoHospitalMenu oscuro={!isLightPanelTheme} />
+              {/* El menu va sobre azul en ambos temas: logo blanco siempre. */}
+              <LogoHospitalMenu oscuro />
             </div>
 
             <div

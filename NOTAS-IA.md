@@ -50,6 +50,11 @@ _(Anotar aquí tareas abiertas, quién las tomó y su estado. Borrar o marcar �
 Entradas nuevas **arriba**. Formato:
 
 ```
+### 2026-12-11 — Claude (Menú lateral azul en modo claro)
+- Cambio: en modo claro el menú lateral ya no es blanco: lleva el mismo azul del encabezado del saludo (.pulso-hero claro, #2c5ea3→#4a8ad6) con círculos sutiles, como en oscuro. Logo blanco siempre; textos, rótulos, íconos, ítem activo, hover y pie en blanco/azul muy claro.
+- Archivos: src/app/page.tsx (clase `pulso-sidebar-claro` en el <aside> claro, `LogoHospitalMenu oscuro`), src/app/globals.css (bloque final «MENU LATERAL AZUL EN MODO CLARO»).
+- Notas: todo acotado a `.panel-shell.theme-light .pulso-sidebar-claro`; usa !important para ganar a los remapeos generales del claro.
+
 ### AAAA-MM-DD — Autor (Claude | ChatGPT)
 - Cambio: qué se hizo y por qué, en una o dos líneas.
 - Archivos: rutas principales tocadas.
