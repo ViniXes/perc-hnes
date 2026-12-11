@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-11 — Claude (Services: íconos y colores del menú)
+- Cambio: cada opción del desplegable «Services» lleva un ícono según lo que dice (`iconoServices()` por palabras del nombre) y cada sección su color, en claro y oscuro (`tonoServices()`). Los hijos usan `icon: "svc:<clave>"`.
+- Archivos: src/components/iconos-services.tsx (nuevo), src/app/page.tsx.
+
 ### 2026-12-11 — Claude (Services: secciones en acordeón)
 - Cambio: dentro del desplegable «Services», cada sección (Pacientes, Solicitudes y avisos…) es un botón que despliega solo sus opciones; una abierta a la vez y, al entrar, la de la pantalla abierta (`seccionSvcElegida`). Aplica a cualquier submenú cuyos hijos traigan `seccion`.
 - Archivos: src/app/page.tsx.

@@ -26,6 +26,7 @@ import {
   type EntradaMenuServices,
 } from "@/components/services-embebido";
 import { ServicesAccesos } from "@/components/services-accesos";
+import { dibujoServices, iconoServices, tonoServices } from "@/components/iconos-services";
 import dynamic from "next/dynamic";
 // Manuales de uso: se descarga solo al abrir la ventana (los PDF/MP4 están en /public/manuales).
 const ManualesUso = dynamic(() => import("@/components/manuales-uso"), { ssr: false });
@@ -20170,7 +20171,7 @@ export default function Home() {
                   label: p.label,
                   detail: p.detail,
                   badge: "ES",
-                  icon: "memo",
+                  icon: `svc:${iconoServices(p.label)}`,
                   seccion: p.seccion === "Inicio" ? undefined : p.seccion,
                 }))
                 .concat(
@@ -20181,7 +20182,7 @@ export default function Home() {
                           label: "Acceso por usuario",
                           detail: "Quién ve Services en PULSO",
                           badge: "ES",
-                          icon: "consolidado",
+                          icon: "svc:candado",
                           seccion: "Accesos desde PULSO",
                         },
                       ]
@@ -20940,8 +20941,11 @@ export default function Home() {
                         const seccionActiva =
                           itemChildren!.find((c) => c.id === activeSidebarSection || c.id === mobileView)?.seccion ?? "";
                         const seccionAbierta = seccionSvcElegida ?? seccionActiva;
-                        const childTint =
-                          SUBMENU_ICON_TINT[child.icon ?? ""] ?? "bg-slate-500/15 text-slate-300";
+                        // Opciones de Services: icono acorde a la opcion y color por seccion.
+                        const esSvc = (child.icon ?? "").startsWith("svc:");
+                        const childTint = esSvc
+                          ? tonoServices(child.seccion, child.label, isLightPanelTheme)
+                          : SUBMENU_ICON_TINT[child.icon ?? ""] ?? "bg-slate-500/15 text-slate-300";
                         // Rotulo de seccion dentro de un submenu largo (Services).
                         const rotuloSeccion =
                           child.seccion && child.seccion !== itemChildren![childIndex - 1]?.seccion ? child.seccion : "";
@@ -21024,7 +21028,7 @@ export default function Home() {
                                 childActive ? "ring-white/20" : "ring-transparent group-hover:ring-white/10"
                               }`}
                             >
-                              {renderSubmenuIcon(child.icon)}
+                              {esSvc ? dibujoServices((child.icon ?? "").slice(4)) : renderSubmenuIcon(child.icon)}
                             </span>
                             <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium leading-tight">
                               {child.label}
