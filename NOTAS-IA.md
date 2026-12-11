@@ -56,6 +56,11 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-11 — Claude (Agenda C. Externa: horas, Dra. Gil y manual)
+- Cambio: en «Agenda. C. Externa» se pueden bloquear rangos de horas dentro del día («Solo unas horas», p. ej. permiso de 7:00 a 10:00; el resto del día sigue abierto), campo `horas` {fecha: [{id, desde, hasta, motivo, nota, por, porNombre, at}]}. La Dra. Katherinne Gil (acceso `panel-memos-sis`) la ve en solo lectura. Manual PDF en public/manuales/agenda-consulta-externa.pdf (en «Manuales de uso» para quien ve la agenda).
+- Archivos: src/components/agenda-consulta-externa.tsx, src/app/page.tsx, src/components/manuales-uso.tsx, firestore-rules.txt / firestore.rules (lectura agendaCELectura), public/manuales/.
+- Notas: reglas por publicar (solo cambió la lectura de agendaConsultaExterna).
+
 ### 2026-12-11 — Claude (menú «Agenda. C. Externa»)
 - Cambio: nuevo menú «Agenda. C. Externa» (grupo Consulta Externa) para bloquear y abrir la agenda de los médicos especialistas de C.E. (memo 2026-HNES-CEX-11): calendario lunes a viernes por médico, bloqueo con motivo (días o rango, opcional a toda la especialidad), apertura extra, «Marcar mes abierto», resumen del año y Excel. Sábado, domingo, asuetos y vacaciones institucionales 2027 (RRHH: 239 días hábiles) no se tocan.
 - Acceso: todos los admins, la Jefatura de C.E. (division consulta-externa + "Jefatura de Consulta Externa") y el acceso otorgable `panel-agenda-ce` (Dr. César Cartagena; se da en Usuarios > Permisos).

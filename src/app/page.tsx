@@ -5259,11 +5259,13 @@ export default function Home() {
   // AGENDA. C. EXTERNA (11/12/2026): todos los administradores, la Jefatura de
   // Consulta Externa (Dra. Benitez) y la cuenta con el acceso "panel-agenda-ce"
   // (Dr. Cesar Cartagena). Las reglas de Firestore (agendaConsultaExterna) piden lo mismo.
-  const puedeVerAgendaCE =
+  const puedeEditarAgendaCE =
     !isMinsal &&
     (isAdmin ||
       (serviceProfile?.division === "consulta-externa" && serviceProfile?.serviceName === JEFATURA_CE_NOMBRE) ||
       hasGrant(GRANT_AGENDA_CE));
+  // La Dra. Katherinne Gil (SIS, acceso "panel-memos-sis") la VE en solo lectura.
+  const puedeVerAgendaCE = puedeEditarAgendaCE || (!isMinsal && hasGrant(GRANT_MEMOS_SIS));
   // Submenu C.E. Clinico > Personal desvinculado oculto temporalmente (08/12/2026).
   const DESVINCULADOS_OCULTO = true;
   const esRrhhDesvinculados = hasGrant("panel-desvinculados");
@@ -26230,7 +26232,7 @@ export default function Home() {
                 isLight={isLightPanelTheme}
                 usuario={serviceProfile?.email || user?.email || ""}
                 nombreUsuario={welcomeName}
-                puedeEditar={!ghostUid}
+                puedeEditar={puedeEditarAgendaCE && !ghostUid}
                 blockedDates={currentBlockedDates}
               />
             </div>
@@ -31276,6 +31278,7 @@ export default function Home() {
                 memosConsultaExterna: esJefaturaCEPerfil,
                 bandejaMemos: !!bandejaMemos,
                 gestorComite: puedeGestionarCec,
+                agendaCE: puedeVerAgendaCE,
               }}
               onClose={() => setShowManuales(false)}
             />

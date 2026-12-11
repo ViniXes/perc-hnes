@@ -28,6 +28,8 @@ export type PerfilManuales = {
   bandejaMemos: boolean;
   /** Administradores y gestores del Comité de Expediente Clínico (cecGestor). */
   gestorComite: boolean;
+  /** Ve el menú «Agenda. C. Externa» (admins, Jefatura C.E., Dr. Cartagena, Dra. Gil). */
+  agendaCE?: boolean;
 };
 
 type Manual = {
@@ -78,6 +80,13 @@ const MANUALES: Manual[] = [
     detalle: "Cómo abrir y volver a bloquear las listas del comité en «Control de captura» y cómo funciona el cierre del 5to día hábil a las 11:59 p. m.",
     pdf: "/manuales/comite-control-captura.pdf",
     para: (p) => p.gestorComite,
+  },
+  {
+    id: "agenda-ce",
+    titulo: "Agenda de Consulta Externa",
+    detalle: "Bloquear y abrir la agenda de los médicos especialistas: días completos, horas, rangos de fechas y mes abierto.",
+    pdf: "/manuales/agenda-consulta-externa.pdf",
+    para: (p) => !!p.agendaCE,
   },
   {
     id: "hospitales-monitoreo",

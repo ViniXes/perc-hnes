@@ -61,9 +61,21 @@ type MarcaDia = {
   at: string;
 };
 type MarcaMes = { abierta: boolean; por: string; porNombre: string; at: string };
+/** Bloqueo de unas horas dentro del día (p. ej. permiso: entra a las 10:00). */
+type RangoHoras = {
+  id: string;
+  desde: string; // "HH:MM"
+  hasta: string; // "HH:MM"
+  motivo: string;
+  nota?: string;
+  por: string;
+  porNombre: string;
+  at: string;
+};
 type AgendaDoc = {
   dias: Record<string, MarcaDia>;
   meses: Record<string, MarcaMes>;
+  horas: Record<string, RangoHoras[]>;
 };
 type Config = { extras: MedicoCE[]; ocultos: string[] };
 
@@ -80,6 +92,14 @@ type Props = {
 };
 
 const ANIO_AGENDA = 2027;
+
+/** "07:00" -> "7:00 a. m."; "13:30" -> "1:30 p. m." */
+function fmtHora(hhmm: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  if (!Number.isFinite(h)) return hhmm;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
+}
 
 export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEditar, blockedDates }: Props) {
   const hoy = new Date();
@@ -100,6 +120,9 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
   const [motivo, setMotivo] = useState(MOTIVOS_BLOQUEO[0]);
   const [nota, setNota] = useState("");
   const [todaEspecialidad, setTodaEspecialidad] = useState(false);
+  const [modo, setModo] = useState<"dia" | "horas">("dia");
+  const [horaDesde, setHoraDesde] = useState("07:00");
+  const [horaHasta, setHoraHasta] = useState("10:00");
   const [rangoDesde, setRangoDesde] = useState("");
   const [rangoHasta, setRangoHasta] = useState("");
   const [ocupado, setOcupado] = useState("");
@@ -122,8 +145,13 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
       (snap) => {
         const out: Record<string, AgendaDoc> = {};
         snap.forEach((d) => {
-          const data = d.data() as { medicoId?: string; dias?: AgendaDoc["dias"]; meses?: AgendaDoc["meses"] };
-          if (data.medicoId) out[data.medicoId] = { dias: data.dias ?? {}, meses: data.meses ?? {} };
+          const data = d.data() as {
+            medicoId?: string;
+            dias?: AgendaDoc["dias"];
+            meses?: AgendaDoc["meses"];
+            horas?: AgendaDoc["horas"];
+          };
+          if (data.medicoId) out[data.medicoId] = { dias: data.dias ?? {}, meses: data.meses ?? {}, horas: data.horas ?? {} };
         });
         setDocs(out);
         setCargando(false);
@@ -178,7 +206,11 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
 
   // --- Escritura ----------------------------------------------------------------
   const ahora = () => new Date().toISOString();
-  const guardarDias = async (m: MedicoCE, cambios: Record<string, MarcaDia | FieldValue>) => {
+  const guardarDias = async (
+    m: MedicoCE,
+    cambios: Record<string, MarcaDia | FieldValue>,
+    horas: Record<string, RangoHoras[] | FieldValue> = {},
+  ) => {
     await setDoc(
       doc(db, COLECCION_AGENDA_CE, `${anio}__${m.id}`),
       {
@@ -187,6 +219,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
         medicoNombre: m.nombre,
         especialidad: m.especialidad,
         dias: cambios,
+        ...(Object.keys(horas).length > 0 ? { horas } : {}),
         actualizadoPor: usuario,
         actualizadoEn: serverTimestamp(),
       },
@@ -200,6 +233,11 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
       setError("Escriba el detalle del motivo.");
       return;
     }
+    const porHoras = accion === "bloquear" && modo === "horas";
+    if (porHoras && (!horaDesde || !horaHasta || horaDesde >= horaHasta)) {
+      setError("La hora «Desde» debe ser antes que la hora «Hasta».");
+      return;
+    }
     setError("");
     setOcupado(accion);
     const destino = todaEspecialidad ? medicos.filter((x) => x.especialidad === medico.especialidad) : [medico];
@@ -207,10 +245,37 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
     try {
       for (const m of destino) {
         const cambios: Record<string, MarcaDia | FieldValue> = {};
+        const horas: Record<string, RangoHoras[] | FieldValue> = {};
         for (const f of seleccion) {
           const est = estadoDe(m, f);
           const atiende = horarioDelDia(m, diaSemana(f)).length > 0;
           if (est === "feriado") continue;
+          const rangos = docs[m.id]?.horas?.[f] ?? [];
+          if (porHoras) {
+            // Solo en días que el médico atiende (o con apertura extra).
+            if (est !== "abierto" && est !== "extra") continue;
+            horas[f] = [
+              ...rangos,
+              {
+                id: `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+                desde: horaDesde,
+                hasta: horaHasta,
+                motivo,
+                nota: nota.trim(),
+                por: usuario,
+                porNombre: nombreUsuario,
+                at: ahora(),
+              },
+            ].sort((a, b) => a.desde.localeCompare(b.desde));
+            total++;
+            continue;
+          }
+          // Bloquear el día completo o abrirlo limpia las horas bloqueadas de ese día.
+          if (rangos.length > 0) horas[f] = deleteField();
+          if (accion === "abrir" && rangos.length > 0 && (est === "abierto" || est === "extra")) {
+            total++;
+            continue;
+          }
           if (accion === "bloquear") {
             if (est === "abierto") {
               cambios[f] = {
@@ -242,15 +307,27 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
           }
           total++;
         }
-        if (Object.keys(cambios).length > 0) await guardarDias(m, cambios);
+        if (Object.keys(cambios).length > 0 || Object.keys(horas).length > 0) await guardarDias(m, cambios, horas);
       }
       setSeleccion([]);
       setNota("");
       setAviso(
         total === 0
           ? "No había días que cambiar en la selección."
-          : `${accion === "bloquear" ? "Bloqueado" : "Abierto"}: ${total} día${total === 1 ? "" : "s"}${destino.length > 1 ? ` en ${destino.length} médicos` : ""}.`,
+          : `${porHoras ? `Horas bloqueadas (${fmtHora(horaDesde)} a ${fmtHora(horaHasta)})` : accion === "bloquear" ? "Bloqueado" : "Abierto"}: ${total} día${total === 1 ? "" : "s"}${destino.length > 1 ? ` en ${destino.length} médicos` : ""}.`,
       );
+    } catch {
+      setError("No se pudo guardar. Revise su conexión o sus permisos.");
+    } finally {
+      setOcupado("");
+    }
+  };
+
+  const quitarRango = async (m: MedicoCE, f: string, id: string) => {
+    setOcupado(`r${id}`);
+    try {
+      const resto = (docs[m.id]?.horas?.[f] ?? []).filter((r) => r.id !== id);
+      await guardarDias(m, {}, { [f]: resto.length > 0 ? resto : deleteField() });
     } catch {
       setError("No se pudo guardar. Revise su conexión o sus permisos.");
     } finally {
@@ -403,7 +480,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
         ws1,
         "BLOQUEOS Y APERTURAS DE AGENDA",
         ["ESPECIALIDAD", "MÉDICO", "FECHA", "DÍA", "ESTADO", "MOTIVO", "DETALLE", "REGISTRADO POR"],
-        [22, 42, 13, 12, 16, 26, 34, 28],
+        [22, 42, 13, 12, 34, 26, 34, 28],
       );
       for (const m of medicos) {
         const dias = Object.entries(docs[m.id]?.dias ?? {}).sort(([a], [b]) => a.localeCompare(b));
@@ -419,6 +496,22 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
             d.nota ?? "",
             d.porNombre || d.por,
           ]);
+        }
+        const horas = Object.entries(docs[m.id]?.horas ?? {}).sort(([a], [b]) => a.localeCompare(b));
+        for (const [f, lista] of horas) {
+          const [y, mm, dd] = f.split("-");
+          for (const r of lista) {
+            ws1.addRow([
+              nombreEspecialidad(m.especialidad),
+              m.nombre,
+              `${dd}/${mm}/${y}`,
+              NOMBRES_DIA[diaSemana(f)],
+              `Horas bloqueadas ${fmtHora(r.desde)} a ${fmtHora(r.hasta)}`,
+              r.motivo,
+              r.nota ?? "",
+              r.porNombre || r.por,
+            ]);
+          }
         }
       }
 
@@ -528,12 +621,16 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
   const conteoMes = (m: MedicoCE, mm: number) => {
     let abiertos = 0;
     let bloqueados = 0;
+    let parciales = 0;
     for (const f of diasHabilesDelMes(anio, mm)) {
       const e = estadoDe(m, f);
-      if (e === "abierto" || e === "extra") abiertos++;
+      if (e === "abierto" || e === "extra") {
+        abiertos++;
+        if ((docs[m.id]?.horas?.[f] ?? []).length > 0) parciales++;
+      }
       if (e === "bloqueado") bloqueados++;
     }
-    return { abiertos, bloqueados };
+    return { abiertos, bloqueados, parciales };
   };
   const diasHabilesAnio = useMemo(() => {
     let n = 0;
@@ -543,6 +640,11 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
 
   const marcasMedico = medico
     ? Object.entries(docs[medico.id]?.dias ?? {}).sort(([a], [b]) => a.localeCompare(b))
+    : [];
+  const horasMedico = medico
+    ? Object.entries(docs[medico.id]?.horas ?? {})
+        .sort(([a], [b]) => a.localeCompare(b))
+        .flatMap(([f, lista]) => lista.map((r) => ({ f, r })))
     : [];
   const mesMarcado = medico ? docs[medico.id]?.meses?.[mesId(mes0)] : undefined;
   const conferencia = medico ? CONFERENCIAS_CE.filter((c) => c.especialidad === medico.especialidad) : [];
@@ -679,6 +781,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                           {abierta ? "✓" : "—"}
                           <span className="block text-[10px] font-normal">
                             {c.abiertos}d{c.bloqueados ? <span className="text-rose-500"> · {c.bloqueados}B</span> : null}
+                            {c.parciales ? <span className="text-amber-500"> · {c.parciales}H</span> : null}
                           </span>
                         </button>
                       </td>
@@ -689,7 +792,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
             </tbody>
           </table>
           <p className={`mt-2 text-xs ${sub}`}>
-            ✓ = agenda del mes abierta · — = pendiente de abrir · «d» = días de atención · «B» = días bloqueados. Toque una
+            ✓ = agenda del mes abierta · — = pendiente de abrir · «d» = días de atención · «B» = días bloqueados · «H» = días con horas bloqueadas. Toque una
             celda para ir al calendario.
           </p>
         </div>
@@ -874,6 +977,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                 {diasMes.map((f) => {
                   const e = estadoDe(medico, f);
                   const marca = docs[medico.id]?.dias?.[f];
+                  const rangos = e === "abierto" || e === "extra" ? (docs[medico.id]?.horas?.[f] ?? []) : [];
                   const bloques = horarioDelDia(medico, diaSemana(f));
                   const sel = seleccion.includes(f);
                   const tocable = puedeEditar && e !== "feriado";
@@ -886,11 +990,15 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                       title={
                         e === "feriado"
                           ? noLab.get(f)
-                          : marca
+                          : rangos.length > 0
+                            ? rangos.map((r) => `Bloqueado ${fmtHora(r.desde)} a ${fmtHora(r.hasta)}: ${r.motivo}${r.nota ? ` (${r.nota})` : ""}`).join(" · ")
+                            : marca
                             ? `${marca.motivo}${marca.nota ? ` · ${marca.nota}` : ""} · ${marca.porNombre || marca.por}`
                             : bloques.map((b) => `${b.hora} ${b.actividad}`).join(" · ")
                       }
                       className={`min-h-[72px] rounded-xl border p-1.5 text-left transition ${colorDia[e]} ${
+                        rangos.length > 0 ? "border-amber-400/70" : ""
+                      } ${
                         sel ? "ring-2 ring-teal-400 ring-offset-1 ring-offset-transparent" : ""
                       } ${tocable ? "hover:brightness-110" : "cursor-default"} ${f === hoyKey ? "outline outline-1 outline-amber-400" : ""}`}
                     >
@@ -904,9 +1012,20 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                       {e === "bloqueado" && marca ? (
                         <span className={`block text-[10px] leading-tight ${tonoTexto(e)}`}>{marca.motivo}</span>
                       ) : null}
-                      {e === "abierto" ? (
+                      {e === "abierto" && rangos.length === 0 ? (
                         <span className={`hidden text-[10px] leading-tight sm:block ${tonoTexto(e)}`}>{bloques[0]?.hora}</span>
                       ) : null}
+                      {rangos.map((r) => (
+                        <span
+                          key={r.id}
+                          className={`mt-0.5 block rounded px-1 text-[10px] font-semibold leading-tight ${
+                            isLight ? "bg-amber-100 text-amber-800" : "bg-amber-400/20 text-amber-100"
+                          }`}
+                        >
+                          ⏱ {fmtHora(r.desde).replace(" a. m.", "a").replace(" p. m.", "p")}–
+                          {fmtHora(r.hasta).replace(" a. m.", "a").replace(" p. m.", "p")}
+                        </span>
+                      ))}
                     </button>
                   );
                 })}
@@ -915,6 +1034,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                 <span>🟩 Abierta (día que atiende)</span>
                 <span>🟥 Bloqueada</span>
                 <span>🟦 Apertura extra</span>
+                <span>⏱ Horas bloqueadas (el resto del día sigue abierto)</span>
                 <span>⬜ No atiende / no laborable</span>
               </div>
 
@@ -944,6 +1064,30 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                       ? "Toque uno o varios días del calendario, o elija un rango."
                       : `${seleccion.length} día${seleccion.length === 1 ? "" : "s"} seleccionado${seleccion.length === 1 ? "" : "s"}.`}
                   </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={etiqueta + " mb-0"}>Bloquear</span>
+                    <button type="button" className={chip(modo === "dia")} onClick={() => setModo("dia")}>
+                      Día completo
+                    </button>
+                    <button type="button" className={chip(modo === "horas")} onClick={() => setModo("horas")}>
+                      Solo unas horas
+                    </button>
+                  </div>
+                  {modo === "horas" ? (
+                    <div className="flex flex-wrap items-end gap-2">
+                      <label className="block">
+                        <span className={etiqueta}>Bloquear desde</span>
+                        <input type="time" step={900} className={input} value={horaDesde} onChange={(e) => setHoraDesde(e.target.value)} />
+                      </label>
+                      <label className="block">
+                        <span className={etiqueta}>Hasta</span>
+                        <input type="time" step={900} className={input} value={horaHasta} onChange={(e) => setHoraHasta(e.target.value)} />
+                      </label>
+                      <p className={`pb-2 text-xs ${sub}`}>
+                        Ej.: su turno es de 7:00 a. m. y tiene permiso para entrar a las 10:00 → bloquee de 7:00 a 10:00.
+                      </p>
+                    </div>
+                  ) : null}
                   <div className="grid gap-2 sm:grid-cols-2">
                     <label className="block">
                       <span className={etiqueta}>Motivo del bloqueo</span>
@@ -971,7 +1115,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                       onClick={() => void aplicar("bloquear")}
                       className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-500/25 disabled:opacity-50"
                     >
-                      {ocupado === "bloquear" ? "Guardando…" : "Bloquear"}
+                      {ocupado === "bloquear" ? "Guardando…" : modo === "horas" ? "Bloquear horas" : "Bloquear día"}
                     </button>
                     <button
                       type="button"
@@ -983,7 +1127,8 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                     </button>
                   </div>
                   <p className={`text-[11px] ${sub}`}>
-                    «Bloquear» cierra los días que el médico atiende. «Abrir» quita el bloqueo; en un día que el médico no
+                    «Bloquear día» cierra los días que el médico atiende. «Bloquear horas» cierra solo ese rango y el resto
+                    del día sigue abierto. «Abrir» quita los bloqueos (del día y de horas); en un día que el médico no
                     atiende, lo abre como apertura extra.
                   </p>
                 </div>
@@ -992,7 +1137,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
               {/* Lista de marcas del año */}
               <div>
                 <p className={`text-sm font-semibold ${titulo}`}>Bloqueos y aperturas extra de {anio}</p>
-                {marcasMedico.length === 0 ? (
+                {marcasMedico.length === 0 && horasMedico.length === 0 ? (
                   <p className={`mt-1 text-sm ${sub}`}>Ninguno: la agenda sigue el horario normal.</p>
                 ) : (
                   <ul className="mt-2 space-y-1">
@@ -1014,6 +1159,31 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                               className={`${btnSec} px-2 py-1 text-xs`}
                               disabled={!!ocupado}
                               onClick={() => void quitarMarca(medico, f)}
+                            >
+                              Quitar
+                            </button>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                    {horasMedico.map(({ f, r }) => {
+                      const [y, mm, dd] = f.split("-");
+                      return (
+                        <li key={r.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-sm ${caja}`}>
+                          <span>
+                            <span className="font-semibold text-amber-500">
+                              Horas bloqueadas {fmtHora(r.desde)} a {fmtHora(r.hasta)}
+                            </span>{" "}
+                            · {NOMBRES_DIA[diaSemana(f)]} {dd}/{mm}/{y} · {r.motivo}
+                            {r.nota ? ` · ${r.nota}` : ""}
+                            <span className={`ml-1 text-[11px] ${sub}`}>({r.porNombre || r.por})</span>
+                          </span>
+                          {puedeEditar ? (
+                            <button
+                              type="button"
+                              className={`${btnSec} px-2 py-1 text-xs`}
+                              disabled={!!ocupado}
+                              onClick={() => void quitarRango(medico, f, r.id)}
                             >
                               Quitar
                             </button>

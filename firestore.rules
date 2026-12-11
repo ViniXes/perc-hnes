@@ -97,6 +97,8 @@ rules_version = '2';
 //     escriben todos los administradores, la Jefatura de Consulta Externa y la
 //     cuenta con el acceso 'panel-agenda-ce' (Dr. Cesar Cartagena). Borrar un
 //     documento: solo los administradores.
+//     La Dra. Katherinne Gil (acceso 'panel-memos-sis') solo la LEE.
+//     Ademas de dias completos, se bloquean rangos de horas (campo horas).
 // =============================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -456,8 +458,14 @@ service cloud.firestore {
                  && userProfile().get('serviceName', '') == 'Jefatura de Consulta Externa')
                 || userProfile().get('menuGrants', []).hasAny(['panel-agenda-ce'])));
     }
+    // La Dra. Katherinne Gil (SIS, acceso 'panel-memos-sis') solo la lee.
+    function agendaCELectura() {
+      return agendaCE()
+        || (tienePerfil() && noEsMinsal()
+            && userProfile().get('menuGrants', []).hasAny(['panel-memos-sis']));
+    }
     match /agendaConsultaExterna/{docId} {
-      allow read: if agendaCE();
+      allow read: if agendaCELectura();
       allow create, update: if agendaCE()
         && (docId == 'config' || docId.matches('^20[0-9]{2}__[a-z0-9-]{1,80}$'));
       allow delete: if isAdmin();
