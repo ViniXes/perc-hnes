@@ -50,6 +50,10 @@ _(Anotar aquí tareas abiertas, quién las tomó y su estado. Borrar o marcar �
 Entradas nuevas **arriba**. Formato:
 
 ```
+### 2026-12-11 — Claude (Comité CEC: «Entregada» en azul en modo claro)
+- Cambio: al usuario no le armonizaba el verde; en modo claro el chip «✓ Entregada» de las listas del Comité de Expediente Clínico pasa a azul PULSO (#DCE8F7 / #1B3A6B, aro #2F6FB5 25%), igual que «Abierta» en la agenda de C.E. Modo oscuro sin cambios.
+- Archivos: src/app/page.tsx (`chipOk`).
+
 ### 2026-12-11 — Claude (Menú lateral azul en modo claro)
 - Cambio: en modo claro el menú lateral ya no es blanco: lleva el mismo azul del encabezado del saludo (.pulso-hero claro, #2c5ea3→#4a8ad6) con círculos sutiles, como en oscuro. Logo blanco siempre; textos, rótulos, íconos, ítem activo, hover y pie en blanco/azul muy claro.
 - Archivos: src/app/page.tsx (clase `pulso-sidebar-claro` en el <aside> claro, `LogoHospitalMenu oscuro`), src/app/globals.css (bloque final «MENU LATERAL AZUL EN MODO CLARO»).

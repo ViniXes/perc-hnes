@@ -23985,7 +23985,7 @@ export default function Home() {
                   </svg>
                 );
                 const chip = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold";
-                const chipOk = L ? "bg-emerald-100 text-emerald-700" : "bg-emerald-400/[0.14] text-emerald-300";
+                const chipOk = L ? "bg-[#DCE8F7] text-[#1B3A6B] ring-1 ring-[#2F6FB5]/25" : "bg-emerald-400/[0.14] text-emerald-300";
                 const chipPend = L ? "bg-amber-100 text-amber-700" : "bg-amber-400/[0.13] text-amber-300";
                 const colorAbierta = L ? "text-[#1d5fa8]" : "text-[#7dd3fc]";
 
