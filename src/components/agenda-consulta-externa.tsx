@@ -33,7 +33,7 @@ import {
 import type { Workbook } from "exceljs";
 import { db } from "@/lib/firestore";
 import { getDateKey } from "@/lib/periodos";
-import { BTN_EXCEL, BTN_GUARDAR } from "@/components/ui-basicos";
+import { BTN_EXCEL } from "@/components/ui-basicos";
 import {
   COLECCION_AGENDA_CE,
   CONFERENCIAS_CE,
@@ -573,12 +573,12 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
   };
 
   // --- Estilos ---------------------------------------------------------------------
-  const tarjeta = isLight ? "border border-slate-200 bg-white text-slate-900" : "border border-white/10 bg-[#202c41] text-slate-100";
+  const tarjeta = isLight ? "border border-[#cdd7e4] bg-[#e9eef5] text-slate-900" : "border border-white/10 bg-[#202c41] text-slate-100";
   const sub = isLight ? "text-slate-500" : "text-slate-400";
   const titulo = isLight ? "text-slate-900" : "text-white";
   const input = `w-full rounded-xl px-3 py-2 text-sm outline-none transition focus:border-teal-400/60 disabled:opacity-60 ${
     isLight
-      ? "border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400"
+      ? "border border-[#c9d4e2] bg-[#f1f4f8] text-slate-900 placeholder:text-slate-500"
       : "border border-white/[0.08] bg-white/[0.035] text-white placeholder:text-slate-500"
   }`;
   const desplegable = `${input} ${
@@ -587,24 +587,36 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
   const etiqueta = `mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] ${sub}`;
   const btnSec = `rounded-xl px-3 py-2 text-sm font-semibold transition disabled:opacity-50 ${
     isLight
-      ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+      ? "border border-[#c9d4e2] bg-[#f1f4f8] text-slate-700 hover:bg-[#e3e9f1]"
       : "border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]"
   }`;
-  const caja = isLight ? "border-slate-200 bg-slate-50/60" : "border-white/[0.07] bg-white/[0.02]";
+  // Botones de acción (sin rojos: no se ven en el fondo azul). Principal sólido y
+  // contorno, con buen contraste en modo oscuro y claro.
+  const btnPrincipal = `rounded-xl px-4 py-2 text-sm font-bold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${
+    isLight ? "bg-[#1B3A6B] text-white hover:bg-[#244a85]" : "bg-[#F5F7FA] text-[#1B3A6B] hover:bg-white"
+  }`;
+  const btnContorno = `rounded-xl border-2 px-4 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+    isLight
+      ? "border-[#1B3A6B] bg-transparent text-[#1B3A6B] hover:bg-[#dbe3ee]"
+      : "border-[#F5F7FA]/85 bg-transparent text-[#F5F7FA] hover:bg-white/10"
+  }`;
+  const caja = isLight ? "border-[#cdd7e4] bg-[#e1e8f1]" : "border-white/[0.07] bg-white/[0.02]";
   const chip = (activo: boolean) =>
     `rounded-full px-3 py-1 text-xs font-semibold transition ${
       activo
-        ? `bg-teal-500/20 ring-1 ring-inset ring-teal-500/40 ${isLight ? "text-teal-700" : "text-teal-100"}`
+        ? isLight
+          ? "bg-[#1B3A6B] text-white ring-1 ring-inset ring-[#1B3A6B]"
+          : "bg-[#F5F7FA] text-[#1B3A6B] ring-1 ring-inset ring-white"
         : isLight
-          ? "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          ? "bg-[#dbe3ee] text-slate-700 hover:bg-[#cfd9e6]"
           : "bg-white/[0.05] text-slate-300 hover:bg-white/[0.1]"
     }`;
   const colorDia: Record<EstadoDia, string> = {
-    feriado: isLight ? "border-slate-200 bg-slate-100 text-slate-400" : "border-white/[0.05] bg-white/[0.02] text-slate-500",
-    noatiende: isLight ? "border-slate-200 bg-white text-slate-400" : "border-white/[0.06] bg-transparent text-slate-500",
+    feriado: isLight ? "border-[#cdd7e4] bg-[#d9e0e9] text-slate-500" : "border-white/[0.05] bg-white/[0.02] text-slate-500",
+    noatiende: isLight ? "border-[#cdd7e4] bg-[#eef2f7] text-slate-500" : "border-white/[0.06] bg-transparent text-slate-500",
     // Abierta: azul de PULSO (#2F6FB5 / #9DB4D3), en armonía con el fondo azul.
     abierto: isLight
-      ? "border-[#2F6FB5]/40 bg-[#DCE8F7] text-[#1B3A6B]"
+      ? "border-[#2F6FB5]/45 bg-[#cfdff2] text-[#1B3A6B]"
       : "border-[#B3C6E0]/60 bg-[#4A8AD4]/40 text-[#F5F7FA]",
     bloqueado: `border-rose-500/50 bg-rose-500/15 ${isLight ? "text-rose-600" : "text-rose-100"}`,
     // Apertura extra: lavanda, para distinguirla de la apertura normal.
@@ -699,7 +711,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
             type="button"
             disabled={!!ocupado}
             onClick={() => void descargarExcel()}
-            className={`${BTN_EXCEL} rounded-xl px-3 py-2 text-sm font-semibold transition disabled:opacity-50`}
+            className={isLight ? btnContorno : `${BTN_EXCEL} rounded-xl px-3 py-2 text-sm font-semibold transition disabled:opacity-50`}
           >
             {ocupado === "excel" ? "Procesando…" : "Descargar Excel"}
           </button>
@@ -786,10 +798,10 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                           className={`w-full rounded-lg border px-1 py-1.5 text-center text-[11px] font-semibold ${
                             abierta
                               ? isLight
-                                ? "border-[#2F6FB5]/40 bg-[#DCE8F7] text-[#1B3A6B]"
+                                ? "border-[#2F6FB5]/45 bg-[#cfdff2] text-[#1B3A6B]"
                                 : "border-[#B3C6E0]/60 bg-[#4A8AD4]/40 text-[#F5F7FA]"
                               : isLight
-                                ? "border-slate-200 bg-slate-50 text-slate-500"
+                                ? "border-[#cdd7e4] bg-[#eef2f7] text-slate-500"
                                 : "border-white/10 bg-white/[0.03] text-slate-400"
                           }`}
                         >
@@ -829,9 +841,11 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                   }}
                   className={`block w-full rounded-xl border px-3 py-2 text-left transition ${
                     activo
-                      ? "border-teal-400/60 bg-teal-500/10"
+                      ? isLight
+                        ? "border-[#1B3A6B]/60 bg-[#cfdff2]"
+                        : "border-[#B3C6E0]/70 bg-[#4A8AD4]/30"
                       : isLight
-                        ? "border-slate-200 hover:bg-slate-50"
+                        ? "border-[#cdd7e4] hover:bg-[#dfe6ef]"
                         : "border-white/[0.07] hover:bg-white/[0.04]"
                   }`}
                 >
@@ -896,7 +910,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                   type="button"
                   disabled={!!ocupado}
                   onClick={() => void agregarMedico()}
-                  className={`${BTN_GUARDAR} w-full rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50`}
+                  className={`${btnPrincipal} w-full`}
                 >
                   Guardar médico
                 </button>
@@ -974,7 +988,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                     <button
                       type="button"
                       disabled={!!ocupado}
-                      className={mesMarcado?.abierta ? btnSec : `${BTN_GUARDAR} rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50`}
+                      className={mesMarcado?.abierta ? btnContorno : btnPrincipal}
                       onClick={() => void marcarMes(medico, mes0, !mesMarcado?.abierta)}
                     >
                       {mesMarcado?.abierta ? "Volver a pendiente" : "Marcar mes abierto"}
@@ -1015,7 +1029,7 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                             ? `${marca.motivo}${marca.nota ? ` · ${marca.nota}` : ""} · ${marca.porNombre || marca.por}`
                             : bloques.map((b) => `${b.hora} ${b.actividad}`).join(" · ")
                       }
-                      className={`min-h-[72px] rounded-xl border p-1.5 text-left transition ${colorDia[e]} ${
+                      className={`min-h-[72px] rounded-xl border p-1.5 text-left transition-[filter] ${colorDia[e]} ${
                         rangos.length > 0 ? "border-amber-400/70" : ""
                       } ${
                         sel ? (isLight ? "ring-2 ring-[#1B3A6B]" : "ring-2 ring-[#F5F7FA]") : ""
@@ -1142,20 +1156,18 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                       type="button"
                       disabled={!!ocupado || seleccion.length === 0}
                       onClick={() => void aplicar("bloquear")}
-                      className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-500/25 disabled:opacity-50"
+                      className={`${btnPrincipal} inline-flex items-center gap-1.5`}
                     >
+                      <span aria-hidden="true">🔒</span>
                       {ocupado === "bloquear" ? "Guardando…" : modo === "horas" ? "Bloquear horas" : "Bloquear día"}
                     </button>
                     <button
                       type="button"
                       disabled={!!ocupado || seleccion.length === 0}
                       onClick={() => void aplicar("abrir")}
-                      className={`rounded-xl border px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${
-                        isLight
-                          ? "border-[#2F6FB5]/40 bg-[#DCE8F7] text-[#1B3A6B] hover:bg-[#cddff4]"
-                          : "border-[#9DB4D3]/45 bg-[#2F6FB5]/35 text-[#F5F7FA] hover:bg-[#4A8AD4]/55"
-                      }`}
+                      className={`${btnContorno} inline-flex items-center gap-1.5`}
                     >
+                      <span aria-hidden="true">🔓</span>
                       {ocupado === "abrir" ? "Guardando…" : "Abrir"}
                     </button>
                   </div>
