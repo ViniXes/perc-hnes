@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-11 — Claude (Services: secciones en acordeón)
+- Cambio: dentro del desplegable «Services», cada sección (Pacientes, Solicitudes y avisos…) es un botón que despliega solo sus opciones; una abierta a la vez y, al entrar, la de la pantalla abierta (`seccionSvcElegida`). Aplica a cualquier submenú cuyos hijos traigan `seccion`.
+- Archivos: src/app/page.tsx.
+
 ### 2026-12-10 — Claude (Services: el menú de services va dentro del menú de PULSO)
 - Cambio: el usuario quiere manejar services desde el menú de PULSO, sin el menú propio de services dentro de la pantalla. Vuelve el desplegable «Services» (`panel-svc-grupo`), pero ahora sus opciones son el menú de services DE ESA PERSONA: `/api/services/accesos` (`mio`) pide a services `/api/integraciones/menu?uid=` (lo arma services con sus registros de navegación, incluidos Consulta Externa y Mi horario) y PULSO lo pinta con rótulos de sección. Todas las pantallas abren con `?pulsoMenu=1` y services oculta su lateral en todas las rutas. Admin sin pareja guardada: se le busca su cuenta de services por DUI/correo/usuario/nombre; si no hay, lista fija `PANTALLAS_SERVICES`. «Acceso por usuario» vuelve al final del desplegable.
 - Archivos: src/app/page.tsx, src/app/api/services/accesos/route.ts, src/components/services-embebido.tsx. En esdomed-services: src/lib/integraciones/menuPulso.ts, src/app/api/integraciones/menu/route.ts, Sidebar.tsx.

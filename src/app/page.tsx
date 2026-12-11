@@ -5046,6 +5046,9 @@ export default function Home() {
   // Menu de services de esta persona (lo arma services segun su rol) para
   // pintarlo dentro del menu de PULSO (pedido del usuario, 2026-12-10).
   const [menuServices, setMenuServices] = useState<EntradaMenuServices[] | null>(null);
+  // Secciones del desplegable «Services» en acordeon: una abierta a la vez
+  // (pedido del usuario, 2026-12-11). null = la de la pantalla abierta.
+  const [seccionSvcElegida, setSeccionSvcElegida] = useState<string | null>(null);
   useEffect(() => {
     if (!user) {
       setServicesPropio(false);
@@ -20933,6 +20936,10 @@ export default function Home() {
                     >
                       {itemChildren!.map((child, childIndex) => {
                         const childActive = activeSidebarSection === child.id;
+                        // Acordeon por seccion (Services): solo se ven los hijos de la seccion abierta.
+                        const seccionActiva =
+                          itemChildren!.find((c) => c.id === activeSidebarSection || c.id === mobileView)?.seccion ?? "";
+                        const seccionAbierta = seccionSvcElegida ?? seccionActiva;
                         const childTint =
                           SUBMENU_ICON_TINT[child.icon ?? ""] ?? "bg-slate-500/15 text-slate-300";
                         // Rotulo de seccion dentro de un submenu largo (Services).
@@ -20941,14 +20948,40 @@ export default function Home() {
                         return (
                           <Fragment key={child.id}>
                           {rotuloSeccion ? (
-                            <p
-                              className={`px-2 pb-0.5 pt-2.5 text-[9.5px] font-bold uppercase tracking-[0.18em] ${
-                                isLightPanelTheme ? "text-slate-500" : "text-[#dde7f5]/55"
+                            <button
+                              type="button"
+                              aria-expanded={seccionAbierta === rotuloSeccion}
+                              onClick={() =>
+                                setSeccionSvcElegida(seccionAbierta === rotuloSeccion ? "" : rotuloSeccion)
+                              }
+                              className={`col-span-3 mt-0.5 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11.5px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+                                seccionAbierta === rotuloSeccion
+                                  ? isLightPanelTheme
+                                    ? "bg-slate-100 text-slate-900"
+                                    : "bg-white/[0.07] text-white"
+                                  : isLightPanelTheme
+                                    ? "text-slate-600 hover:bg-slate-100/70"
+                                    : "text-[#dde7f5]/75 hover:bg-white/5 hover:text-white"
                               }`}
                             >
-                              {rotuloSeccion}
-                            </p>
+                              <span className="min-w-0 flex-1 truncate">{rotuloSeccion}</span>
+                              <svg
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                                aria-hidden="true"
+                                className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+                                  seccionAbierta === rotuloSeccion ? "rotate-90" : ""
+                                }`}
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M7.21 14.77a.75.75 0 01.02-1.06L11.17 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </button>
                           ) : null}
+                          {child.seccion && child.seccion !== seccionAbierta ? null : (
                           <button
                             key={child.id}
                             type="button"
@@ -20997,6 +21030,7 @@ export default function Home() {
                               {child.label}
                             </span>
                           </button>
+                          )}
                           </Fragment>
                         );
                       })}
