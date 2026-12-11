@@ -50,6 +50,11 @@ _(Anotar aquí tareas abiertas, quién las tomó y su estado. Borrar o marcar �
 Entradas nuevas **arriba**. Formato:
 
 ```
+### 2026-12-11 — Claude (Modo claro sin verdes)
+- Cambio: el usuario eligió quitar el verde en todo el modo claro. En `body[data-panel-theme="light"]` las variables --color-emerald-* apuntan a la escala azul PULSO; se ajustaron los remapeos fijos (texto emerald/teal claro, tintes, botones, EstadoChip «entregado» en azul claro y POA «realizado» en azul marino). Para que no se confunda con «entregado», «Cerrado» pasa a azul marino lleno con letra blanca. Modo oscuro sin cambios.
+- Archivos: src/app/globals.css (bloque final «MODO CLARO SIN VERDES»).
+- Notas: no usar verde/teal nuevo en claro; para «listo/entregado» usar azul (#DCE8F7 / #1B3A6B).
+
 ### 2026-12-11 — Claude (Comité CEC: «Entregada» en azul en modo claro)
 - Cambio: al usuario no le armonizaba el verde; en modo claro el chip «✓ Entregada» de las listas del Comité de Expediente Clínico pasa a azul PULSO (#DCE8F7 / #1B3A6B, aro #2F6FB5 25%), igual que «Abierta» en la agenda de C.E. Modo oscuro sin cambios.
 - Archivos: src/app/page.tsx (`chipOk`).

@@ -2530,3 +2530,42 @@ body:has(.panel-shell.theme-dark) .pulso-navidad {
   color: #e6eef9 !important;
 }
 .panel-shell.theme-light .pulso-sidebar-claro .hover\:bg-rose-500\/10:hover { background-color: rgba(244, 63, 94, 0.22) !important; }
+
+/* =============================================================================
+   MODO CLARO SIN VERDES (11/12/2026, pedido del usuario: "los verdes no hacen
+   armonia"). En claro, "entregado"/"listo"/"al dia" y todo lo que era verde
+   (emerald, y los textos teal claros) pasan a la familia azul PULSO. Para no
+   confundirlo, "Cerrado" pasa a azul marino lleno. El modo oscuro no cambia.
+   ============================================================================= */
+body[data-panel-theme="light"] {
+  --color-emerald-50: #eef3fa;
+  --color-emerald-100: #dce8f7;
+  --color-emerald-200: #c2d3ea;
+  --color-emerald-300: #9db4d3;
+  --color-emerald-400: #6f97cc;
+  --color-emerald-500: #3b7fd0;
+  --color-emerald-600: #2f6fb5;
+  --color-emerald-700: #24508f;
+  --color-emerald-800: #1b3a6b;
+  --color-emerald-900: #152d53;
+  --color-emerald-950: #0f1b2d;
+}
+.panel-shell.theme-light .bg-emerald-500 { background-color: #2f6fb5; }
+.panel-shell.theme-light .bg-emerald-600 { background-color: #24508f; }
+.panel-shell.theme-light .hover\:bg-emerald-400:hover { background-color: #24508f; }
+body[data-panel-theme="light"] :is([class*="text-emerald-1"], [class*="text-emerald-2"], [class*="text-emerald-3"],
+  [class*="text-emerald-4"], [class*="text-emerald-5"], [class*="text-emerald-6"], [class*="text-emerald-7"],
+  [class*="text-teal-2"], [class*="text-teal-3"]) {
+  color: #24508f !important;
+}
+body[data-panel-theme="light"] :is(.bg-emerald-500, .bg-emerald-600, [class*="from-emerald-"]) :is([class*="text-emerald-"], [class*="text-teal-"]),
+body[data-panel-theme="light"] :is(.bg-emerald-500, .bg-emerald-600)[class*="text-"] {
+  color: #ffffff !important;
+}
+.panel-shell.theme-light :is([class*="bg-emerald-400/[0.08]"], [class*="bg-emerald-300/[0.08]"], [class*="bg-emerald-500/10"]) {
+  background-color: #e7eef8; border-color: rgba(47, 111, 181, 0.32); color: #1b3a6b;
+}
+.panel-shell.theme-light .estado-entregado { --chip-ink: #1b3a6b; --chip-border: rgba(47, 111, 181, 0.35); --chip-bg: #dce8f7; --chip-dot: #2f6fb5; --chip-glow: transparent; }
+.panel-shell.theme-light .estado-cerrado   { --chip-ink: #ffffff; --chip-border: #1b3a6b; --chip-bg: #1b3a6b; --chip-dot: #9db4d3; }
+.panel-shell.theme-light .poa-estado-txt.is-realizado,
+.panel-shell.theme-light .poa-estado-resumen.is-ok { color: #1b3a6b; font-weight: 700; }
