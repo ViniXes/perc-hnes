@@ -17,6 +17,8 @@ import {
 } from "@/lib/memos-internos";
 import { DocumentosPlanificacion } from "@/components/documentos-planificacion";
 import { PersonalDesvinculado } from "@/components/personal-desvinculado";
+import { AgendaConsultaExterna } from "@/components/agenda-consulta-externa";
+import { GRANT_AGENDA_CE } from "@/lib/agenda-ce";
 import { ArchivoPersonal } from "@/components/archivo-personal";
 import {
   PANTALLA_SERVICES_PROPIA,
@@ -289,6 +291,7 @@ import {
 function grupoMenuLateral(id: string): string {
   if (id === "panel-overview") return "";
   if (id.startsWith("panel-svc-")) return "ESDOMED Services";
+  if (id === "panel-agenda-ce") return "Consulta Externa";
   if (["panel-monitor-general", "panel-tendencias", "panel-monitor-horas", "panel-hospitales"].includes(id)) {
     return "Monitoreo";
   }
@@ -575,6 +578,9 @@ const GRANTABLE_MENUS: { id: string; label: string; group: "PERC" | "SEPS" | "Ho
   // jefatura (p. ej. la subjefatura) puede usar los memos de Consulta Externa.
   { id: "panel-memos-sis", label: "Bandeja de memos: Dra. Katherinne Gil (SIS)", group: "General" },
   { id: "panel-memos-consulta-externa", label: "Memorándums de Consulta Externa (firmar y enviar)", group: "General" },
+  // Agenda. C. Externa: bloqueo y apertura de agenda de los médicos especialistas
+  // (p. ej. Dr. César Cartagena). Admins y Jefatura de C.E. ya la ven.
+  { id: "panel-agenda-ce", label: "Agenda. C. Externa (bloqueo y apertura de agenda)", group: "General" },
 ];
 type CensoRow = { key: string; label: string };
 const CENSO_BASE_ROWS: CensoRow[] = [
@@ -5250,6 +5256,14 @@ export default function Home() {
       : hasGrant(GRANT_MEMOS_SIS)
         ? "sis" // también en modo verificación (solo lectura)
         : null;
+  // AGENDA. C. EXTERNA (11/12/2026): todos los administradores, la Jefatura de
+  // Consulta Externa (Dra. Benitez) y la cuenta con el acceso "panel-agenda-ce"
+  // (Dr. Cesar Cartagena). Las reglas de Firestore (agendaConsultaExterna) piden lo mismo.
+  const puedeVerAgendaCE =
+    !isMinsal &&
+    (isAdmin ||
+      (serviceProfile?.division === "consulta-externa" && serviceProfile?.serviceName === JEFATURA_CE_NOMBRE) ||
+      hasGrant(GRANT_AGENDA_CE));
   // Submenu C.E. Clinico > Personal desvinculado oculto temporalmente (08/12/2026).
   const DESVINCULADOS_OCULTO = true;
   const esRrhhDesvinculados = hasGrant("panel-desvinculados");
@@ -20437,6 +20451,17 @@ export default function Home() {
             },
           ]
         : []),
+      // AGENDA. C. EXTERNA: bloqueo y apertura de agenda por medico especialista.
+      ...(puedeVerAgendaCE
+        ? [
+            {
+              id: "panel-agenda-ce",
+              label: "Agenda. C. Externa",
+              detail: "Bloqueo y apertura de agenda por médico",
+              badge: "AG",
+            },
+          ]
+        : []),
       {
         id: "panel-config",
         label: "Configuración",
@@ -21629,6 +21654,8 @@ export default function Home() {
                                       ? "Bandeja de memos"
                                       : mobileView === "panel-desvinculados"
                                         ? "Personal desvinculado"
+                                        : mobileView === "panel-agenda-ce"
+                                        ? "Agenda. C. Externa"
                                         : mobileView === "panel-archivo-personal"
                                           ? "Archivo digital del personal"
                                           : pantallasSvcPorId.get(mobileView)?.label ?? (mobileView === "panel-svc-accesos" ? "Acceso por usuario" : "")}
@@ -26196,6 +26223,18 @@ export default function Home() {
               />
             </div>
           ) : null}
+          {puedeVerAgendaCE &&
+          (activeSidebarSection === "panel-agenda-ce" || mobileView === "panel-agenda-ce") ? (
+            <div data-view="panel-agenda-ce">
+              <AgendaConsultaExterna
+                isLight={isLightPanelTheme}
+                usuario={serviceProfile?.email || user?.email || ""}
+                nombreUsuario={welcomeName}
+                puedeEditar={!ghostUid}
+                blockedDates={currentBlockedDates}
+              />
+            </div>
+          ) : null}
           {isAdmin &&
           (activeSidebarSection === "panel-archivo-personal" || mobileView === "panel-archivo-personal") ? (
             <div data-view="panel-archivo-personal">
@@ -28010,6 +28049,24 @@ export default function Home() {
                                                       !tieneGrant("panel-memos-consulta-externa"),
                                                     ),
                                                   "Memorándums de Consulta Externa",
+                                                ),
+                                              )}
+                                            </>,
+                                          )}
+                                          {item(
+                                            "agenda-ce",
+                                            "AG",
+                                            "Agenda. C. Externa",
+                                            tieneGrant("panel-agenda-ce") ? 1 : 0,
+                                            <>
+                                              {opcion(
+                                                "agenda-ce-acceso",
+                                                "Agenda. C. Externa",
+                                                "Bloquea y abre la agenda de los médicos de Consulta Externa (la Jefatura de C.E. y los admins ya la tienen).",
+                                                interruptor(
+                                                  tieneGrant("panel-agenda-ce"),
+                                                  () => ponerGrant("panel-agenda-ce", !tieneGrant("panel-agenda-ce")),
+                                                  "Agenda. C. Externa",
                                                 ),
                                               )}
                                             </>,

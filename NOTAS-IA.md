@@ -56,6 +56,12 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-11 — Claude (menú «Agenda. C. Externa»)
+- Cambio: nuevo menú «Agenda. C. Externa» (grupo Consulta Externa) para bloquear y abrir la agenda de los médicos especialistas de C.E. (memo 2026-HNES-CEX-11): calendario lunes a viernes por médico, bloqueo con motivo (días o rango, opcional a toda la especialidad), apertura extra, «Marcar mes abierto», resumen del año y Excel. Sábado, domingo, asuetos y vacaciones institucionales 2027 (RRHH: 239 días hábiles) no se tocan.
+- Acceso: todos los admins, la Jefatura de C.E. (division consulta-externa + "Jefatura de Consulta Externa") y el acceso otorgable `panel-agenda-ce` (Dr. César Cartagena; se da en Usuarios > Permisos).
+- Archivos: src/lib/agenda-ce.ts (médicos, horarios, conferencias, feriados 2027), src/components/agenda-consulta-externa.tsx, src/app/page.tsx (menú, grant, Permisos), globals.css (vista móvil), firestore-rules.txt / firestore.rules (regla 21: agendaConsultaExterna).
+- Notas: las reglas nuevas las debe publicar el usuario en Firebase Console. Firestore: agendaConsultaExterna/<año>__<médico> {anio, medicoId, dias{fecha:{estado bloqueado|extra, motivo, nota, por, porNombre, at}}, meses{AAAA-MM:{abierta...}}} y agendaConsultaExterna/config {extras, ocultos}.
+
 ### 2026-12-11 — Claude (Services: íconos y colores del menú)
 - Cambio: cada opción del desplegable «Services» lleva un ícono según lo que dice (`iconoServices()` por palabras del nombre) y cada sección su color, en claro y oscuro (`tonoServices()`). Los hijos usan `icon: "svc:<clave>"`.
 - Archivos: src/components/iconos-services.tsx (nuevo), src/app/page.tsx.

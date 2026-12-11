@@ -122,6 +122,9 @@ body {
   html:not(.forzar-escritorio) [data-mview="panel-cec"] > [data-view~="panel-cec"] {
     display: block !important;
   }
+  html:not(.forzar-escritorio) [data-mview="panel-agenda-ce"] > [data-view~="panel-agenda-ce"] {
+    display: block !important;
+  }
 }
 
 /* ESDOMED Services (iframe): en PC y movil, con una de sus pantallas abierta

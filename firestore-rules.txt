@@ -91,6 +91,12 @@ rules_version = '2';
 //     dia habil a las 11:59 p. m. (captureWindows/{mes}.cecCierre). Si un mes
 //     todavia no tiene cecCierre publicado, se toma horasCierre + 9 h 29 min 59 s
 //     (las mismas 11:59 p. m.). PERC, Horas y SEPS NO cambian.
+// 21) AGENDA. C. EXTERNA (11/12/2026): agendaConsultaExterna/<año>__<medico>
+//     (dias bloqueados o abiertos y meses con agenda abierta) y
+//     agendaConsultaExterna/config (medicos agregados u ocultos). La leen y
+//     escriben todos los administradores, la Jefatura de Consulta Externa y la
+//     cuenta con el acceso 'panel-agenda-ce' (Dr. Cesar Cartagena). Borrar un
+//     documento: solo los administradores.
 // =============================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -442,6 +448,20 @@ service cloud.firestore {
     // Directorio para sugerir nombres en los memos (memoDirectorio/personas):
     // SOLO nombre y cargo. Lo publica un administrador desde Memorandums y lo
     // leen quienes redactan memos (administradores y Jefatura de C.E.).
+    // --- AGENDA. C. EXTERNA (11/12/2026) -------------------------------------
+    function agendaCE() {
+      return isAdmin()
+        || (tienePerfil() && noEsMinsal()
+            && ((userProfile().get('division', '') == 'consulta-externa'
+                 && userProfile().get('serviceName', '') == 'Jefatura de Consulta Externa')
+                || userProfile().get('menuGrants', []).hasAny(['panel-agenda-ce'])));
+    }
+    match /agendaConsultaExterna/{docId} {
+      allow read: if agendaCE();
+      allow create, update: if agendaCE()
+        && (docId == 'config' || docId.matches('^20[0-9]{2}__[a-z0-9-]{1,80}$'));
+      allow delete: if isAdmin();
+    }
     match /memoDirectorio/{id} {
       allow read: if adminPoa() || esJefaturaCE();
       allow write: if adminPoa();
