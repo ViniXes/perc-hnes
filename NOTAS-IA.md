@@ -50,6 +50,10 @@ _(Anotar aquí tareas abiertas, quién las tomó y su estado. Borrar o marcar �
 Entradas nuevas **arriba**. Formato:
 
 ```
+### 2026-12-11 — Claude (Modo claro: botones legibles)
+- Cambio: «Reporte PDF» (y otros botones con tinte suave: BTN_EXCEL/PDF/DESBLOQUEAR) dentro de tarjetas con degradado claro (`from-white`, p. ej. Consolidado del Comité) salían con texto blanco por la regla de «texto sobre degradado». Ahora, en claro, todo texto cian/sky/índigo/violeta/emerald/teal/azul claro sobre tinte suave o dentro de `from-white` va en azul marino #1B3A6B. Excel ya no es verde (bloque «sin verdes»).
+- Archivos: src/app/globals.css (bloque final «MODO CLARO: BOTONES LEGIBLES»).
+
 ### 2026-12-11 — Claude (Modo claro sin verdes)
 - Cambio: el usuario eligió quitar el verde en todo el modo claro. En `body[data-panel-theme="light"]` las variables --color-emerald-* apuntan a la escala azul PULSO; se ajustaron los remapeos fijos (texto emerald/teal claro, tintes, botones, EstadoChip «entregado» en azul claro y POA «realizado» en azul marino). Para que no se confunda con «entregado», «Cerrado» pasa a azul marino lleno con letra blanca. Modo oscuro sin cambios.
 - Archivos: src/app/globals.css (bloque final «MODO CLARO SIN VERDES»).

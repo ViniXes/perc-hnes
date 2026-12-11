@@ -2569,3 +2569,34 @@ body[data-panel-theme="light"] :is(.bg-emerald-500, .bg-emerald-600)[class*="tex
 .panel-shell.theme-light .estado-cerrado   { --chip-ink: #ffffff; --chip-border: #1b3a6b; --chip-bg: #1b3a6b; --chip-dot: #9db4d3; }
 .panel-shell.theme-light .poa-estado-txt.is-realizado,
 .panel-shell.theme-light .poa-estado-resumen.is-ok { color: #1b3a6b; font-weight: 700; }
+
+/* =============================================================================
+   MODO CLARO: BOTONES LEGIBLES (11/12/2026). Los botones con tinte suave
+   (Descargar Excel, Reporte PDF, Desbloquear...) dentro de una tarjeta con
+   degradado claro (from-white) recibian texto blanco por la regla de "texto
+   sobre degradado" y casi no se leian. Texto azul marino sobre tinte claro.
+   ============================================================================= */
+body[data-panel-theme="light"] .panel-shell [class*="from-white"]
+  :is([class*="text-cyan-"], [class*="text-sky-"], [class*="text-violet-"], [class*="text-indigo-"],
+      [class*="text-emerald-"], [class*="text-teal-"], [class*="text-blue-"]):not([class*="bg-gradient-to-"], [class*="bg-linear-to-"], [class*="bg-sky-6"], [class*="bg-sky-5"]:not([class*="bg-sky-500/"])) {
+  color: #1b3a6b !important;
+}
+body[data-panel-theme="light"] .panel-shell
+  :is([class*="bg-sky-300/"], [class*="bg-sky-400/"], [class*="bg-sky-500/"], [class*="bg-cyan-400/"], [class*="bg-cyan-500/"],
+      [class*="bg-indigo-300/"], [class*="bg-indigo-400/"], [class*="bg-indigo-500/"], [class*="bg-violet-400/"], [class*="bg-violet-500/"],
+      [class*="bg-emerald-300/"], [class*="bg-emerald-400/"], [class*="bg-emerald-500/"], [class*="bg-blue-400/"], [class*="bg-blue-500/"],
+      [class*="bg-teal-300/"], [class*="bg-teal-400/"], [class*="bg-teal-500/"])
+  :is([class*="text-cyan-1"], [class*="text-cyan-2"], [class*="text-cyan-3"], [class*="text-sky-1"], [class*="text-sky-2"], [class*="text-sky-3"],
+      [class*="text-indigo-1"], [class*="text-indigo-2"], [class*="text-indigo-3"], [class*="text-violet-1"], [class*="text-violet-2"], [class*="text-violet-3"],
+      [class*="text-emerald-1"], [class*="text-emerald-2"], [class*="text-emerald-3"], [class*="text-blue-1"], [class*="text-blue-2"], [class*="text-blue-3"],
+      [class*="text-teal-1"], [class*="text-teal-2"], [class*="text-teal-3"]),
+body[data-panel-theme="light"] .panel-shell
+  :is([class*="bg-sky-300/"], [class*="bg-sky-400/"], [class*="bg-sky-500/"], [class*="bg-cyan-400/"], [class*="bg-cyan-500/"],
+      [class*="bg-indigo-300/"], [class*="bg-indigo-400/"], [class*="bg-indigo-500/"], [class*="bg-violet-400/"], [class*="bg-violet-500/"],
+      [class*="bg-emerald-300/"], [class*="bg-emerald-400/"], [class*="bg-emerald-500/"], [class*="bg-blue-400/"], [class*="bg-blue-500/"],
+      [class*="bg-teal-300/"], [class*="bg-teal-400/"], [class*="bg-teal-500/"]):is([class*="text-cyan-1"], [class*="text-cyan-2"], [class*="text-cyan-3"],
+      [class*="text-sky-1"], [class*="text-sky-2"], [class*="text-sky-3"], [class*="text-indigo-1"], [class*="text-indigo-2"], [class*="text-indigo-3"],
+      [class*="text-violet-1"], [class*="text-violet-2"], [class*="text-violet-3"], [class*="text-emerald-1"], [class*="text-emerald-2"], [class*="text-emerald-3"],
+      [class*="text-blue-1"], [class*="text-blue-2"], [class*="text-blue-3"], [class*="text-teal-1"], [class*="text-teal-2"], [class*="text-teal-3"]) {
+  color: #1b3a6b !important;
+}
