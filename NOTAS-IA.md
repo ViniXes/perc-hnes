@@ -56,6 +56,10 @@ Entradas nuevas **arriba**. Formato:
 - Notas: (opcional) avisos para la otra IA, pendientes que deja, riesgos.
 ```
 
+### 2026-12-11 — Claude (Agenda C. Externa: horas de 6:00 a. m. a 7:00 p. m.)
+- Cambio: el bloqueo por horas acepta solo de 6:00 a. m. a 7:00 p. m. (HORA_MIN/HORA_MAX; hay médicos que dan consulta desde las 6). Manual actualizado.
+- Archivos: src/components/agenda-consulta-externa.tsx, public/manuales/agenda-consulta-externa.pdf.
+
 ### 2026-12-11 — Claude (Agenda C. Externa: horas, Dra. Gil y manual)
 - Cambio: en «Agenda. C. Externa» se pueden bloquear rangos de horas dentro del día («Solo unas horas», p. ej. permiso de 7:00 a 10:00; el resto del día sigue abierto), campo `horas` {fecha: [{id, desde, hasta, motivo, nota, por, porNombre, at}]}. La Dra. Katherinne Gil (acceso `panel-memos-sis`) la ve en solo lectura. Manual PDF en public/manuales/agenda-consulta-externa.pdf (en «Manuales de uso» para quien ve la agenda).
 - Archivos: src/components/agenda-consulta-externa.tsx, src/app/page.tsx, src/components/manuales-uso.tsx, firestore-rules.txt / firestore.rules (lectura agendaCELectura), public/manuales/.

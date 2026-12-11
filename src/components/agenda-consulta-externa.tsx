@@ -92,6 +92,9 @@ type Props = {
 };
 
 const ANIO_AGENDA = 2027;
+/** Horario de la agenda: hay médicos que dan consulta desde las 6:00 a. m. */
+const HORA_MIN = "06:00";
+const HORA_MAX = "19:00";
 
 /** "07:00" -> "7:00 a. m."; "13:30" -> "1:30 p. m." */
 function fmtHora(hhmm: string): string {
@@ -236,6 +239,10 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
     const porHoras = accion === "bloquear" && modo === "horas";
     if (porHoras && (!horaDesde || !horaHasta || horaDesde >= horaHasta)) {
       setError("La hora «Desde» debe ser antes que la hora «Hasta».");
+      return;
+    }
+    if (porHoras && (horaDesde < HORA_MIN || horaHasta > HORA_MAX)) {
+      setError("Las horas de la agenda van de 6:00 a. m. a 7:00 p. m.");
       return;
     }
     setError("");
@@ -1077,14 +1084,15 @@ export function AgendaConsultaExterna({ isLight, usuario, nombreUsuario, puedeEd
                     <div className="flex flex-wrap items-end gap-2">
                       <label className="block">
                         <span className={etiqueta}>Bloquear desde</span>
-                        <input type="time" step={900} className={input} value={horaDesde} onChange={(e) => setHoraDesde(e.target.value)} />
+                        <input type="time" step={900} min={HORA_MIN} max={HORA_MAX} className={input} value={horaDesde} onChange={(e) => setHoraDesde(e.target.value)} />
                       </label>
                       <label className="block">
                         <span className={etiqueta}>Hasta</span>
-                        <input type="time" step={900} className={input} value={horaHasta} onChange={(e) => setHoraHasta(e.target.value)} />
+                        <input type="time" step={900} min={HORA_MIN} max={HORA_MAX} className={input} value={horaHasta} onChange={(e) => setHoraHasta(e.target.value)} />
                       </label>
                       <p className={`pb-2 text-xs ${sub}`}>
-                        Ej.: su turno es de 7:00 a. m. y tiene permiso para entrar a las 10:00 → bloquee de 7:00 a 10:00.
+                        Horario de la agenda: 6:00 a. m. a 7:00 p. m. Ej.: su turno es de 7:00 a. m. y tiene permiso para
+                        entrar a las 10:00 → bloquee de 7:00 a 10:00.
                       </p>
                     </div>
                   ) : null}
